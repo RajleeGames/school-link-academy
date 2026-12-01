@@ -1,9 +1,16 @@
 from django.urls import path
 
 from . import views
+from . import help_views
 
 urlpatterns = [
+    path("select/", views.select_school, name="school_select"),
+    path("getting-started/", views.school_getting_started, name="school_getting_started"),
     path("profile/", views.school_profile, name="school_profile"),
+    path("subscription/", views.school_subscription_status, name="school_subscription_status"),
+    path("help/", help_views.school_help_center, name="school_help_center"),
+    path("help/new/", help_views.school_help_new, name="school_help_new"),
+    path("help/<int:pk>/", help_views.school_help_detail, name="school_help_detail"),
 
     path("branches/", views.school_branch_list, name="school_branch_list"),
     path("branches/add/", views.school_branch_create, name="school_branch_create"),

@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Payments | Parent Portal{% endblock %}
+{% block title %}{% trans 'Payments | Parent Portal' %}{% endblock %}
 
-{% block page_title %}Student Payments{% endblock %}
-{% block page_subtitle %}Payment history for {{ student.full_name }}.{% endblock %}
+{% block page_title %}{% trans 'Student Payments' %}{% endblock %}
+{% block page_subtitle %}{% blocktrans with student_name=student.full_name %}Payment history for {{ student_name }}.{% endblocktrans %}{% endblock %}
 
 {% block content %}
 
@@ -28,19 +29,20 @@
   </div>
 
   <a href="{% url 'parent_portal_home' %}" class="btn btn-light border btn-sm">
-    Back to Children
+    {% trans 'Back to Children' %}
   </a>
 </div>
 
+{% include 'accounts/_parent_student_tabs.html' %}
 <div class="sl-parent-results-card">
   <div class="sl-parent-results-card-head">
     <div>
-      <h5>Payment History</h5>
-      <p>All recorded payments and receipts for this student.</p>
+      <h5>{% trans 'Payment History' %}</h5>
+      <p>{% trans 'All recorded payments and receipts for this student.' %}</p>
     </div>
 
     <div class="sl-parent-highest-pill">
-      {{ payments|length }} Payment{% if payments|length != 1 %}s{% endif %}
+      {{ payments|length }} {% if payments|length == 1 %}{% trans 'payment' %}{% else %}{% trans 'payments' %}{% endif %}
     </div>
   </div>
 
@@ -48,11 +50,11 @@
     <table class="table align-middle sl-parent-results-table">
       <thead>
         <tr>
-          <th>Receipt</th>
-          <th>Date</th>
-          <th>Invoice</th>
-          <th>Method</th>
-          <th class="text-end">Amount</th>
+          <th>{% trans 'Receipt' %}</th>
+          <th>{% trans 'Date' %}</th>
+          <th>{% trans 'Invoice' %}</th>
+          <th>{% trans 'Method' %}</th>
+          <th class="text-end">{% trans 'Amount' %}</th>
         </tr>
       </thead>
 
@@ -111,7 +113,7 @@
         {% empty %}
           <tr>
             <td colspan="5" class="text-center text-muted py-4">
-              No payments found for this student.
+              {% trans 'No payments found for this student.' %}
             </td>
           </tr>
         {% endfor %}

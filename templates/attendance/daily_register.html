@@ -1,43 +1,44 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Daily Register | School Link{% endblock %}
+{% block title %}{% trans 'Daily Register | School Link' %}{% endblock %}
 
-{% block page_title %}Daily Register{% endblock %}
-{% block page_subtitle %}View student and staff attendance register for a selected day.{% endblock %}
+{% block page_title %}{% trans 'Daily Register' %}{% endblock %}
+{% block page_subtitle %}{% trans 'View student and staff attendance register for a selected day.' %}{% endblock %}
 
 {% block content %}
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Students</div>
+      <div class="sl-stat-label">{% trans 'Students' %}</div>
       <div class="sl-stat-value">{{ student_total|intcomma }}</div>
-      <div class="sl-stat-note">Active students shown</div>
+      <div class="sl-stat-note">{% trans 'Active students shown' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Student Marked</div>
+      <div class="sl-stat-label">{% trans 'Student Marked' %}</div>
       <div class="sl-stat-value">{{ student_marked_count|intcomma }}</div>
-      <div class="sl-stat-note">Attendance recorded</div>
+      <div class="sl-stat-note">{% trans 'Attendance recorded' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Staff</div>
+      <div class="sl-stat-label">{% trans 'Staff' %}</div>
       <div class="sl-stat-value">{{ staff_total|intcomma }}</div>
-      <div class="sl-stat-note">Active staff shown</div>
+      <div class="sl-stat-note">{% trans 'Active staff shown' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Staff Marked</div>
+      <div class="sl-stat-label">{% trans 'Staff Marked' %}</div>
       <div class="sl-stat-value">{{ staff_marked_count|intcomma }}</div>
-      <div class="sl-stat-note">Attendance recorded</div>
+      <div class="sl-stat-note">{% trans 'Attendance recorded' %}</div>
     </div>
   </div>
 </div>
@@ -46,14 +47,14 @@
   <div class="sl-card-body">
     <form method="get" class="row g-2 align-items-end">
       <div class="col-md-2">
-        <label class="form-label small fw-bold">Date</label>
+        <label class="form-label small fw-bold">{% trans 'Date' %}</label>
         <input type="date" name="date" value="{{ selected_date }}" class="form-control form-control-sm">
       </div>
 
       <div class="col-md-2">
-        <label class="form-label small fw-bold">Class</label>
+        <label class="form-label small fw-bold">{% trans 'Class' %}</label>
         <select name="class" class="form-select form-select-sm">
-          <option value="">All Classes</option>
+          <option value="">{% trans 'All Classes' %}</option>
           {% for class in classes %}
             <option value="{{ class.id }}" {% if class_id == class.id|stringformat:"s" %}selected{% endif %}>
               {{ class.name }}
@@ -63,9 +64,9 @@
       </div>
 
       <div class="col-md-2">
-        <label class="form-label small fw-bold">Stream</label>
+        <label class="form-label small fw-bold">{% trans 'Stream' %}</label>
         <select name="stream" class="form-select form-select-sm">
-          <option value="">All Streams</option>
+          <option value="">{% trans 'All Streams' %}</option>
           {% for stream in streams %}
             <option value="{{ stream.id }}" {% if stream_id == stream.id|stringformat:"s" %}selected{% endif %}>
               {{ stream }}
@@ -75,10 +76,10 @@
       </div>
 
       <div class="col-md-2">
-        <label class="form-label small fw-bold">Student Status</label>
+        <label class="form-label small fw-bold">{% trans 'Student Status' %}</label>
         <select name="student_status" class="form-select form-select-sm">
-          <option value="">All Students</option>
-          <option value="not_marked" {% if student_status == "not_marked" %}selected{% endif %}>Not Marked</option>
+          <option value="">{% trans 'All Students' %}</option>
+          <option value="not_marked" {% if student_status == "not_marked" %}selected{% endif %}>{% trans 'Not Marked' %}</option>
           {% for value,label in student_status_choices %}
             <option value="{{ value }}" {% if student_status == value %}selected{% endif %}>
               {{ label }}
@@ -88,10 +89,10 @@
       </div>
 
       <div class="col-md-2">
-        <label class="form-label small fw-bold">Staff Status</label>
+        <label class="form-label small fw-bold">{% trans 'Staff Status' %}</label>
         <select name="staff_status" class="form-select form-select-sm">
-          <option value="">All Staff</option>
-          <option value="not_marked" {% if staff_status == "not_marked" %}selected{% endif %}>Not Marked</option>
+          <option value="">{% trans 'All Staff' %}</option>
+          <option value="not_marked" {% if staff_status == "not_marked" %}selected{% endif %}>{% trans 'Not Marked' %}</option>
           {% for value,label in staff_status_choices %}
             <option value="{{ value }}" {% if staff_status == value %}selected{% endif %}>
               {{ label }}
@@ -102,7 +103,7 @@
 
       <div class="col-md-2">
         <button type="submit" class="btn btn-dark btn-sm w-100">
-          Filter
+          {% trans 'Filter' %}
         </button>
       </div>
     </form>
@@ -115,14 +116,14 @@
       <div class="sl-card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Student Daily Register</h5>
+            <h5 class="fw-bold mb-1">{% trans 'Student Daily Register' %}</h5>
             <div class="small text-muted">
               {{ selected_date }} · Not marked: {{ student_not_marked_count|intcomma }}
             </div>
           </div>
 
           <a href="{% url 'bulk_student_attendance' %}?date={{ selected_date }}{% if class_id %}&class={{ class_id }}{% endif %}{% if stream_id %}&stream={{ stream_id }}{% endif %}" class="btn btn-sl-primary btn-sm">
-            Mark Students
+            {% trans 'Mark Students' %}
           </a>
         </div>
 
@@ -130,11 +131,11 @@
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Student</th>
-                <th>Class</th>
-                <th>Status</th>
-                <th>Arrival</th>
-                <th>Remarks</th>
+                <th>{% trans 'Student' %}</th>
+                <th>{% trans 'Class' %}</th>
+                <th>{% trans 'Status' %}</th>
+                <th>{% trans 'Arrival' %}</th>
+                <th>{% trans 'Remarks' %}</th>
               </tr>
             </thead>
 
@@ -154,16 +155,16 @@
                   <td>
                     {% if row.attendance %}
                       {% if row.attendance.status == "present" %}
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Present</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">{% trans 'Present' %}</span>
                       {% elif row.attendance.status == "late" %}
-                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Late</span>
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">{% trans 'Late' %}</span>
                       {% elif row.attendance.status == "absent" %}
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Absent</span>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">{% trans 'Absent' %}</span>
                       {% else %}
                         <span class="badge bg-light text-dark border">{{ row.attendance.get_status_display }}</span>
                       {% endif %}
                     {% else %}
-                      <span class="badge bg-secondary-subtle text-secondary border">Not Marked</span>
+                      <span class="badge bg-secondary-subtle text-secondary border">{% trans 'Not Marked' %}</span>
                     {% endif %}
                   </td>
 
@@ -186,7 +187,7 @@
               {% empty %}
                 <tr>
                   <td colspan="5" class="text-center text-muted py-4">
-                    No students found for this filter.
+                    {% trans 'No students found for this filter.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -203,14 +204,14 @@
       <div class="sl-card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Staff Daily Register</h5>
+            <h5 class="fw-bold mb-1">{% trans 'Staff Daily Register' %}</h5>
             <div class="small text-muted">
               {{ selected_date }} · Not marked: {{ staff_not_marked_count|intcomma }}
             </div>
           </div>
 
           <a href="{% url 'staff_attendance_create' %}" class="btn btn-light border btn-sm">
-            Mark Staff
+            {% trans 'Mark Staff' %}
           </a>
         </div>
 
@@ -218,9 +219,9 @@
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Staff</th>
-                <th>Status</th>
-                <th>In / Out</th>
+                <th>{% trans 'Staff' %}</th>
+                <th>{% trans 'Status' %}</th>
+                <th>{% trans 'In / Out' %}</th>
               </tr>
             </thead>
 
@@ -237,16 +238,16 @@
                   <td>
                     {% if row.attendance %}
                       {% if row.attendance.status == "present" %}
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Present</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">{% trans 'Present' %}</span>
                       {% elif row.attendance.status == "late" %}
-                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Late</span>
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">{% trans 'Late' %}</span>
                       {% elif row.attendance.status == "absent" %}
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Absent</span>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">{% trans 'Absent' %}</span>
                       {% else %}
                         <span class="badge bg-light text-dark border">{{ row.attendance.get_status_display }}</span>
                       {% endif %}
                     {% else %}
-                      <span class="badge bg-secondary-subtle text-secondary border">Not Marked</span>
+                      <span class="badge bg-secondary-subtle text-secondary border">{% trans 'Not Marked' %}</span>
                     {% endif %}
                   </td>
 
@@ -266,7 +267,7 @@
               {% empty %}
                 <tr>
                   <td colspan="3" class="text-center text-muted py-4">
-                    No staff found for this filter.
+                    {% trans 'No staff found for this filter.' %}
                   </td>
                 </tr>
               {% endfor %}

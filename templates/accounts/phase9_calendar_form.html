@@ -1,0 +1,7 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block page_title %}{% trans 'Calendar Event' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Choose whether parents can see this event.' %}{% endblock %}
+{% block content %}
+<div class="sl-family-panel sl-family-form-panel"><form method="post" novalidate>{% csrf_token %}{% for field in form %}<div class="mb-3">{% if field.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>{% else %}<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}{% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}</div>{% endfor %}<div class="d-flex gap-2"><button class="btn btn-sl-primary" type="submit">{% trans 'Save' %}</button><a class="btn btn-light border" href="{% url 'staff_calendar' %}">{% trans 'Cancel' %}</a></div></form></div>
+{% endblock %}

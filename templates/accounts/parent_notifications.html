@@ -1,0 +1,14 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Notifications' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Notifications' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Updates from your school, based only on your children.' %}{% endblock %}
+{% block content %}
+<div class="sl-family-section-heading mb-3"><div><h3>{% trans 'Your updates' %} <span class="sl-family-notification-count">{{ unread_count }}</span></h3><p>{% trans 'Published exam notices, attendance changes and upcoming fee dues.' %}</p></div>{% if unread_count %}<form method="post" action="{% url 'parent_notifications_mark_read' %}">{% csrf_token %}<button type="submit" class="btn btn-sl-primary btn-sm">{% trans 'Mark all as read' %}</button></form>{% else %}<a href="{% url 'parent_portal_home' %}">{% trans 'Back to parent portal' %}</a>{% endif %}</div>
+<div class="sl-family-panel sl-family-full-feed">
+  {% for item in notifications %}
+    <a href="{{ item.url }}" class="sl-family-feed-row {% if not item.is_read %}sl-family-unread{% endif %}"><span class="sl-family-feed-dot sl-family-feed-dot-{{ item.kind }}"></span><span class="sl-family-feed-main"><strong>{% trans item.title %}</strong><small>{% if item.student %}{{ item.student }} · {% endif %}{{ item.detail }}</small></span><time>{{ item.date|date:'d M Y' }}</time></a>
+  {% empty %}<div class="sl-family-empty"><h4>{% trans 'No notifications yet' %}</h4><p>{% trans 'When your school publishes results or notices, or a fee approaches its due date, updates will appear here.' %}</p></div>{% endfor %}
+</div>
+<p class="sl-family-help-text mt-3">{% trans 'This is an in-app notification feed. Viewing it never sends SMS or email.' %}</p>
+{% endblock %}

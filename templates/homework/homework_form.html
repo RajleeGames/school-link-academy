@@ -1,4 +1,5 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
@@ -20,76 +21,76 @@
 
       <div class="row g-3">
         <div class="col-md-8">
-          <label class="form-label small fw-bold">Homework Title</label>
+          <label class="form-label small fw-bold">{% trans 'Homework Title' %}</label>
           {{ form.title }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Status</label>
+          <label class="form-label small fw-bold">{% trans 'Status' %}</label>
           {{ form.status }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Academic Year</label>
+          <label class="form-label small fw-bold">{% trans 'Academic Year' %}</label>
           {{ form.academic_year }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Term</label>
+          <label class="form-label small fw-bold">{% trans 'Term' %}</label>
           {{ form.term }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Subject</label>
+          <label class="form-label small fw-bold">{% trans 'Subject' %}</label>
           {{ form.subject }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Class</label>
+          <label class="form-label small fw-bold">{% trans 'Class' %}</label>
           {{ form.class_level }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Stream</label>
+          <label class="form-label small fw-bold">{% trans 'Stream' %}</label>
           {{ form.stream }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Teacher</label>
+          <label class="form-label small fw-bold">{% trans 'Teacher' %}</label>
           {{ form.teacher }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Assigned Date</label>
+          <label class="form-label small fw-bold">{% trans 'Assigned Date' %}</label>
           {{ form.assigned_date }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Due Date</label>
+          <label class="form-label small fw-bold">{% trans 'Due Date' %}</label>
           {{ form.due_date }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Attachment</label>
+          <label class="form-label small fw-bold">{% trans 'Attachment' %}</label>
           {{ form.attachment }}
 
           {% if is_update and homework and homework.attachment %}
             <div class="form-text small">
-              Current file:
-              <a href="{{ homework.attachment.url }}" target="_blank">View attachment</a>
+              {% trans 'Current file:' %}
+              <a href="{{ homework.attachment.url }}" target="_blank">{% trans 'View attachment' %}</a>
             </div>
           {% endif %}
         </div>
 
         <div class="col-12">
-          <label class="form-label small fw-bold">Instructions / Description</label>
+          <label class="form-label small fw-bold">{% trans 'Instructions / Description' %}</label>
           {{ form.description }}
         </div>
 
         <div class="col-12">
           <div class="form-check mb-2">
             {{ form.is_active }}
-            <label class="form-check-label small fw-bold">Active</label>
+            <label class="form-check-label small fw-bold">{% trans 'Active' %}</label>
           </div>
         </div>
       </div>
@@ -101,7 +102,7 @@
       {% endif %}
 
       <div class="d-flex justify-content-between mt-4">
-        <a href="{% url 'homework_list' %}" class="btn btn-light border">Cancel</a>
+        <a href="{% url 'homework_list' %}" class="btn btn-light border">{% trans 'Cancel' %}</a>
         <button class="btn btn-sl-primary">
           {{ button_text|default:"Save Homework" }}
         </button>

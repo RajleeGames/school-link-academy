@@ -1,0 +1,6 @@
+{% extends 'schools/public_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Application received' %}{% endblock %}
+{% block public_content %}
+<h2 class="sl-panel-title mb-2">{% trans 'Application received' %}</h2><p class="sms-muted mb-4">{% trans 'Thank you. Your request is pending School Link review. No school account has been activated yet.' %}</p><a class="btn btn-sl-primary" href="{% url 'login' %}">{% trans 'Back to login' %}</a>
+{% endblock %}

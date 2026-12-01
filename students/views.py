@@ -1,13 +1,24 @@
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Q
+from django.core.paginator import Paginator
+from django.http import JsonResponse
 from django.shortcuts import redirect, render, get_object_or_404
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import permission_required
 
 from audit.utils import log_audit, model_to_dict_safe
 
-from .forms import ParentGuardianForm, StudentForm
+from .forms import GuardianStudentLinkForm, ParentGuardianForm, StudentForm
 from .models import ParentGuardian, Student
+
+
+def _parent_audit_values(parent):
+    """Do not duplicate sensitive identity numbers in persistent audit logs."""
+    values = model_to_dict_safe(parent)
+    values.pop("nida_number", None)
+    return values
 
 
 @permission_required("students.view")
@@ -79,6 +90,7 @@ def student_create(request):
     return render(request, "students/student_form.html", {
         "form": form,
         "title": "Admit Student",
+        "inline_parent_form": ParentGuardianForm(prefix="quick"),
     })
 
 
@@ -129,6 +141,7 @@ def student_update(request, pk):
     return render(request, "students/student_form.html", {
         "form": form,
         "title": "Update Student",
+        "inline_parent_form": ParentGuardianForm(prefix="quick"),
     })
 
 
@@ -147,7 +160,7 @@ def parent_list(request):
         )
 
     return render(request, "students/parent_list.html", {
-        "parents": parents,
+        "parents": Paginator(parents, 30).get_page(request.GET.get("page")),
         "query": query,
     })
 
@@ -166,7 +179,7 @@ def parent_create(request):
                 obj=parent,
                 message=f"Created parent / guardian: {parent}",
                 old_values={},
-                new_values=model_to_dict_safe(parent),
+                new_values=_parent_audit_values(parent),
             )
 
             messages.success(request, "Parent / guardian added successfully.")
@@ -184,9 +197,36 @@ def parent_create(request):
 
 
 @permission_required("parents.manage")
+@permission_required("students.manage")
+@require_POST
+def parent_create_inline(request):
+    """Add a parent during admission, without persisting the unfinished student form."""
+    form = ParentGuardianForm(request.POST, prefix="quick")
+    if not form.is_valid():
+        return JsonResponse({"ok": False, "errors": form.errors.get_json_data()}, status=400)
+
+    with transaction.atomic():
+        parent = form.save(commit=False)
+        # Server-resolved school ownership; neither a school id nor portal user
+        # from the browser can create a guardian login or cross school boundary.
+        parent.school = request.school
+        parent.user = None
+        parent.save()
+        log_audit(
+            request, "create", obj=parent,
+            message=f"Created parent / guardian during student admission: {parent}",
+            old_values={}, new_values=_parent_audit_values(parent),
+        )
+    return JsonResponse({
+        "ok": True, "id": parent.pk,
+        "label": str(parent),
+    }, status=201)
+
+
+@permission_required("parents.manage")
 def parent_update(request, pk):
     parent = get_object_or_404(ParentGuardian, pk=pk)
-    old_values = model_to_dict_safe(parent)
+    old_values = _parent_audit_values(parent)
 
     if request.method == "POST":
         form = ParentGuardianForm(request.POST, instance=parent)
@@ -200,7 +240,7 @@ def parent_update(request, pk):
                 obj=updated_parent,
                 message=f"Updated parent / guardian: {updated_parent}",
                 old_values=old_values,
-                new_values=model_to_dict_safe(updated_parent),
+                new_values=_parent_audit_values(updated_parent),
             )
 
             messages.success(request, "Parent / guardian updated successfully.")
@@ -215,6 +255,45 @@ def parent_update(request, pk):
         "form": form,
         "title": "Update Parent / Guardian",
         "parent": parent,
+    })
+
+
+@permission_required("parents.manage")
+@permission_required("students.manage")
+def parent_students_manage(request, pk):
+    """Explicitly link an existing student to this school's primary guardian."""
+    parent = get_object_or_404(ParentGuardian, pk=pk, school=request.school)
+    form = GuardianStudentLinkForm(
+        request.POST or None, school=request.school, guardian=parent,
+    )
+    if request.method == "POST" and form.is_valid():
+        selected = form.cleaned_data["student"]
+        with transaction.atomic():
+            student = get_object_or_404(
+                Student.objects.select_for_update(), pk=selected.pk, school=request.school,
+            )
+            previous = student.parent_guardian_id
+            if previous != parent.pk:
+                if not form.cleaned_data["confirm_reassignment"]:
+                    form.add_error("confirm_reassignment", "Confirm the guardian change before saving.")
+                else:
+                    old_values = model_to_dict_safe(student)
+                    student.parent_guardian = parent
+                    student.save(update_fields=["parent_guardian", "updated_at"])
+                    log_audit(request, "update", obj=student,
+                              message=f"Changed primary guardian for student {student.admission_number}",
+                              old_values=old_values, new_values=model_to_dict_safe(student))
+                    messages.success(request, "Student linked. The former guardian no longer sees this student in their portal.")
+                    return redirect("parent_students_manage", pk=parent.pk)
+            else:
+                messages.info(request, "This student is already linked to the selected guardian.")
+                return redirect("parent_students_manage", pk=parent.pk)
+
+    students = Student.objects.filter(school=request.school, parent_guardian=parent).select_related(
+        "class_level", "stream",
+    ).order_by("class_level__order", "first_name", "last_name")
+    return render(request, "students/parent_students_manage.html", {
+        "parent": parent, "students": students, "form": form,
     })
 
 

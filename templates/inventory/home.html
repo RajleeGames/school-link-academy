@@ -1,43 +1,44 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Inventory | School Link{% endblock %}
+{% block title %}{% trans 'Inventory | School Link' %}{% endblock %}
 
-{% block page_title %}Inventory{% endblock %}
-{% block page_subtitle %}Manage school items, stock movement, suppliers, categories, and low stock alerts.{% endblock %}
+{% block page_title %}{% trans 'Inventory' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage school items, stock movement, suppliers, categories, and low stock alerts.' %}{% endblock %}
 
 {% block content %}
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Items</div>
+      <div class="sl-stat-label">{% trans 'Items' %}</div>
       <div class="sl-stat-value">{{ total_items|intcomma }}</div>
-      <div class="sl-stat-note">Registered inventory</div>
+      <div class="sl-stat-note">{% trans 'Registered inventory' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Total Quantity</div>
+      <div class="sl-stat-label">{% trans 'Total Quantity' %}</div>
       <div class="sl-stat-value">{{ total_quantity|intcomma }}</div>
-      <div class="sl-stat-note">All stock units</div>
+      <div class="sl-stat-note">{% trans 'All stock units' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Low Stock</div>
+      <div class="sl-stat-label">{% trans 'Low Stock' %}</div>
       <div class="sl-stat-value">{{ low_stock_count|intcomma }}</div>
-      <div class="sl-stat-note">Need attention</div>
+      <div class="sl-stat-note">{% trans 'Need attention' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Suppliers</div>
+      <div class="sl-stat-label">{% trans 'Suppliers' %}</div>
       <div class="sl-stat-value">{{ supplier_count|intcomma }}</div>
-      <div class="sl-stat-note">Registered suppliers</div>
+      <div class="sl-stat-note">{% trans 'Registered suppliers' %}</div>
     </div>
   </div>
 </div>
@@ -48,12 +49,12 @@
       <div class="sl-card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Recent Stock In</h5>
-            <div class="small text-muted">Latest items received into store.</div>
+            <h5 class="fw-bold mb-1">{% trans 'Recent Stock In' %}</h5>
+            <div class="small text-muted">{% trans 'Latest items received into store.' %}</div>
           </div>
 
           <a href="{% url 'stock_in_create' %}" class="btn btn-sl-primary btn-sm">
-            + Add Stock In
+            {% trans '+ Add Stock In' %}
           </a>
         </div>
 
@@ -61,10 +62,10 @@
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Quantity</th>
-                <th>Supplier</th>
-                <th>Date</th>
+                <th>{% trans 'Item' %}</th>
+                <th>{% trans 'Quantity' %}</th>
+                <th>{% trans 'Supplier' %}</th>
+                <th>{% trans 'Date' %}</th>
               </tr>
             </thead>
 
@@ -82,7 +83,7 @@
               {% empty %}
                 <tr>
                   <td colspan="4" class="text-center text-muted py-4">
-                    No stock in records yet.
+                    {% trans 'No stock in records yet.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -97,12 +98,12 @@
       <div class="sl-card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Recent Stock Out</h5>
-            <div class="small text-muted">Latest issued or used items.</div>
+            <h5 class="fw-bold mb-1">{% trans 'Recent Stock Out' %}</h5>
+            <div class="small text-muted">{% trans 'Latest issued or used items.' %}</div>
           </div>
 
           <a href="{% url 'stock_out_create' %}" class="btn btn-light border btn-sm">
-            + Add Stock Out
+            {% trans '+ Add Stock Out' %}
           </a>
         </div>
 
@@ -110,10 +111,10 @@
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Quantity</th>
-                <th>Issued To</th>
-                <th>Date</th>
+                <th>{% trans 'Item' %}</th>
+                <th>{% trans 'Quantity' %}</th>
+                <th>{% trans 'Issued To' %}</th>
+                <th>{% trans 'Date' %}</th>
               </tr>
             </thead>
 
@@ -131,7 +132,7 @@
               {% empty %}
                 <tr>
                   <td colspan="4" class="text-center text-muted py-4">
-                    No stock out records yet.
+                    {% trans 'No stock out records yet.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -146,22 +147,22 @@
   <div class="col-lg-4">
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Quick Actions</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Quick Actions' %}</h5>
 
         <div class="d-grid gap-2">
-          <a href="{% url 'inventory_item_list' %}" class="btn btn-light border text-start small">Inventory Items</a>
-          <a href="{% url 'inventory_item_create' %}" class="btn btn-light border text-start small">Add Item</a>
-          <a href="{% url 'stock_in_create' %}" class="btn btn-light border text-start small">Stock In</a>
-          <a href="{% url 'stock_out_create' %}" class="btn btn-light border text-start small">Stock Out</a>
-          <a href="{% url 'supplier_list' %}" class="btn btn-light border text-start small">Suppliers</a>
-          <a href="{% url 'inventory_category_list' %}" class="btn btn-light border text-start small">Categories</a>
+          <a href="{% url 'inventory_item_list' %}" class="btn btn-light border text-start small">{% trans 'Inventory Items' %}</a>
+          <a href="{% url 'inventory_item_create' %}" class="btn btn-light border text-start small">{% trans 'Add Item' %}</a>
+          <a href="{% url 'stock_in_create' %}" class="btn btn-light border text-start small">{% trans 'Stock In' %}</a>
+          <a href="{% url 'stock_out_create' %}" class="btn btn-light border text-start small">{% trans 'Stock Out' %}</a>
+          <a href="{% url 'supplier_list' %}" class="btn btn-light border text-start small">{% trans 'Suppliers' %}</a>
+          <a href="{% url 'inventory_category_list' %}" class="btn btn-light border text-start small">{% trans 'Categories' %}</a>
         </div>
       </div>
     </div>
 
     <div class="sl-card mt-3">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Category Summary</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Category Summary' %}</h5>
 
         {% for category in categories %}
           <div class="d-flex justify-content-between border-bottom py-2 small">
@@ -169,7 +170,7 @@
             <span class="text-muted">{{ category.item_count|intcomma }} items</span>
           </div>
         {% empty %}
-          <div class="text-muted small">No categories found.</div>
+          <div class="text-muted small">{% trans 'No categories found.' %}</div>
         {% endfor %}
       </div>
     </div>

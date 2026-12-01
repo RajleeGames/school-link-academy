@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Admissions | School Link{% endblock %}
+{% block title %}{% trans 'Admissions | School Link' %}{% endblock %}
 
-{% block page_title %}Admissions{% endblock %}
-{% block page_subtitle %}View admitted students, admission numbers, classes, guardians, and boarding status.{% endblock %}
+{% block page_title %}{% trans 'Admissions' %}{% endblock %}
+{% block page_subtitle %}{% trans 'View admitted students, admission numbers, classes, guardians, and boarding status.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,12 +13,12 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Admission Records</h5>
-        <div class="small text-muted">Students admitted into the school system.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Admission Records' %}</h5>
+        <div class="small text-muted">{% trans 'Students admitted into the school system.' %}</div>
       </div>
 
       <a href="{% url 'student_create' %}" class="btn btn-sl-primary btn-sm">
-        + Admit Student
+        {% trans '+ Admit Student' %}
       </a>
     </div>
   </div>
@@ -31,12 +32,12 @@
                name="q"
                value="{{ query }}"
                class="form-control form-control-sm"
-               placeholder="Search admission no, student, parent, phone...">
+               placeholder="{% trans 'Search admission no, student, parent, phone...' %}">
       </div>
 
       <div class="col-md-2">
         <select name="class" class="form-select form-select-sm">
-          <option value="">All Classes</option>
+          <option value="">{% trans 'All Classes' %}</option>
           {% for class in classes %}
             <option value="{{ class.id }}" {% if class_filter == class.id|stringformat:"s" %}selected{% endif %}>
               {{ class.name }}
@@ -47,7 +48,7 @@
 
       <div class="col-md-2">
         <select name="boarding" class="form-select form-select-sm">
-          <option value="">All Boarding</option>
+          <option value="">{% trans 'All Boarding' %}</option>
           {% for value,label in boarding_choices %}
             <option value="{{ value }}" {% if boarding_filter == value %}selected{% endif %}>
               {{ label }}
@@ -58,7 +59,7 @@
 
       <div class="col-md-2">
         <select name="status" class="form-select form-select-sm">
-          <option value="">All Status</option>
+          <option value="">{% trans 'All Status' %}</option>
           {% for value,label in status_choices %}
             <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
               {{ label }}
@@ -69,7 +70,7 @@
 
       <div class="col-md-2">
         <button type="submit" class="btn btn-dark btn-sm w-100">
-          Filter
+          {% trans 'Filter' %}
         </button>
       </div>
     </form>
@@ -82,14 +83,14 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Admission No</th>
-            <th>Student</th>
-            <th>Class</th>
-            <th>Guardian</th>
-            <th>Boarding</th>
-            <th>Admission Date</th>
-            <th>Status</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Admission No' %}</th>
+            <th>{% trans 'Student' %}</th>
+            <th>{% trans 'Class' %}</th>
+            <th>{% trans 'Guardian' %}</th>
+            <th>{% trans 'Boarding' %}</th>
+            <th>{% trans 'Admission Date' %}</th>
+            <th>{% trans 'Status' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -126,11 +127,11 @@
               <td>
                 {% if student.status == "active" %}
                   <span class="badge bg-success-subtle text-success border border-success-subtle">
-                    Active
+                    {% trans 'Active' %}
                   </span>
                 {% elif student.status == "suspended" %}
                   <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                    Suspended
+                    {% trans 'Suspended' %}
                   </span>
                 {% else %}
                   <span class="badge bg-light text-dark border">
@@ -141,17 +142,17 @@
 
               <td class="text-end">
                 <a href="{% url 'student_detail' student.pk %}" class="btn btn-light border btn-sm">
-                  View
+                  {% trans 'View' %}
                 </a>
                 <a href="{% url 'student_update' student.pk %}" class="btn btn-light border btn-sm">
-                  Edit
+                  {% trans 'Edit' %}
                 </a>
               </td>
             </tr>
           {% empty %}
             <tr>
               <td colspan="8" class="text-center text-muted py-4">
-                No admission records found.
+                {% trans 'No admission records found.' %}
               </td>
             </tr>
           {% endfor %}

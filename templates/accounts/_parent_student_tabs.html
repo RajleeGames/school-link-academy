@@ -1,0 +1,7 @@
+{% load i18n %}
+<nav class="sl-family-student-tabs mb-3" aria-label="{% trans 'Student sections' %}">
+  <a href="{% url 'parent_student_invoices' student.pk %}" class="{% if request.resolver_match.url_name == 'parent_student_invoices' %}active{% endif %}">{% trans 'Invoices' %}</a>
+  <a href="{% url 'parent_student_payments' student.pk %}" class="{% if request.resolver_match.url_name == 'parent_student_payments' %}active{% endif %}">{% trans 'Payments' %}</a>
+  <a href="{% url 'parent_student_results' student.pk %}" class="{% if request.resolver_match.url_name == 'parent_student_results' %}active{% endif %}">{% trans 'Results' %}</a>
+  <a href="{% url 'parent_student_attendance' student.pk %}" class="{% if request.resolver_match.url_name == 'parent_student_attendance' %}active{% endif %}">{% trans 'Attendance' %}</a>
+</nav>

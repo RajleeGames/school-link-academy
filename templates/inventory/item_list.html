@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Inventory Items | School Link{% endblock %}
+{% block title %}{% trans 'Inventory Items | School Link' %}{% endblock %}
 
-{% block page_title %}Inventory Items{% endblock %}
-{% block page_subtitle %}Manage school store items, quantities, reorder levels, and suppliers.{% endblock %}
+{% block page_title %}{% trans 'Inventory Items' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage school store items, quantities, reorder levels, and suppliers.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,13 +13,13 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Inventory Item Records</h5>
-        <div class="small text-muted">All registered inventory items.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Inventory Item Records' %}</h5>
+        <div class="small text-muted">{% trans 'All registered inventory items.' %}</div>
       </div>
 
       {% if "inventory.manage" in current_user_permissions %}
         <a href="{% url 'inventory_item_create' %}" class="btn btn-sl-primary btn-sm">
-          + Add Item
+          {% trans '+ Add Item' %}
         </a>
       {% endif %}
     </div>
@@ -30,12 +31,12 @@
     <form method="get" class="row g-2">
       <div class="col-md-4">
         <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm"
-               placeholder="Search item, code, category, supplier...">
+               placeholder="{% trans 'Search item, code, category, supplier...' %}">
       </div>
 
       <div class="col-md-3">
         <select name="category" class="form-select form-select-sm">
-          <option value="">All Categories</option>
+          <option value="">{% trans 'All Categories' %}</option>
           {% for category in categories %}
             <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
               {{ category.name }}
@@ -46,22 +47,22 @@
 
       <div class="col-md-2">
         <select name="status" class="form-select form-select-sm">
-          <option value="">All Status</option>
-          <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
-          <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>Inactive</option>
+          <option value="">{% trans 'All Status' %}</option>
+          <option value="active" {% if selected_status == "active" %}selected{% endif %}>{% trans 'Active' %}</option>
+          <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>{% trans 'Inactive' %}</option>
         </select>
       </div>
 
       <div class="col-md-2">
         <select name="stock" class="form-select form-select-sm">
-          <option value="">All Stock</option>
-          <option value="low" {% if selected_stock == "low" %}selected{% endif %}>Low Stock</option>
+          <option value="">{% trans 'All Stock' %}</option>
+          <option value="low" {% if selected_stock == "low" %}selected{% endif %}>{% trans 'Low Stock' %}</option>
         </select>
       </div>
 
       <div class="col-md-1">
         <button type="submit" class="btn btn-dark btn-sm w-100">
-          Go
+          {% trans 'Go' %}
         </button>
       </div>
     </form>
@@ -74,15 +75,15 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Item</th>
-            <th>Category</th>
-            <th>Supplier</th>
-            <th>Quantity</th>
-            <th>Reorder</th>
-            <th>Location</th>
-            <th>Status</th>
+            <th>{% trans 'Item' %}</th>
+            <th>{% trans 'Category' %}</th>
+            <th>{% trans 'Supplier' %}</th>
+            <th>{% trans 'Quantity' %}</th>
+            <th>{% trans 'Reorder' %}</th>
+            <th>{% trans 'Location' %}</th>
+            <th>{% trans 'Status' %}</th>
             {% if "inventory.manage" in current_user_permissions %}
-              <th class="text-end">Action</th>
+              <th class="text-end">{% trans 'Action' %}</th>
             {% endif %}
           </tr>
         </thead>
@@ -102,7 +103,7 @@
 
                 {% if item.is_low_stock %}
                   <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">
-                    Low
+                    {% trans 'Low' %}
                   </span>
                 {% endif %}
               </td>
@@ -118,7 +119,7 @@
                 <td class="text-end">
                   <div class="d-inline-flex gap-1">
                     <a href="{% url 'inventory_item_update' item.pk %}" class="btn btn-light border btn-sm">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     <form method="post"
@@ -126,7 +127,7 @@
                           onsubmit="return confirm('Delete this item? Only delete if it has no stock movement history.');">
                       {% csrf_token %}
                       <button class="btn btn-outline-danger btn-sm">
-                        Delete
+                        {% trans 'Delete' %}
                       </button>
                     </form>
                   </div>
@@ -136,7 +137,7 @@
           {% empty %}
             <tr>
               <td colspan="8" class="text-center text-muted py-4">
-                No inventory items found.
+                {% trans 'No inventory items found.' %}
               </td>
             </tr>
           {% endfor %}
@@ -145,7 +146,7 @@
     </div>
 
     <div class="alert alert-info small mt-3 mb-0">
-      Delete is blocked if the item has stock-in or stock-out history. Use inactive status instead.
+      {% trans 'Delete is blocked if the item has stock-in or stock-out history. Use inactive status instead.' %}
     </div>
   </div>
 </div>

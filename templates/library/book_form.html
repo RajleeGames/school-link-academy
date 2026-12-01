@@ -1,4 +1,5 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
@@ -24,7 +25,7 @@
           {% if is_category_form %}
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Category Name</label>
+                <label class="form-label small fw-semibold">{% trans 'Category Name' %}</label>
                 {{ form.name }}
 
                 {% for error in form.name.errors %}
@@ -33,7 +34,7 @@
               </div>
 
               <div class="col-12">
-                <label class="form-label small fw-semibold">Description</label>
+                <label class="form-label small fw-semibold">{% trans 'Description' %}</label>
                 {{ form.description }}
 
                 {% for error in form.description.errors %}
@@ -44,7 +45,7 @@
           {% else %}
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Book Title</label>
+                <label class="form-label small fw-semibold">{% trans 'Book Title' %}</label>
                 {{ form.title }}
 
                 {% for error in form.title.errors %}
@@ -53,7 +54,7 @@
               </div>
 
               <div class="col-md-3">
-                <label class="form-label small fw-semibold">Category</label>
+                <label class="form-label small fw-semibold">{% trans 'Category' %}</label>
                 {{ form.category }}
 
                 {% for error in form.category.errors %}
@@ -62,7 +63,7 @@
               </div>
 
               <div class="col-md-3">
-                <label class="form-label small fw-semibold">Book Code</label>
+                <label class="form-label small fw-semibold">{% trans 'Book Code' %}</label>
                 {{ form.book_code }}
 
                 {% for error in form.book_code.errors %}
@@ -71,7 +72,7 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Author</label>
+                <label class="form-label small fw-semibold">{% trans 'Author' %}</label>
                 {{ form.author }}
 
                 {% for error in form.author.errors %}
@@ -80,7 +81,7 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Publisher</label>
+                <label class="form-label small fw-semibold">{% trans 'Publisher' %}</label>
                 {{ form.publisher }}
 
                 {% for error in form.publisher.errors %}
@@ -89,7 +90,7 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">ISBN</label>
+                <label class="form-label small fw-semibold">{% trans 'ISBN' %}</label>
                 {{ form.isbn }}
 
                 {% for error in form.isbn.errors %}
@@ -98,7 +99,7 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Shelf Location</label>
+                <label class="form-label small fw-semibold">{% trans 'Shelf Location' %}</label>
                 {{ form.shelf_location }}
 
                 {% for error in form.shelf_location.errors %}
@@ -107,7 +108,7 @@
               </div>
 
               <div class="col-md-2">
-                <label class="form-label small fw-semibold">Total Copies</label>
+                <label class="form-label small fw-semibold">{% trans 'Total Copies' %}</label>
                 {{ form.total_copies }}
 
                 {% for error in form.total_copies.errors %}
@@ -116,7 +117,7 @@
               </div>
 
               <div class="col-md-2">
-                <label class="form-label small fw-semibold">Available</label>
+                <label class="form-label small fw-semibold">{% trans 'Available' %}</label>
                 {{ form.available_copies }}
 
                 {% for error in form.available_copies.errors %}
@@ -125,7 +126,7 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Status</label>
+                <label class="form-label small fw-semibold">{% trans 'Status' %}</label>
                 {{ form.status }}
 
                 {% for error in form.status.errors %}
@@ -134,13 +135,13 @@
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Cover Image</label>
+                <label class="form-label small fw-semibold">{% trans 'Cover Image' %}</label>
                 {{ form.cover_image }}
 
                 {% if is_update and book and book.cover_image %}
                   <div class="form-text small">
-                    Current cover:
-                    <a href="{{ book.cover_image.url }}" target="_blank">View image</a>
+                    {% trans 'Current cover:' %}
+                    <a href="{{ book.cover_image.url }}" target="_blank">{% trans 'View image' %}</a>
                   </div>
                 {% endif %}
 
@@ -150,7 +151,7 @@
               </div>
 
               <div class="col-12">
-                <label class="form-label small fw-semibold">Description</label>
+                <label class="form-label small fw-semibold">{% trans 'Description' %}</label>
                 {{ form.description }}
 
                 {% for error in form.description.errors %}
@@ -169,11 +170,11 @@
           <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
             {% if is_category_form %}
               <a href="{% url 'book_category_list' %}" class="btn btn-light border btn-sm">
-                Cancel
+                {% trans 'Cancel' %}
               </a>
             {% else %}
               <a href="{% url 'book_list' %}" class="btn btn-light border btn-sm">
-                Cancel
+                {% trans 'Cancel' %}
               </a>
             {% endif %}
 

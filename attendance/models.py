@@ -1,9 +1,10 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from students.models import Student
 from staff.models import StaffProfile
 
 
-class StudentAttendance(models.Model):
+class StudentAttendance(SchoolScopedModel):
     STATUS_CHOICES = [
         ("present", "Present"),
         ("absent", "Absent"),
@@ -32,7 +33,7 @@ class StudentAttendance(models.Model):
         return f"{self.student.full_name} - {self.date} - {self.get_status_display()}"
 
 
-class StaffAttendance(models.Model):
+class StaffAttendance(SchoolScopedModel):
     STATUS_CHOICES = [
         ("present", "Present"),
         ("absent", "Absent"),

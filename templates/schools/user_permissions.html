@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}User Permissions | School Link{% endblock %}
+{% block title %}{% trans 'User Permissions | School Link' %}{% endblock %}
 
-{% block page_title %}User Permissions{% endblock %}
-{% block page_subtitle %}Manage user account access, staff status, and administrator permissions.{% endblock %}
+{% block page_title %}{% trans 'User Permissions' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage access to this school without changing other schools.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,21 +13,19 @@
     <form method="get" class="row g-2">
       <div class="col-md-8">
         <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm"
-               placeholder="Search username, email, first name, or last name...">
+               placeholder="{% trans 'Search username, email, first name, or last name...' %}">
       </div>
 
       <div class="col-md-2">
         <select name="status" class="form-select form-select-sm">
-          <option value="">All Users</option>
-          <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
-          <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
-          <option value="staff" {% if status == "staff" %}selected{% endif %}>Staff Access</option>
-          <option value="superuser" {% if status == "superuser" %}selected{% endif %}>Superusers</option>
+          <option value="">{% trans 'All Users' %}</option>
+          <option value="active" {% if status == "active" %}selected{% endif %}>{% trans 'Active' %}</option>
+          <option value="inactive" {% if status == "inactive" %}selected{% endif %}>{% trans 'Inactive' %}</option>
         </select>
       </div>
 
       <div class="col-md-2">
-        <button type="submit" class="btn btn-dark btn-sm w-100">Filter</button>
+        <button type="submit" class="btn btn-dark btn-sm w-100">{% trans 'Filter' %}</button>
       </div>
     </form>
   </div>
@@ -38,18 +37,18 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>User</th>
-            <th>Email</th>
-            <th>Active</th>
-            <th>Staff</th>
-            <th>Superuser</th>
-            <th>Last Login</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'User' %}</th>
+            <th>{% trans 'Email' %}</th>
+            <th>{% trans 'School access' %}</th>
+            <th>{% trans 'Role' %}</th>
+            <th>{% trans 'Last Login' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
         <tbody>
-          {% for user in users %}
+          {% for membership in memberships %}
+            {% with user=membership.user %}
             <tr>
               <td>
                 <div class="fw-semibold">{{ user.username }}</div>
@@ -57,37 +56,25 @@
               </td>
               <td>{{ user.email|default:"-" }}</td>
               <td>
-                {% if user.is_active %}
-                  <span class="badge bg-success-subtle text-success border border-success-subtle">Yes</span>
+                {% if membership.is_active %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">{% trans 'Yes' %}</span>
                 {% else %}
-                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">No</span>
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">{% trans 'No' %}</span>
                 {% endif %}
               </td>
-              <td>
-                {% if user.is_staff %}
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Yes</span>
-                {% else %}
-                  <span class="badge bg-light text-dark border">No</span>
-                {% endif %}
-              </td>
-              <td>
-                {% if user.is_superuser %}
-                  <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Yes</span>
-                {% else %}
-                  <span class="badge bg-light text-dark border">No</span>
-                {% endif %}
-              </td>
+              <td>{{ membership.get_role_display }}</td>
               <td>{{ user.last_login|default:"Never" }}</td>
               <td class="text-end">
                 <a href="{% url 'user_permission_update' user.pk %}" class="btn btn-light border btn-sm">
-                  Edit
+                  {% trans 'Edit' %}
                 </a>
               </td>
             </tr>
+            {% endwith %}
           {% empty %}
             <tr>
-              <td colspan="7" class="text-center text-muted py-4">
-                No users found.
+              <td colspan="6" class="text-center text-muted py-4">
+                {% trans 'No users found.' %}
               </td>
             </tr>
           {% endfor %}

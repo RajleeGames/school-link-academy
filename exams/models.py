@@ -1,3 +1,4 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.utils import timezone
 
@@ -6,19 +7,22 @@ from students.models import Student
 from staff.models import StaffProfile
 
 
-class ExamType(models.Model):
-    name = models.CharField(max_length=120, unique=True)
+class ExamType(SchoolScopedModel):
+    name = models.CharField(max_length=120, unique=False)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_exams_examtype_name'),
+        ]
         ordering = ["name"]
 
     def __str__(self):
         return self.name
 
 
-class Exam(models.Model):
+class Exam(SchoolScopedModel):
     STATUS_CHOICES = [
         ("draft", "Draft"),
         ("open", "Open"),
@@ -53,6 +57,7 @@ class Exam(models.Model):
     end_date = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="draft")
     is_active = models.BooleanField(default=True)
+    published_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -62,8 +67,21 @@ class Exam(models.Model):
     def __str__(self):
         return f"{self.name} - {self.class_level.name}"
 
+    def save(self, *args, **kwargs):
+        # Only a real transition to Published starts the results-notification
+        # clock. Legacy published exams with no timestamp are not mass-queued.
+        if self.status == "published" and self.published_at is None:
+            previously_published = self.pk and type(self).all_objects.filter(
+                pk=self.pk, status="published",
+            ).exists()
+            if not previously_published:
+                self.published_at = timezone.now()
+                if kwargs.get("update_fields") is not None:
+                    kwargs["update_fields"] = set(kwargs["update_fields"]) | {"published_at"}
+        super().save(*args, **kwargs)
 
-class GradeScale(models.Model):
+
+class GradeScale(SchoolScopedModel):
     grade = models.CharField(max_length=5)
     min_score = models.DecimalField(max_digits=5, decimal_places=2)
     max_score = models.DecimalField(max_digits=5, decimal_places=2)
@@ -78,7 +96,7 @@ class GradeScale(models.Model):
         return f"{self.grade}: {self.min_score} - {self.max_score}"
 
 
-class ExamResult(models.Model):
+class ExamResult(SchoolScopedModel):
     exam = models.ForeignKey(
         Exam,
         on_delete=models.CASCADE,

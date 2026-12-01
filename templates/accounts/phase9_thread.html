@@ -1,0 +1,26 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block page_title %}{{ conversation.subject }}{% endblock %}
+{% block page_subtitle %}{% if conversation.student %}{{ conversation.student.full_name }}{% else %}{% trans 'School conversation' %}{% endif %}{% endblock %}
+{% block content %}
+<section class="sl-queue-conversation">
+  <div class="sl-queue-conversation-header">
+    <a class="sl-queue-conversation-back" href="{% if is_staff_view %}{{ thread_back }}{% else %}{% url 'parent_conversations' %}{% endif %}">← {% if is_staff_view %}{% trans 'Back to inbox' %}{% else %}{% trans 'Back to messages' %}{% endif %}</a>
+    <div class="sl-queue-conversation-title"><div><span class="sl-queue-eyebrow">{% if is_staff_view %}{% trans 'PARENT CONVERSATION' %}{% else %}{% trans 'YOUR CONVERSATION' %}{% endif %}</span><h2>{{ conversation.subject }}</h2><p>{% if is_staff_view %}{{ conversation.parent.full_name }}{% endif %}{% if conversation.student %}{% if is_staff_view %} · {% endif %}{{ conversation.student.full_name }} · {% trans 'Class' %} {{ conversation.student.class_level.name }}{% if conversation.student.stream %}/{{ conversation.student.stream.name }}{% endif %}{% endif %}</p></div><span class="sl-queue-status {% if conversation.is_closed %}is-closed{% else %}is-open{% endif %}">{% if conversation.is_closed %}{% trans 'Closed' %}{% else %}{% trans 'Open' %}{% endif %}</span></div>
+  </div>
+  <div class="sl-queue-conversation-body">
+    {% for message in thread_messages %}
+    <div class="sl-family-chat-bubble {% if message.sender_role == 'parent' %}sl-family-chat-parent{% else %}sl-family-chat-school{% endif %}">
+      <div class="sl-family-chat-meta"><strong>{% if message.sender_role == 'parent' %}{% trans 'Parent' %}{% else %}{% trans 'School staff' %}{% endif %}</strong><time>{{ message.created_at|date:'d M Y H:i' }}</time></div>
+      <div class="sl-family-chat-body">{{ message.body|linebreaksbr }}</div>
+    </div>
+    {% empty %}<p class="sl-family-empty-note">{% trans 'No messages yet.' %}</p>{% endfor %}
+  </div>
+  <div class="sl-queue-conversation-footer">
+    {% if conversation.is_closed %}<p class="sl-queue-conversation-muted">{% trans 'This conversation is closed.' %}</p>{% else %}
+    <form method="post" class="sl-queue-conversation-reply">{% csrf_token %}{% if is_staff_view %}<input type="hidden" name="back" value="{{ thread_back }}">{% endif %}<label class="form-label" for="{{ form.body.id_for_label }}">{% if is_staff_view %}{% trans 'Reply to parent' %}{% else %}{{ form.body.label }}{% endif %}</label>{{ form.body }}{{ form.body.errors }}<button class="btn btn-sl-primary" type="submit">{% trans 'Send reply' %}</button></form>
+    {% endif %}
+    {% if is_staff_view %}<form method="post" class="sl-queue-close-form">{% csrf_token %}<input type="hidden" name="back" value="{{ thread_back }}"><input type="hidden" name="action" value="{% if conversation.is_closed %}reopen{% else %}close{% endif %}"><button type="submit" class="btn btn-light border btn-sm">{% if conversation.is_closed %}{% trans 'Reopen conversation' %}{% else %}{% trans 'Close conversation' %}{% endif %}</button></form>{% endif %}
+  </div>
+</section>
+{% endblock %}

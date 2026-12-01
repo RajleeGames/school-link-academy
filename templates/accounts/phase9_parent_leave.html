@@ -1,0 +1,10 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block page_title %}{% trans 'Leave Requests' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Request school permission for an absence.' %}{% endblock %}
+{% block content %}
+<div class="sl-family-bottom-grid">
+<section class="sl-family-panel"><h3>{% trans 'New leave request' %}</h3><p class="sl-family-help-text">{% trans 'Submission does not automatically change attendance.' %}</p><form method="post" novalidate>{% csrf_token %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}</div>{% endfor %}<button type="submit" class="btn btn-sl-primary">{% trans 'Submit request' %}</button></form></section>
+<section class="sl-family-panel"><h3>{% trans 'Request history' %}</h3>{% for item in requests %}<div class="sl-family-feed-row"><span class="sl-family-feed-main"><strong>{{ item.student.full_name }} · {{ item.get_status_display }}</strong><small>{{ item.start_date|date:'d M Y' }} - {{ item.end_date|date:'d M Y' }} · {{ item.reason }}{% if item.review_note %} · {{ item.review_note }}{% endif %}</small></span></div>{% empty %}<p class="sl-family-empty-note">{% trans 'No leave requests yet.' %}</p>{% endfor %}</section>
+</div>
+{% endblock %}

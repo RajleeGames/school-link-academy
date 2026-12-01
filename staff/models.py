@@ -1,10 +1,11 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.contrib.auth.models import User
 
 from academics.models import ClassLevel, Subject
 
 
-class StaffProfile(models.Model):
+class StaffProfile(SchoolScopedModel):
     ROLE_CHOICES = [
         ("head_teacher", "Head Teacher"),
         ("academic_master", "Academic Master"),
@@ -43,7 +44,7 @@ class StaffProfile(models.Model):
         related_name="staff_profile"
     )
 
-    staff_id = models.CharField(max_length=50, unique=True)
+    staff_id = models.CharField(max_length=50, unique=False)
     first_name = models.CharField(max_length=80)
     middle_name = models.CharField(max_length=80, blank=True)
     last_name = models.CharField(max_length=80)
@@ -95,7 +96,16 @@ class StaffProfile(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'staff_id'], name='sl_uq_staff_staffprof_staff_id'),
+        ]
         ordering = ["first_name", "last_name"]
+
+    def save(self, *args, **kwargs):
+        from schools.platform_services import validate_capacity_activation
+
+        validate_capacity_activation(self, "staff", "active")
+        return super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.staff_id} - {self.full_name}"

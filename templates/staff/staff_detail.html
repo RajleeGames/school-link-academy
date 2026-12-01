@@ -1,9 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
+{% load humanize %}
 
 {% block title %}{{ staff.full_name }} | School Link{% endblock %}
 
-{% block page_title %}Staff Profile{% endblock %}
-{% block page_subtitle %}Staff role, contact, assigned classes, subjects, and employment details.{% endblock %}
+{% block page_title %}{% trans 'Staff Profile' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Staff role, contact, assigned classes, subjects, and employment details.' %}{% endblock %}
 
 {% block content %}
 
@@ -26,16 +28,16 @@
 
         <div class="mt-3">
           {% if staff.status == "active" %}
-            <span class="badge badge-soft-success">Active</span>
+            <span class="badge badge-soft-success">{% trans 'Active' %}</span>
           {% elif staff.status == "suspended" %}
-            <span class="badge badge-soft-danger">Suspended</span>
+            <span class="badge badge-soft-danger">{% trans 'Suspended' %}</span>
           {% else %}
             <span class="badge badge-soft-primary">{{ staff.get_status_display }}</span>
           {% endif %}
         </div>
 
         <a href="{% url 'staff_update' staff.pk %}" class="btn btn-sl-primary mt-3 w-100">
-          Edit Staff
+          {% trans 'Edit Staff' %}
         </a>
       </div>
     </div>
@@ -44,36 +46,36 @@
   <div class="col-lg-8">
     <div class="sl-card mb-3">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Employment Details</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Employment Details' %}</h5>
 
         <div class="row g-3 small">
           <div class="col-md-4">
-            <div class="text-muted">Role</div>
+            <div class="text-muted">{% trans 'Role' %}</div>
             <div class="fw-bold">{{ staff.get_role_display }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Gender</div>
+            <div class="text-muted">{% trans 'Gender' %}</div>
             <div class="fw-bold">{{ staff.get_gender_display }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Employment Date</div>
+            <div class="text-muted">{% trans 'Employment Date' %}</div>
             <div class="fw-bold">{{ staff.employment_date|default:"-" }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Qualification</div>
+            <div class="text-muted">{% trans 'Qualification' %}</div>
             <div class="fw-bold">{{ staff.qualification|default:"-" }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Salary</div>
-            <div class="fw-bold">TZS {{ staff.salary }}</div>
+            <div class="text-muted">{% trans 'Salary' %}</div>
+            <div class="fw-bold">TZS {{ staff.salary|floatformat:0|intcomma }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Login Account</div>
+            <div class="text-muted">{% trans 'Login Account' %}</div>
             <div class="fw-bold">
               {% if staff.user %}
                 {{ staff.user.username }}
@@ -88,11 +90,11 @@
 
     <div class="sl-card mb-3">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Teaching Assignment</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Teaching Assignment' %}</h5>
 
         <div class="row g-3 small">
           <div class="col-md-6">
-            <div class="text-muted mb-1">Assigned Classes</div>
+            <div class="text-muted mb-1">{% trans 'Assigned Classes' %}</div>
             {% for class in staff.assigned_classes.all %}
               <span class="badge badge-soft-primary me-1 mb-1">{{ class.name }}</span>
             {% empty %}
@@ -101,7 +103,7 @@
           </div>
 
           <div class="col-md-6">
-            <div class="text-muted mb-1">Subjects</div>
+            <div class="text-muted mb-1">{% trans 'Subjects' %}</div>
             {% for subject in staff.subjects.all %}
               <span class="badge badge-soft-primary me-1 mb-1">{{ subject.name }}</span>
             {% empty %}
@@ -114,26 +116,26 @@
 
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Contact Details</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Contact Details' %}</h5>
 
         <div class="row g-3 small">
           <div class="col-md-4">
-            <div class="text-muted">Phone</div>
+            <div class="text-muted">{% trans 'Phone' %}</div>
             <div class="fw-bold">{{ staff.phone }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Alternative Phone</div>
+            <div class="text-muted">{% trans 'Alternative Phone' %}</div>
             <div class="fw-bold">{{ staff.alternative_phone|default:"-" }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Email</div>
+            <div class="text-muted">{% trans 'Email' %}</div>
             <div class="fw-bold">{{ staff.email|default:"-" }}</div>
           </div>
 
           <div class="col-12">
-            <div class="text-muted">Address</div>
+            <div class="text-muted">{% trans 'Address' %}</div>
             <div class="fw-bold">{{ staff.address|default:"-" }}</div>
           </div>
         </div>

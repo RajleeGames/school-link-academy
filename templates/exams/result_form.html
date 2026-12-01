@@ -1,4 +1,5 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
@@ -20,27 +21,27 @@
 
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Exam</label>
+          <label class="form-label small fw-bold">{% trans 'Exam' %}</label>
           {{ form.exam }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Student</label>
+          <label class="form-label small fw-bold">{% trans 'Student' %}</label>
           {{ form.student }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Subject</label>
+          <label class="form-label small fw-bold">{% trans 'Subject' %}</label>
           {{ form.subject }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Teacher</label>
+          <label class="form-label small fw-bold">{% trans 'Teacher' %}</label>
           {{ form.teacher }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Marks</label>
+          <label class="form-label small fw-bold">{% trans 'Marks' %}</label>
           {{ form.marks }}
         </div>
       </div>
@@ -52,7 +53,7 @@
       {% endif %}
 
       <div class="d-flex justify-content-between mt-4">
-        <a href="{% url 'result_list' %}" class="btn btn-light border">Cancel</a>
+        <a href="{% url 'result_list' %}" class="btn btn-light border">{% trans 'Cancel' %}</a>
         <button class="btn btn-sl-primary">
           {{ button_text|default:"Save Result" }}
         </button>

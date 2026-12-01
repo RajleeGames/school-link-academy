@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}School Setup | School Link{% endblock %}
+{% block title %}{% trans 'School Setup | School Link' %}{% endblock %}
 
-{% block page_title %}School Setup{% endblock %}
-{% block page_subtitle %}Configure your school identity, type, contact details, and branding.{% endblock %}
+{% block page_title %}{% trans 'School Setup' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Configure your school identity, type, contact details, and branding.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,85 +12,89 @@
   <div class="col-lg-8">
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">School Profile</h5>
+        <h5 class="fw-bold mb-3">{% trans 'School Profile' %}</h5>
+
+        {% if not can_edit_profile %}<div class="alert alert-info small">{% trans 'This account can view the school profile. Only a school administrator can save changes.' %}</div>{% endif %}
 
         <form method="post" enctype="multipart/form-data">
           {% csrf_token %}
+          <fieldset {% if not can_edit_profile %}disabled{% endif %} class="border-0 p-0 m-0">
 
           <div class="row g-3">
             <div class="col-md-8">
-              <label class="form-label small fw-bold">School Name</label>
+              <label class="form-label small fw-bold">{% trans 'School Name' %}</label>
               {{ form.name }}
             </div>
 
             <div class="col-md-4">
-              <label class="form-label small fw-bold">Short Name</label>
+              <label class="form-label small fw-bold">{% trans 'Short Name' %}</label>
               {{ form.short_name }}
             </div>
 
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Motto</label>
+              <label class="form-label small fw-bold">{% trans 'Motto' %}</label>
               {{ form.motto }}
             </div>
 
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Registration Number</label>
+              <label class="form-label small fw-bold">{% trans 'Registration Number' %}</label>
               {{ form.registration_number }}
             </div>
 
             <div class="col-md-6">
-              <label class="form-label small fw-bold">School Type</label>
+              <label class="form-label small fw-bold">{% trans 'School Type' %}</label>
               {{ form.school_type }}
             </div>
 
             <div class="col-md-6">
-              <label class="form-label small fw-bold">School Mode</label>
+              <label class="form-label small fw-bold">{% trans 'School Mode' %}</label>
               {{ form.school_mode }}
             </div>
 
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Phone</label>
+              <label class="form-label small fw-bold">{% trans 'Phone' %}</label>
               {{ form.phone }}
             </div>
 
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Email</label>
+              <label class="form-label small fw-bold">{% trans 'Email' %}</label>
               {{ form.email }}
             </div>
 
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Website</label>
+              <label class="form-label small fw-bold">{% trans 'Website' %}</label>
               {{ form.website }}
             </div>
 
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Currency</label>
+              <label class="form-label small fw-bold">{% trans 'Currency' %}</label>
               {{ form.currency }}
             </div>
 
             <div class="col-12">
-              <label class="form-label small fw-bold">Address</label>
+              <label class="form-label small fw-bold">{% trans 'Address' %}</label>
               {{ form.address }}
             </div>
 
             <div class="col-md-8">
-              <label class="form-label small fw-bold">School Logo</label>
+              <label class="form-label small fw-bold">{% trans 'School Logo' %}</label>
               {{ form.logo }}
             </div>
 
             <div class="col-md-4 d-flex align-items-end">
-              <div class="form-check mb-2">
-                {{ form.is_active }}
-                <label class="form-check-label small fw-bold">Active School</label>
-              </div>
+              <div class="small text-muted mb-2">{% trans 'School status (managed by School Link)' %}: <strong>{% if profile.is_active %}{% trans 'Active' %}{% else %}{% trans 'Suspended' %}{% endif %}</strong></div>
             </div>
           </div>
 
+          </fieldset>
+
+          {% if can_edit_profile %}
           <div class="d-flex justify-content-end mt-4">
             <button class="btn btn-sl-primary" type="submit">
-              Save School Profile
+              {% trans 'Save School Profile' %}
             </button>
           </div>
+          {% endif %}
         </form>
       </div>
     </div>
@@ -98,14 +103,14 @@
   <div class="col-lg-4">
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Preview</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Preview' %}</h5>
 
         {% if profile and profile.logo %}
           <img src="{{ profile.logo.url }}" class="img-fluid rounded-4 border mb-3" alt="School Logo">
         {% else %}
           <div class="rounded-4 border d-flex align-items-center justify-content-center mb-3"
                style="height:150px;background:#f8fafc;">
-            <span class="text-muted small">No logo uploaded</span>
+            <span class="text-muted small">{% trans 'No logo uploaded' %}</span>
           </div>
         {% endif %}
 
@@ -114,7 +119,7 @@
 
         <hr>
 
-        <div class="small text-muted">This information will appear on report cards, receipts, and official school documents.</div>
+        <div class="small text-muted">{% trans 'This information will appear on report cards, receipts, and official school documents.' %}</div>
       </div>
     </div>
   </div>

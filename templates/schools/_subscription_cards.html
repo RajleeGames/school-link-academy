@@ -1,0 +1,84 @@
+{% load i18n humanize %}
+<section class="sl-pricing" data-slp-pricing data-slp-cycle="monthly" aria-label="{% trans 'Available subscription plans' %}">
+  <div class="sl-pricing-heading">
+    <div>
+      <div class="sl-pricing-eyebrow">{% trans 'PLANS & PRICING' %}</div>
+      <h2>{% trans 'A plan for every school.' %}</h2>
+      <p>{% trans 'Simple subscriptions, clear limits and room to grow.' %}</p>
+    </div>
+    <div class="sl-pricing-switch" role="group" aria-label="{% trans 'Billing period' %}">
+      <button type="button" class="sl-pricing-switch-btn is-active" data-slp-switch="monthly" aria-pressed="true">{% trans 'Monthly' %}</button>
+      <button type="button" class="sl-pricing-switch-btn" data-slp-switch="annual" aria-pressed="false">{% trans 'Annually' %}<span>{% trans 'Save annually' %}</span></button>
+    </div>
+  </div>
+  <div class="sl-pricing-grid">
+    {% for plan in plans %}
+    <article class="sl-pricing-card{% if plan.code == 'professional' %} sl-pricing-card-featured{% endif %}{% if current_plan_id == plan.pk %} sl-pricing-card-current{% endif %}">
+      <div class="sl-pricing-card-top">
+        <div class="sl-pricing-card-label">{% trans 'SCHOOL LINK ACADEMY' %}</div>
+        <div class="sl-pricing-card-badges">
+          {% if current_plan_id == plan.pk %}<span class="sl-pricing-badge sl-pricing-badge-current">{% trans 'Your current plan' %}</span>{% elif plan.code == 'professional' %}<span class="sl-pricing-badge">{% trans 'Recommended' %}</span>{% endif %}
+        </div>
+        <h3>{{ plan.name }}</h3>
+        <p class="sl-pricing-description">{{ plan.description }}</p>
+      </div>
+
+      <div class="sl-pricing-price-block">
+        {% if plan.requires_quote %}
+          <div class="sl-pricing-custom">{% trans 'Custom pricing' %}</div>
+          <div class="sl-pricing-price-note">{% trans 'Request a quotation for your school.' %}</div>
+        {% else %}
+          <div class="sl-pricing-amount" data-slp-price="monthly"><span>TZS</span><strong>{{ plan.monthly_price|floatformat:0|intcomma }}</strong><small>/{% trans 'mo' %}</small></div>
+          <div class="sl-pricing-amount" data-slp-price="annual"><span>TZS</span><strong>{{ plan.annual_price|floatformat:0|intcomma }}</strong><small>/{% trans 'yr' %}</small></div>
+          <div class="sl-pricing-price-note" data-slp-price="monthly">{% trans 'Billed monthly' %}</div>
+          <div class="sl-pricing-price-note" data-slp-price="annual">{% trans 'Billed once per year' %}</div>
+          {% if plan.annual_savings > 0 %}<div class="sl-pricing-saving" data-slp-price="annual">{% trans 'You save' %} TZS {{ plan.annual_savings|floatformat:0|intcomma }} {% trans 'per year' %}</div>{% endif %}
+        {% endif %}
+      </div>
+
+      <div class="sl-pricing-capacity" aria-label="{% trans 'Plan capacity' %}">
+        <div><strong>{% if plan.student_limit %}{{ plan.student_limit|intcomma }}{% else %}∞{% endif %}</strong><span>{% trans 'Students' %}</span></div>
+        <div><strong>{% if plan.staff_limit %}{{ plan.staff_limit|intcomma }}{% else %}∞{% endif %}</strong><span>{% trans 'Staff' %}</span></div>
+        <div><strong>{% if plan.branch_limit %}{{ plan.branch_limit|intcomma }}{% else %}∞{% endif %}</strong><span>{% trans 'Campuses' %}</span></div>
+      </div>
+
+      <div class="sl-pricing-inclusions">
+        <div class="sl-pricing-inclusions-title">{% trans 'What’s included' %}</div>
+        <ul class="sl-pricing-feature-list">
+          <li>{% trans 'Student & staff management' %}</li>
+          <li>{% trans 'Attendance tracking' %}</li>
+          <li>{% trans 'Exams & report cards' %}</li>
+          <li>{% trans 'Fees & receipts' %}</li>
+          <li>{% trans 'Parent portal' %}</li>
+        </ul>
+        {% if plan.includes_parent_sms or plan.includes_homework or plan.includes_library or plan.includes_inventory or plan.includes_hostel or plan.includes_transport or plan.includes_discipline or plan.includes_payroll or plan.includes_advanced_reports %}
+        <div class="sl-pricing-extras-title">{% trans 'Additional modules' %}</div>
+        <div class="sl-pricing-extra-tags">
+          {% if plan.includes_parent_sms %}<span>{% trans 'Parent SMS communication' %}</span>{% endif %}
+          {% if plan.includes_homework %}<span>{% trans 'Homework management' %}</span>{% endif %}
+          {% if plan.includes_library %}<span>{% trans 'Library management' %}</span>{% endif %}
+          {% if plan.includes_inventory %}<span>{% trans 'Inventory management' %}</span>{% endif %}
+          {% if plan.includes_hostel %}<span>{% trans 'Hostel management' %}</span>{% endif %}
+          {% if plan.includes_transport %}<span>{% trans 'Transport management' %}</span>{% endif %}
+          {% if plan.includes_discipline %}<span>{% trans 'Discipline tracking' %}</span>{% endif %}
+          {% if plan.includes_payroll %}<span>{% trans 'Payroll management' %}</span>{% endif %}
+          {% if plan.includes_advanced_reports %}<span>{% trans 'Advanced analytics & reports' %}</span>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="sl-pricing-card-footer">
+        {% if can_manage_plans %}
+          <a href="{% url 'platform_plan_edit' plan.pk %}" class="sl-pricing-action">{% trans 'Manage plan' %}<span aria-hidden="true">↗</span></a>
+        {% elif current_plan_id == plan.pk %}
+          <div class="sl-pricing-footer-note">{% trans 'This is your school’s current plan.' %}</div>
+        {% else %}
+          <div class="sl-pricing-footer-note">{% trans 'Contact School Link to request this plan.' %}</div>
+        {% endif %}
+      </div>
+    </article>
+    {% empty %}
+      <div class="sl-pricing-empty">{% trans 'No subscription plans have been configured yet.' %}</div>
+    {% endfor %}
+  </div>
+  <p class="sl-pricing-disclaimer">{% trans 'Prices are quotations, not payments. Plan changes require approval.' %}</p>
+</section>

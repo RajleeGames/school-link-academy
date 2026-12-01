@@ -1,43 +1,44 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Timetable | School Link{% endblock %}
+{% block title %}{% trans 'Timetable | School Link' %}{% endblock %}
 
-{% block page_title %}Timetable{% endblock %}
-{% block page_subtitle %}Manage class lessons, teacher schedules, rooms, and time slots.{% endblock %}
+{% block page_title %}{% trans 'Timetable' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage class lessons, teacher schedules, rooms, and time slots.' %}{% endblock %}
 
 {% block content %}
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Rooms</div>
+      <div class="sl-stat-label">{% trans 'Rooms' %}</div>
       <div class="sl-stat-value">{{ total_rooms|intcomma }}</div>
-      <div class="sl-stat-note">Learning spaces</div>
+      <div class="sl-stat-note">{% trans 'Learning spaces' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Time Slots</div>
+      <div class="sl-stat-label">{% trans 'Time Slots' %}</div>
       <div class="sl-stat-value">{{ total_slots|intcomma }}</div>
-      <div class="sl-stat-note">Periods and breaks</div>
+      <div class="sl-stat-note">{% trans 'Periods and breaks' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Entries</div>
+      <div class="sl-stat-label">{% trans 'Entries' %}</div>
       <div class="sl-stat-value">{{ total_entries|intcomma }}</div>
-      <div class="sl-stat-note">All timetable records</div>
+      <div class="sl-stat-note">{% trans 'All timetable records' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Active Entries</div>
+      <div class="sl-stat-label">{% trans 'Active Entries' %}</div>
       <div class="sl-stat-value">{{ active_entries|intcomma }}</div>
-      <div class="sl-stat-note">Currently active lessons</div>
+      <div class="sl-stat-note">{% trans 'Currently active lessons' %}</div>
     </div>
   </div>
 </div>
@@ -48,12 +49,12 @@
       <div class="sl-card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Recent Timetable Entries</h5>
-            <div class="small text-muted">Latest added class lessons.</div>
+            <h5 class="fw-bold mb-1">{% trans 'Recent Timetable Entries' %}</h5>
+            <div class="small text-muted">{% trans 'Latest added class lessons.' %}</div>
           </div>
 
           <a href="{% url 'timetable_entry_create' %}" class="btn btn-sl-primary btn-sm">
-            + Add Entry
+            {% trans '+ Add Entry' %}
           </a>
         </div>
 
@@ -61,12 +62,12 @@
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Class</th>
-                <th>Day</th>
-                <th>Time</th>
-                <th>Subject</th>
-                <th>Teacher</th>
-                <th>Room</th>
+                <th>{% trans 'Class' %}</th>
+                <th>{% trans 'Day' %}</th>
+                <th>{% trans 'Time' %}</th>
+                <th>{% trans 'Subject' %}</th>
+                <th>{% trans 'Teacher' %}</th>
+                <th>{% trans 'Room' %}</th>
               </tr>
             </thead>
 
@@ -92,7 +93,7 @@
               {% empty %}
                 <tr>
                   <td colspan="6" class="text-center text-muted py-4">
-                    No timetable entries yet.
+                    {% trans 'No timetable entries yet.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -107,15 +108,15 @@
   <div class="col-lg-4">
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Quick Actions</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Quick Actions' %}</h5>
 
         <div class="d-grid gap-2">
-          <a href="{% url 'room_list' %}" class="btn btn-light border text-start small">Rooms</a>
-          <a href="{% url 'time_slot_list' %}" class="btn btn-light border text-start small">Time Slots</a>
-          <a href="{% url 'timetable_entry_create' %}" class="btn btn-light border text-start small">Add Timetable Entry</a>
-          <a href="{% url 'timetable_entry_list' %}" class="btn btn-light border text-start small">Timetable Entries</a>
-          <a href="{% url 'class_timetable' %}" class="btn btn-light border text-start small">Class Timetable</a>
-          <a href="{% url 'teacher_timetable' %}" class="btn btn-light border text-start small">Teacher Timetable</a>
+          <a href="{% url 'room_list' %}" class="btn btn-light border text-start small">{% trans 'Rooms' %}</a>
+          <a href="{% url 'time_slot_list' %}" class="btn btn-light border text-start small">{% trans 'Time Slots' %}</a>
+          <a href="{% url 'timetable_entry_create' %}" class="btn btn-light border text-start small">{% trans 'Add Timetable Entry' %}</a>
+          <a href="{% url 'timetable_entry_list' %}" class="btn btn-light border text-start small">{% trans 'Timetable Entries' %}</a>
+          <a href="{% url 'class_timetable' %}" class="btn btn-light border text-start small">{% trans 'Class Timetable' %}</a>
+          <a href="{% url 'teacher_timetable' %}" class="btn btn-light border text-start small">{% trans 'Teacher Timetable' %}</a>
         </div>
       </div>
     </div>

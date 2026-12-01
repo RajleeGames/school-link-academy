@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Fee Categories | School Link{% endblock %}
+{% block title %}{% trans 'Fee Categories | School Link' %}{% endblock %}
 
-{% block page_title %}Fee Categories{% endblock %}
-{% block page_subtitle %}Create and manage school fee categories like tuition, transport, exam, and boarding fees.{% endblock %}
+{% block page_title %}{% trans 'Fee Categories' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Create and manage school fee categories like tuition, transport, exam, and boarding fees.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,31 +13,31 @@
     <div class="col-lg-4">
       <div class="sl-card">
         <div class="sl-card-body">
-          <h5 class="fw-bold mb-3">Add Fee Category</h5>
+          <h5 class="fw-bold mb-3">{% trans 'Add Fee Category' %}</h5>
 
           <form method="post">
             {% csrf_token %}
 
             <div class="mb-3">
-              <label class="form-label small fw-bold">Name</label>
+              <label class="form-label small fw-bold">{% trans 'Name' %}</label>
               {{ form.name }}
             </div>
 
             <div class="mb-3">
-              <label class="form-label small fw-bold">Description</label>
+              <label class="form-label small fw-bold">{% trans 'Description' %}</label>
               {{ form.description }}
             </div>
 
             <div class="form-check mb-3">
               {{ form.is_active }}
-              <label class="form-check-label small fw-bold">Active</label>
+              <label class="form-check-label small fw-bold">{% trans 'Active' %}</label>
             </div>
 
             {% if form.errors %}
               <div class="alert alert-danger small">{{ form.errors }}</div>
             {% endif %}
 
-            <button class="btn btn-sl-primary w-100">Save Category</button>
+            <button class="btn btn-sl-primary w-100">{% trans 'Save Category' %}</button>
           </form>
         </div>
       </div>
@@ -46,17 +47,17 @@
   <div class="{% if 'fees.setup' in current_user_permissions %}col-lg-8{% else %}col-12{% endif %}">
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Categories</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Categories' %}</h5>
 
         <div class="table-responsive">
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Status</th>
+                <th>{% trans 'Name' %}</th>
+                <th>{% trans 'Description' %}</th>
+                <th>{% trans 'Status' %}</th>
                 {% if "fees.setup" in current_user_permissions %}
-                  <th class="text-end">Action</th>
+                  <th class="text-end">{% trans 'Action' %}</th>
                 {% endif %}
               </tr>
             </thead>
@@ -68,9 +69,9 @@
                   <td>{{ category.description|default:"-" }}</td>
                   <td>
                     {% if category.is_active %}
-                      <span class="badge badge-soft-success">Active</span>
+                      <span class="badge badge-soft-success">{% trans 'Active' %}</span>
                     {% else %}
-                      <span class="badge badge-soft-danger">Inactive</span>
+                      <span class="badge badge-soft-danger">{% trans 'Inactive' %}</span>
                     {% endif %}
                   </td>
 
@@ -78,7 +79,7 @@
                     <td class="text-end">
                       <div class="d-inline-flex gap-1">
                         <a href="{% url 'fee_category_update' category.pk %}" class="btn btn-light border btn-sm">
-                          Edit
+                          {% trans 'Edit' %}
                         </a>
 
                         <form method="post"
@@ -86,7 +87,7 @@
                               onsubmit="return confirm('Delete this fee category? Only delete if it was created by mistake.');">
                           {% csrf_token %}
                           <button class="btn btn-outline-danger btn-sm">
-                            Delete
+                            {% trans 'Delete' %}
                           </button>
                         </form>
                       </div>
@@ -96,7 +97,7 @@
               {% empty %}
                 <tr>
                   <td colspan="4" class="text-center text-muted py-4">
-                    No categories added yet.
+                    {% trans 'No categories added yet.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -105,7 +106,7 @@
         </div>
 
         <div class="alert alert-info small mt-3 mb-0">
-          Use <strong>Inactive</strong> for categories already used in invoices. Use <strong>Delete</strong> only for wrong duplicate categories.
+          {% trans 'Use' %} <strong>{% trans 'Inactive' %}</strong> {% trans 'for categories already used in invoices. Use' %} <strong>{% trans 'Delete' %}</strong> {% trans 'only for wrong duplicate categories.' %}
         </div>
       </div>
     </div>

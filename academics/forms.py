@@ -1,8 +1,9 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 from .models import AcademicYear, Term, ClassLevel, Stream, Subject
 
 
-class AcademicYearForm(forms.ModelForm):
+class AcademicYearForm(TenantModelForm):
     class Meta:
         model = AcademicYear
         fields = ["name", "start_date", "end_date", "is_current"]
@@ -15,7 +16,7 @@ class AcademicYearForm(forms.ModelForm):
         }
 
 
-class TermForm(forms.ModelForm):
+class TermForm(TenantModelForm):
     class Meta:
         model = Term
         fields = ["academic_year", "name", "start_date", "end_date", "is_current"]
@@ -29,7 +30,7 @@ class TermForm(forms.ModelForm):
         }
 
 
-class ClassLevelForm(forms.ModelForm):
+class ClassLevelForm(TenantModelForm):
     class Meta:
         model = ClassLevel
         fields = ["name", "level_type", "order", "is_active"]
@@ -42,7 +43,7 @@ class ClassLevelForm(forms.ModelForm):
         }
 
 
-class StreamForm(forms.ModelForm):
+class StreamForm(TenantModelForm):
     class Meta:
         model = Stream
         fields = ["class_level", "name", "capacity", "is_active"]
@@ -55,7 +56,7 @@ class StreamForm(forms.ModelForm):
         }
 
 
-class SubjectForm(forms.ModelForm):
+class SubjectForm(TenantModelForm):
     class Meta:
         model = Subject
         fields = ["name", "code", "subject_type", "class_levels", "is_active"]

@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Hostel Beds | School Link{% endblock %}
+{% block title %}{% trans 'Hostel Beds | School Link' %}{% endblock %}
 
-{% block page_title %}Hostel Beds{% endblock %}
-{% block page_subtitle %}Manage bed spaces, availability, occupancy, and damaged beds.{% endblock %}
+{% block page_title %}{% trans 'Hostel Beds' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage bed spaces, availability, occupancy, and damaged beds.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,13 +12,13 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Bed Records</h5>
-        <div class="small text-muted">Track available, occupied, reserved, and damaged beds.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Bed Records' %}</h5>
+        <div class="small text-muted">{% trans 'Track available, occupied, reserved, and damaged beds.' %}</div>
       </div>
 
       {% if "hostel.manage" in current_user_permissions %}
         <a href="{% url 'hostel_bed_create' %}" class="btn btn-sl-primary btn-sm">
-          + Add Bed
+          {% trans '+ Add Bed' %}
         </a>
       {% endif %}
     </div>
@@ -32,22 +33,22 @@
                name="search"
                value="{{ search }}"
                class="form-control form-control-sm"
-               placeholder="Search bed, room, or hostel...">
+               placeholder="{% trans 'Search bed, room, or hostel...' %}">
       </div>
 
       <div class="col-md-2">
         <select name="status" class="form-select form-select-sm">
-          <option value="">All Status</option>
-          <option value="available" {% if selected_status == "available" %}selected{% endif %}>Available</option>
-          <option value="occupied" {% if selected_status == "occupied" %}selected{% endif %}>Occupied</option>
-          <option value="reserved" {% if selected_status == "reserved" %}selected{% endif %}>Reserved</option>
-          <option value="damaged" {% if selected_status == "damaged" %}selected{% endif %}>Damaged</option>
+          <option value="">{% trans 'All Status' %}</option>
+          <option value="available" {% if selected_status == "available" %}selected{% endif %}>{% trans 'Available' %}</option>
+          <option value="occupied" {% if selected_status == "occupied" %}selected{% endif %}>{% trans 'Occupied' %}</option>
+          <option value="reserved" {% if selected_status == "reserved" %}selected{% endif %}>{% trans 'Reserved' %}</option>
+          <option value="damaged" {% if selected_status == "damaged" %}selected{% endif %}>{% trans 'Damaged' %}</option>
         </select>
       </div>
 
       <div class="col-md-2">
         <button type="submit" class="btn btn-dark btn-sm w-100">
-          Filter
+          {% trans 'Filter' %}
         </button>
       </div>
     </form>
@@ -60,13 +61,13 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Bed</th>
-            <th>Room</th>
-            <th>Hostel</th>
-            <th>Status</th>
-            <th>Notes</th>
+            <th>{% trans 'Bed' %}</th>
+            <th>{% trans 'Room' %}</th>
+            <th>{% trans 'Hostel' %}</th>
+            <th>{% trans 'Status' %}</th>
+            <th>{% trans 'Notes' %}</th>
             {% if "hostel.manage" in current_user_permissions %}
-              <th class="text-end">Action</th>
+              <th class="text-end">{% trans 'Action' %}</th>
             {% endif %}
           </tr>
         </thead>
@@ -81,11 +82,11 @@
               <td>
                 {% if bed.status == "available" %}
                   <span class="badge bg-success-subtle text-success border border-success-subtle">
-                    Available
+                    {% trans 'Available' %}
                   </span>
                 {% elif bed.status == "occupied" %}
                   <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                    Occupied
+                    {% trans 'Occupied' %}
                   </span>
                 {% else %}
                   <span class="badge bg-light text-dark border">
@@ -100,7 +101,7 @@
                 <td class="text-end">
                   <div class="d-inline-flex gap-1">
                     <a href="{% url 'hostel_bed_update' bed.pk %}" class="btn btn-light border btn-sm">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     {% if bed.status != "occupied" %}
@@ -109,7 +110,7 @@
                             onsubmit="return confirm('Delete this bed? Only delete if it has no allocation history.');">
                         {% csrf_token %}
                         <button class="btn btn-outline-danger btn-sm">
-                          Delete
+                          {% trans 'Delete' %}
                         </button>
                       </form>
                     {% endif %}
@@ -120,7 +121,7 @@
           {% empty %}
             <tr>
               <td colspan="6" class="text-center text-muted py-4">
-                No beds found.
+                {% trans 'No beds found.' %}
               </td>
             </tr>
           {% endfor %}
@@ -129,7 +130,7 @@
     </div>
 
     <div class="alert alert-info small mt-3 mb-0">
-      Delete is blocked if the bed has allocation history. Use status reserved/damaged instead.
+      {% trans 'Delete is blocked if the bed has allocation history. Use status reserved/damaged instead.' %}
     </div>
   </div>
 </div>

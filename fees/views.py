@@ -1,7 +1,11 @@
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
-from django.db.models import Q, Sum
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Q, Sum, F, Value, DecimalField
+from django.db.models.functions import Coalesce, Greatest
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -12,12 +16,14 @@ from audit.utils import log_audit, model_to_dict_safe
 from students.models import Student
 from .utils import (
     build_invoice_fee_breakdown,
+    generate_class_invoices,
     get_fee_item_balance,
     sync_invoice_items_from_fee_structure,
     recalculate_invoice_total,
 )
 from .forms import (
     FeeCategoryForm,
+    InvoiceBatchForm,
     FeePaymentForm,
     FeeStructureForm,
     StudentInvoiceForm,
@@ -127,19 +133,24 @@ def validate_payment_amount(request, invoice, amount, existing_payment=None):
 
 @permission_required("fees.view")
 def fees_home(request):
-    total_invoiced = StudentInvoice.objects.exclude(status="cancelled").aggregate(
-        total=Sum("total_amount")
-    )["total"] or Decimal("0.00")
-
-    total_paid = FeePayment.objects.filter(status="confirmed").aggregate(
-        total=Sum("amount")
-    )["total"] or Decimal("0.00")
-
-    outstanding = max(Decimal("0.00"), total_invoiced - total_paid)
-
-    total_students_with_debt = StudentInvoice.objects.exclude(
-        status__in=["paid", "cancelled"]
-    ).values("student").distinct().count()
+    # Group by invoice to avoid repeating its value for each payment row.
+    # Discounts and cancelled bills must never inflate the actual debt.
+    money_type = DecimalField(max_digits=14, decimal_places=2)
+    zero = Value(Decimal("0.00"), output_field=money_type)
+    invoice_balances = StudentInvoice.objects.exclude(status="cancelled").annotate(
+        net_total=Greatest(F("total_amount") - F("discount_amount"), zero,
+                           output_field=money_type),
+        confirmed_paid=Coalesce(Sum("payments__amount", filter=Q(payments__status="confirmed")),
+                                zero, output_field=money_type),
+    ).annotate(outstanding_total=Greatest(F("net_total") - F("confirmed_paid"), zero,
+                                          output_field=money_type))
+    summary = invoice_balances.aggregate(
+        billed=Sum("net_total"), collected=Sum("confirmed_paid"), due=Sum("outstanding_total"),
+    )
+    total_invoiced = summary["billed"] or Decimal("0.00")
+    total_paid = summary["collected"] or Decimal("0.00")
+    outstanding = summary["due"] or Decimal("0.00")
+    total_students_with_debt = invoice_balances.filter(outstanding_total__gt=0).values("student_id").distinct().count()
 
     recent_invoices = StudentInvoice.objects.select_related(
         "student",
@@ -162,6 +173,36 @@ def fees_home(request):
     }
 
     return render(request, "fees/home.html", context)
+
+
+@permission_required("invoices.manage")
+def invoice_batch_create(request):
+    """Create bills for all unbilled active students in one selected class."""
+    from academics.models import AcademicYear
+    form = InvoiceBatchForm(request.POST or None, school=request.school, initial={
+        "academic_year": AcademicYear.objects.filter(school=request.school, is_current=True).first(),
+        "due_date": timezone.localdate(),
+    })
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        try:
+            result = generate_class_invoices(
+                school=request.school, class_level=data["class_level"],
+                academic_year=data["academic_year"], term=data["term"],
+                due_date=data["due_date"],
+            )
+        except ValueError as exc:
+            form.add_error(None, str(exc))
+        else:
+            log_audit(request, "create", app_label="fees", model_name="studentinvoice",
+                      object_id="batch", object_repr="Class invoice batch",
+                      message=f"Created {result['created']} class invoices for {data['class_level']} ({data['academic_year']}).",
+                      old_values={}, new_values={"created": result["created"]})
+            messages.success(request,
+                f"Created {result['created']} invoices; {result['already_billed']} students were already billed. "
+                f"{result['remaining']} unbilled students remain. Run again if needed.")
+            return redirect("invoice_batch_create")
+    return render(request, "fees/invoice_batch.html", {"form": form, "batch_limit": 250})
 
 
 @permission_required("fees.setup")
@@ -365,7 +406,7 @@ def invoice_list(request):
         invoices = invoices.filter(student__class_level_id=class_filter)
 
     context = {
-        "invoices": invoices,
+        "invoices": Paginator(invoices, 50).get_page(request.GET.get("page")),
         "query": query,
         "status_filter": status_filter,
         "class_filter": class_filter,
@@ -447,28 +488,33 @@ def invoice_create(request):
             invoice = form.save(commit=False)
             invoice.status = "unpaid"
             invoice.total_amount = Decimal("0.00")
-            invoice.save()
+            try:
+                with transaction.atomic():
+                    invoice.save()
+                    sync_invoice_items_from_fee_structure(invoice)
+                    if invoice.discount_amount > invoice.total_amount:
+                        raise ValidationError("Discount cannot exceed the generated invoice amount.")
+                    refresh_invoice(invoice)
+            except ValidationError as exc:
+                form.add_error("discount_amount", exc)
+            else:
+                log_audit(
+                    request,
+                    action="create",
+                    obj=invoice,
+                    message=(
+                        f"Created invoice {invoice.invoice_number} for "
+                        f"{invoice.student.full_name} and generated fee items from fee structure"
+                    ),
+                    old_values={},
+                    new_values=model_to_dict_safe(invoice),
+                )
 
-            sync_invoice_items_from_fee_structure(invoice)
-            refresh_invoice(invoice)
-
-            log_audit(
-                request,
-                action="create",
-                obj=invoice,
-                message=(
-                    f"Created invoice {invoice.invoice_number} for "
-                    f"{invoice.student.full_name} and generated fee items from fee structure"
-                ),
-                old_values={},
-                new_values=model_to_dict_safe(invoice),
-            )
-
-            messages.success(
-                request,
-                "Invoice created successfully. Fee items were picked automatically from Fee Structure."
-            )
-            return redirect("invoice_detail", pk=invoice.pk)
+                messages.success(
+                    request,
+                    "Invoice created successfully. Fee items were picked automatically from Fee Structure."
+                )
+                return redirect("invoice_detail", pk=invoice.pk)
 
         messages.error(request, "Please correct the invoice form.")
     else:
@@ -501,25 +547,27 @@ def invoice_update(request, pk):
 
         if form.is_valid():
             updated_invoice = form.save(commit=False)
-            updated_invoice.save()
-
-            sync_invoice_items_from_fee_structure(updated_invoice)
-            refresh_invoice(updated_invoice)
-
-            log_audit(
-                request,
-                action="update",
-                obj=updated_invoice,
-                message=f"Updated invoice {updated_invoice.invoice_number}",
-                old_values=old_values,
-                new_values=model_to_dict_safe(updated_invoice),
-            )
-
-            messages.success(
-                request,
-                "Invoice updated successfully. Missing fee structure items were synced."
-            )
-            return redirect("invoice_detail", pk=updated_invoice.pk)
+            try:
+                with transaction.atomic():
+                    updated_invoice.save()
+                    sync_invoice_items_from_fee_structure(updated_invoice)
+                    if updated_invoice.discount_amount > updated_invoice.total_amount:
+                        raise ValidationError("Discount cannot exceed the generated invoice amount.")
+                    if updated_invoice.paid_amount > updated_invoice.payable_amount:
+                        raise ValidationError("Discount would make the invoice smaller than confirmed payments.")
+                    refresh_invoice(updated_invoice)
+            except ValidationError as exc:
+                form.add_error("discount_amount", exc)
+            else:
+                log_audit(
+                    request, action="update", obj=updated_invoice,
+                    message=f"Updated invoice {updated_invoice.invoice_number}",
+                    old_values=old_values, new_values=model_to_dict_safe(updated_invoice),
+                )
+                messages.success(
+                    request, "Invoice updated successfully. Missing fee structure items were synced."
+                )
+                return redirect("invoice_detail", pk=updated_invoice.pk)
 
         messages.error(request, "Please correct the invoice form.")
     else:

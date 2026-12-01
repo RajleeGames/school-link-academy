@@ -1,0 +1,19 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Parent Notices & Documents' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Parent Notices & Documents' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Publish information to all parents, one class, or one child.' %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3"><a class="btn btn-sl-primary" href="{% url 'parent_notice_create' %}">{% trans 'New notice' %}</a><a class="btn btn-light border" href="{% url 'parent_document_create' %}">{% trans 'Upload document' %}</a></div>
+<div class="row g-3">
+  <div class="col-xl-6"><div class="sl-card"><div class="sl-card-body"><h4 class="sl-panel-title mb-3">{% trans 'Parent notices' %}</h4>
+    <div class="table-responsive"><table class="table align-middle sms-table"><thead><tr><th>{% trans 'Title' %}</th><th>{% trans 'Audience' %}</th><th>{% trans 'Status' %}</th></tr></thead><tbody>
+    {% for notice in notices %}<tr><td><a href="{% url 'parent_notice_edit' notice.pk %}">{{ notice.title }}</a></td><td>{% if notice.student %}{{ notice.student.full_name }}{% elif notice.class_level %}{{ notice.class_level.name }}{% else %}{% trans 'Entire school' %}{% endif %}</td><td>{% if notice.is_published %}{% trans 'Published' %}{% else %}{% trans 'Draft' %}{% endif %}</td></tr>{% empty %}<tr><td colspan="3">{% trans 'No notices yet.' %}</td></tr>{% endfor %}
+    </tbody></table></div></div></div></div>
+  <div class="col-xl-6"><div class="sl-card"><div class="sl-card-body"><h4 class="sl-panel-title mb-3">{% trans 'Parent documents' %}</h4>
+    <div class="table-responsive"><table class="table align-middle sms-table"><thead><tr><th>{% trans 'Title' %}</th><th>{% trans 'Audience' %}</th><th>{% trans 'Status' %}</th></tr></thead><tbody>
+    {% for document in documents %}<tr><td><a href="{% url 'parent_document_edit' document.pk %}">{{ document.title }}</a><div class="sms-muted"><a href="{% url 'parent_document_download' document.pk %}">{% trans 'Download' %}</a></div></td><td>{% if document.student %}{{ document.student.full_name }}{% elif document.class_level %}{{ document.class_level.name }}{% else %}{% trans 'Entire school' %}{% endif %}</td><td>{% if document.is_published %}{% trans 'Published' %}{% else %}{% trans 'Draft' %}{% endif %}</td></tr>{% empty %}<tr><td colspan="3">{% trans 'No documents yet.' %}</td></tr>{% endfor %}
+    </tbody></table></div></div></div></div>
+</div>
+<p class="sl-family-help-text mt-3">{% trans 'Documents and notices are draft by default. Publish only verified information. Student-specific files remain private.' %}</p>
+{% endblock %}

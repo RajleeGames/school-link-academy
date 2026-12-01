@@ -1,4 +1,5 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
@@ -20,78 +21,78 @@
 
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Student</label>
+          <label class="form-label small fw-bold">{% trans 'Student' %}</label>
           {{ form.student }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Record Type</label>
+          <label class="form-label small fw-bold">{% trans 'Record Type' %}</label>
           {{ form.record_type }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Category</label>
+          <label class="form-label small fw-bold">{% trans 'Category' %}</label>
           {{ form.category }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Title</label>
+          <label class="form-label small fw-bold">{% trans 'Title' %}</label>
           {{ form.title }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Incident Date</label>
+          <label class="form-label small fw-bold">{% trans 'Incident Date' %}</label>
           {{ form.incident_date }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Incident Time</label>
+          <label class="form-label small fw-bold">{% trans 'Incident Time' %}</label>
           {{ form.incident_time }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Severity</label>
+          <label class="form-label small fw-bold">{% trans 'Severity' %}</label>
           {{ form.severity }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Reported By</label>
+          <label class="form-label small fw-bold">{% trans 'Reported By' %}</label>
           {{ form.reported_by }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Status</label>
+          <label class="form-label small fw-bold">{% trans 'Status' %}</label>
           {{ form.status }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Description</label>
+          <label class="form-label small fw-bold">{% trans 'Description' %}</label>
           {{ form.description }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Action Taken</label>
+          <label class="form-label small fw-bold">{% trans 'Action Taken' %}</label>
           {{ form.action_taken }}
         </div>
 
         <div class="col-md-6">
           <div class="form-check mb-2">
             {{ form.parent_notified }}
-            <label class="form-check-label small fw-bold">Parent Notified</label>
+            <label class="form-check-label small fw-bold">{% trans 'Parent Notified' %}</label>
           </div>
 
-          <label class="form-label small fw-bold">Parent Feedback</label>
+          <label class="form-label small fw-bold">{% trans 'Parent Feedback' %}</label>
           {{ form.parent_feedback }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Attachment</label>
+          <label class="form-label small fw-bold">{% trans 'Attachment' %}</label>
           {{ form.attachment }}
 
           {% if is_update and record and record.attachment %}
             <div class="form-text small">
-              Current file:
-              <a href="{{ record.attachment.url }}" target="_blank">View attachment</a>
+              {% trans 'Current file:' %}
+              <a href="{{ record.attachment.url }}" target="_blank">{% trans 'View attachment' %}</a>
             </div>
           {% endif %}
         </div>
@@ -104,7 +105,7 @@
       {% endif %}
 
       <div class="d-flex justify-content-between mt-4">
-        <a href="{% url 'discipline_record_list' %}" class="btn btn-light border">Cancel</a>
+        <a href="{% url 'discipline_record_list' %}" class="btn btn-light border">{% trans 'Cancel' %}</a>
         <button class="btn btn-sl-primary">
           {{ button_text|default:"Save Record" }}
         </button>

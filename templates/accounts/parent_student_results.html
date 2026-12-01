@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Results | Parent Portal{% endblock %}
+{% block title %}{% trans 'Results | Parent Portal' %}{% endblock %}
 
-{% block page_title %}Student Results{% endblock %}
-{% block page_subtitle %}Exam results for {{ student.full_name }}.{% endblock %}
+{% block page_title %}{% trans 'Student Results' %}{% endblock %}
+{% block page_subtitle %}{% blocktrans with student_name=student.full_name %}Published exam results for {{ student_name }}.{% endblocktrans %}{% endblock %}
 
 {% block content %}
 
@@ -28,14 +29,15 @@
   </div>
 
   <a href="{% url 'parent_portal_home' %}" class="btn btn-light border btn-sm">
-    Back to Children
+    {% trans 'Back to Children' %}
   </a>
 </div>
 
+{% include 'accounts/_parent_student_tabs.html' %}
 <div class="sl-parent-result-filter mb-3">
   <form method="get" class="row g-2 align-items-end">
     <div class="col-md-8 col-lg-6">
-      <label class="form-label">Select Exam / Test</label>
+      <label class="form-label">{% trans 'Select Exam / Test' %}</label>
       <select name="exam" class="form-select" onchange="this.form.submit()">
         {% if exam_options %}
           {% for exam in exam_options %}
@@ -44,44 +46,45 @@
             </option>
           {% endfor %}
         {% else %}
-          <option value="">No exam found</option>
+          <option value="">{% trans 'No exam found' %}</option>
         {% endif %}
       </select>
     </div>
 
     <div class="col-md-4 col-lg-2">
       <button type="submit" class="btn btn-sl-primary w-100">
-        View
+        {% trans 'View' %}
       </button>
     </div>
   </form>
 </div>
 
 {% if selected_exam %}
+  <div class="d-flex justify-content-end mb-3"><a class="btn btn-sl-primary" href="{% url 'parent_report_card_pdf' student.pk selected_exam.pk %}">{% trans 'Download report card (PDF)' %}</a></div>
   <div class="sl-parent-result-summary mb-3">
     <div class="sl-parent-result-stat">
-      <div class="sl-parent-result-stat-label">Exam</div>
+      <div class="sl-parent-result-stat-label">{% trans 'Exam' %}</div>
       <div class="sl-parent-result-stat-value sl-parent-result-stat-small">
         {{ selected_exam }}
       </div>
     </div>
 
     <div class="sl-parent-result-stat">
-      <div class="sl-parent-result-stat-label">Total Marks</div>
+      <div class="sl-parent-result-stat-label">{% trans 'Total Marks' %}</div>
       <div class="sl-parent-result-stat-value">
         {{ total_marks|floatformat:0|intcomma }}
       </div>
     </div>
 
     <div class="sl-parent-result-stat">
-      <div class="sl-parent-result-stat-label">Average</div>
+      <div class="sl-parent-result-stat-label">{% trans 'Average' %}</div>
       <div class="sl-parent-result-stat-value">
         {{ average_marks|floatformat:1 }}
       </div>
     </div>
 
     <div class="sl-parent-result-stat">
-      <div class="sl-parent-result-stat-label">Position</div>
+      <div class="sl-parent-result-stat-label">{% trans 'Position' %}</div>
       <div class="sl-parent-result-stat-value">
         {% if class_position %}
           {{ class_position }} / {{ total_students }}
@@ -96,19 +99,19 @@
 <div class="sl-parent-results-card">
   <div class="sl-parent-results-card-head">
     <div>
-      <h5>Subject Results</h5>
+      <h5>{% trans 'Subject Results' %}</h5>
       <p>
         {% if selected_exam %}
-          Showing results for {{ selected_exam }}.
+          {% blocktrans with exam=selected_exam %}Showing published results for {{ exam }}.{% endblocktrans %}
         {% else %}
-          Select an exam to view results.
+          {% trans 'Select a published exam to view results.' %}
         {% endif %}
       </p>
     </div>
 
     {% if highest_total %}
       <div class="sl-parent-highest-pill">
-        Highest: {{ highest_total|floatformat:0|intcomma }}
+        {% trans 'Highest' %}: {{ highest_total|floatformat:0|intcomma }}
       </div>
     {% endif %}
   </div>
@@ -117,11 +120,11 @@
     <table class="table align-middle sl-parent-results-table">
       <thead>
         <tr>
-          <th>Subject</th>
-          <th class="text-center">Marks</th>
-          <th class="text-center">Grade</th>
-          <th>Remark</th>
-          <th>Teacher</th>
+          <th>{% trans 'Subject' %}</th>
+          <th class="text-center">{% trans 'Marks' %}</th>
+          <th class="text-center">{% trans 'Grade' %}</th>
+          <th>{% trans 'Remark' %}</th>
+          <th>{% trans 'Teacher' %}</th>
         </tr>
       </thead>
 
@@ -140,7 +143,7 @@
 
             <td class="text-center">
               <span class="sl-result-mark">
-                {% if result.marks %}
+                {% if result.marks is not None %}
                   {{ result.marks }}
                 {% elif result.score %}
                   {{ result.score }}
@@ -179,7 +182,7 @@
         {% empty %}
           <tr>
             <td colspan="5" class="text-center text-muted py-4">
-              No results found for this exam.
+              {% trans 'No results found for this exam.' %}
             </td>
           </tr>
         {% endfor %}

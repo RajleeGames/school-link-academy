@@ -1,0 +1,7 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block page_title %}{% trans 'School Calendar' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Upcoming activities, exams, holidays, and school meetings.' %}{% endblock %}
+{% block content %}
+<div class="sl-family-panel">{% for event in events %}<article class="sl-family-calendar-event"><time class="sl-family-calendar-date">{{ event.start_date|date:'d M Y' }}{% if event.end_date != event.start_date %} - {{ event.end_date|date:'d M Y' }}{% endif %}</time><div><h4>{{ event.title }}</h4><p>{{ event.description }}</p>{% if event.class_level %}<small>{{ event.class_level.name }}</small>{% endif %}</div></article>{% empty %}<p class="sl-family-empty-note">{% trans 'No published upcoming events.' %}</p>{% endfor %}</div>
+{% endblock %}

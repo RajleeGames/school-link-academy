@@ -1,0 +1,126 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'School SMS Credits' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'School SMS Credits' %}{% endblock %}
+{% block page_subtitle %}{% trans 'One School Link SMS service, separate balances for every school.' %}{% endblock %}
+{% block content %}
+<div class="sl-sms-admin sl-sms-refined">
+  <header class="sl-sms-intro">
+    <div class="sl-sms-intro-copy">
+      <span class="sl-queue-eyebrow">SCHOOL LINK SMS</span>
+      <h2>{% trans 'SMS overview' %}</h2>
+      <p>{% trans 'Manage SMS allowances for every school, review submission issues and keep a separate view of the provider wallet.' %}</p>
+    </div>
+    <span class="sl-sms-provider-pill {% if sender_approved %}is-approved{% else %}is-pending{% endif %}">
+      <span class="sl-sms-provider-dot" aria-hidden="true"></span>
+      {% if sender_approved %}{% trans 'Sender approved' %}{% else %}{% trans 'Sender not approved' %}{% endif %}
+    </span>
+  </header>
+
+  <section class="sl-sms-stats" aria-label="{% trans 'SMS account overview' %}">
+    <div class="sl-sms-stat"><span>{% trans 'School credits remaining' %}</span><strong>{{ total_credits }}</strong><small>{% trans 'Sum of all school allowances' %}</small></div>
+    <div class="sl-sms-stat"><span>{% trans 'SMS credits used / reserved' %}</span><strong>{{ total_reserved }}</strong><small>{% trans 'Estimated message segments' %}</small></div>
+    <div class="sl-sms-stat"><span>{% trans 'SMS submitted' %}</span><strong>{{ total_submitted }}</strong><small>{% trans 'Provider accepted; delivery not confirmed' %}</small></div>
+    <div class="sl-sms-stat"><span>{% trans 'SMS issues' %}</span><strong>{{ total_issues }}</strong><small>{% trans 'Blocked, uncertain, failed or skipped' %}</small></div>
+    <div class="sl-sms-stat"><span>{% trans 'Queued SMS' %}</span><strong>{{ total_queued }}</strong><small>{% trans 'Pending worker or school credits' %}</small></div>
+    <div class="sl-sms-stat"><span>{% trans 'Registered schools' %}</span><strong>{{ school_count }}</strong><small>{{ enabled_count }} {% trans 'enabled to send' %}</small></div>
+    <div class="sl-sms-stat"><span>{% trans 'Provider wallet' %}</span><strong>{% if wallet.value != None %}{{ wallet.value }}{% elif wallet.state == 'connected' %}{% trans 'Connected' %}{% elif wallet.state == 'not_checked' %}—{% else %}{% trans 'Unavailable' %}{% endif %}</strong><small>{% trans 'External balance; units may differ' %}</small><a class="sl-sms-wallet-link" href="?q={{ search_term|urlencode }}&wallet=1">{% trans 'Check provider' %}</a></div>
+  </section>
+
+  {% if not sender_approved or not shared_mode %}
+    <div class="sl-sms-alert" role="status"><span class="sl-sms-alert-icon" aria-hidden="true">!</span><p><strong>{% trans 'Live SMS is safely disabled.' %}</strong> {% trans 'School Link needs an approved provider connection before schools can send SMS. Adding credits does not send messages.' %}</p></div>
+  {% endif %}
+
+  <section class="sl-sms-panel" aria-labelledby="sms-school-heading">
+    <div class="sl-sms-panel-header">
+      <div><h3 id="sms-school-heading">{% trans 'School SMS accounts' %}</h3><p>{% trans 'Search schools, allocate credits and open each school’s private SMS audit.' %}</p></div>
+      <span class="sl-sms-results">{{ result_count }} {% trans 'schools' %}</span>
+    </div>
+
+    <form class="sl-sms-search" method="get" role="search">
+      <label for="sms-school-search">{% trans 'Find a school' %}</label>
+      <div class="sl-sms-search-controls">
+        <input class="form-control" id="sms-school-search" name="q" value="{{ search_term }}" maxlength="100" type="search" placeholder="{% trans 'Search by school name or abbreviation' %}">
+        <button class="btn btn-sl-primary" type="submit">{% trans 'Search' %}</button>
+        {% if search_term %}<a class="sl-sms-reset" href="{% url 'platform_sms_balances' %}">{% trans 'Clear' %}</a>{% endif %}
+      </div>
+    </form>
+
+    <div class="sl-sms-school-list">
+      {% for config in configurations %}
+        <article class="sl-sms-school">
+          <div class="sl-sms-school-summary">
+            <div class="sl-sms-school-avatar" aria-hidden="true">{% if config.school.logo %}<img loading="lazy" src="{{ config.school.logo.url }}" alt="">{% else %}{{ config.school.name|first|upper }}{% endif %}</div>
+            <div class="sl-sms-school-name">
+              <h4>{{ config.school.name }}</h4>
+              <span>{% if config.school.short_name %}{{ config.school.short_name }} <span aria-hidden="true">·</span> {% endif %}{% if config.school.is_active %}{% trans 'Active school' %}{% else %}{% trans 'Inactive school' %}{% endif %}</span>
+            </div>
+          </div>
+          <div class="sl-sms-school-balance">
+            <span>{% trans 'Available credits' %}</span>
+            <strong>{{ config.available_credits }}</strong>
+            <small class="sl-sms-school-usage">{{ config.total_submitted }} {% trans 'submitted' %} · {{ config.total_issues }} {% trans 'issues' %} · {{ config.total_queued }} {% trans 'queued' %}</small>
+            {% if config.total_queued and not config.available_credits %}<small class="sl-sms-credit-warning">{% trans 'Queued SMS waiting for credits' %}</small>{% endif %}
+            <small class="sl-sms-school-state {% if config.sending_enabled %}is-on{% else %}is-off{% endif %}">{% if config.sending_enabled %}{% trans 'Sending enabled' %}{% else %}{% trans 'Sending disabled' %}{% endif %}</small>
+          </div>
+          <div class="sl-sms-school-actions">
+            <a class="btn btn-light border" href="{% url 'platform_sms_school_detail' config.school.pk %}">{% trans 'Activity' %}</a>
+            <details class="sl-sms-topup">
+              <summary>{% trans 'Add' %} <span aria-hidden="true">+</span></summary>
+              <form method="post" action="{% url 'platform_sms_update' config.school.pk %}" class="sl-sms-topup-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="credits">
+                <input type="hidden" name="reference" value="{{ config.credit_reference }}">
+                <input type="hidden" name="return_q" value="{{ search_term }}">
+                <input type="hidden" name="return_page" value="{{ school_page.number }}">
+                <div class="sl-sms-topup-fields">
+                  <label for="sms-amount-{{ config.school.pk }}">{% trans 'Number of credits' %}<input id="sms-amount-{{ config.school.pk }}" class="form-control" type="number" inputmode="numeric" min="1" max="100000" name="amount" required></label>
+                  <label for="sms-reason-{{ config.school.pk }}">{% trans 'Reason' %}<input id="sms-reason-{{ config.school.pk }}" class="form-control" type="text" name="reason" maxlength="160" placeholder="{% trans 'Paid top-up / promotion' %}" required></label>
+                </div>
+                <p>{% trans 'Credits are recorded in the audit history. This does not trigger an SMS.' %}</p>
+                <button class="btn btn-sl-primary" type="submit">{% trans 'Confirm credit allocation' %}</button>
+              </form>
+            </details>
+            <details class="sl-sms-topup sl-sms-adjust">
+              <summary>{% trans 'Correct' %}</summary>
+              <form method="post" action="{% url 'platform_sms_update' config.school.pk %}" class="sl-sms-topup-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="set_balance">
+                <input type="hidden" name="reference" value="{{ config.adjust_reference }}">
+                <input type="hidden" name="return_q" value="{{ search_term }}">
+                <input type="hidden" name="return_page" value="{{ school_page.number }}">
+                <div class="sl-sms-topup-fields">
+                  <label for="sms-balance-{{ config.school.pk }}">{% trans 'New balance' %}<input id="sms-balance-{{ config.school.pk }}" type="number" class="form-control" name="balance" min="0" max="1000000" value="{{ config.available_credits }}" inputmode="numeric" required></label>
+                  <label for="sms-correction-{{ config.school.pk }}">{% trans 'Correction reason' %}<input id="sms-correction-{{ config.school.pk }}" class="form-control" type="text" name="reason" maxlength="130" placeholder="{% trans 'Incorrect allocation' %}" required></label>
+                </div>
+                <p>{% trans 'Set 0 to remove unused credits. Previous records remain in the audit history.' %}</p>
+                <button class="btn btn-sl-primary" type="submit">{% trans 'Save balance' %}</button>
+              </form>
+            </details>
+            <form method="post" action="{% url 'platform_sms_update' config.school.pk %}" class="sl-sms-toggle-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="sending">
+              <input type="hidden" name="return_q" value="{{ search_term }}">
+              <input type="hidden" name="return_page" value="{{ school_page.number }}">
+              <input type="hidden" name="enabled" value="{% if config.sending_enabled %}no{% else %}yes{% endif %}">
+              <button class="btn btn-outline-secondary" type="submit" {% if not sender_approved or not shared_mode or not config.school.is_active %}disabled title="{% trans 'Provider approval, shared sender mode and an active school are required' %}"{% endif %}>
+                {% if config.sending_enabled %}{% trans 'Disable SMS' %}{% else %}{% trans 'Enable SMS' %}{% endif %}
+              </button>
+            </form>
+          </div>
+        </article>
+      {% empty %}
+        <div class="sl-sms-empty"><strong>{% trans 'No schools found' %}</strong><p>{% trans 'Try a different school name or clear the search.' %}</p></div>
+      {% endfor %}
+    </div>
+    {% if school_page.paginator.num_pages > 1 %}
+      <nav class="sl-sms-pagination" aria-label="{% trans 'School results pages' %}">
+        <span>{% trans 'Page' %} {{ school_page.number }} / {{ school_page.paginator.num_pages }}</span>
+        <div>{% if school_page.has_previous %}<a class="btn btn-light border btn-sm" href="?q={{ search_term|urlencode }}&page={{ school_page.previous_page_number }}">{% trans 'Previous' %}</a>{% endif %}
+        {% if school_page.has_next %}<a class="btn btn-light border btn-sm" href="?q={{ search_term|urlencode }}&page={{ school_page.next_page_number }}">{% trans 'Next' %}</a>{% endif %}</div>
+      </nav>
+    {% endif %}
+  </section>
+  <p class="sl-sms-footnote">{% trans 'The SMS sender ID and provider credentials are private server settings. School credits are internal allowances and are not the Beem wallet balance.' %}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% load static %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activate your school account | School Link Academy</title>
+<link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'schoollink/css/app.css' %}"></head>
+<body class="bg-light"><main class="container d-flex align-items-center justify-content-center" style="min-height:100dvh;padding:24px">
+<section class="card shadow-sm border-0 rounded-4 p-4 p-md-5" style="width:min(100%,520px)">
+<img src="{% static 'schoollink/img/school-link-academy-logo.png' %}" alt="School Link Academy" width="58" height="58" style="object-fit:contain">
+<h1 class="h4 mt-3">Set up your school login</h1>
+{% if validlink %}<p class="text-muted">Your school has been approved by School Link. Choose your own strong password to activate your administrator login.</p>
+<form method="post">{% csrf_token %}{% for field in form %}
+<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label><div>{{ field }}</div><div class="text-danger small">{{ field.errors }}</div>{% if field.help_text %}<div class="small text-muted">{{ field.help_text }}</div>{% endif %}</div>
+{% endfor %}<button type="submit" class="btn btn-primary w-100">Save my password</button></form>
+{% else %}<p class="text-muted">This invitation is invalid or has expired. Contact School Link to request a new invitation.</p>{% endif %}
+<p class="small text-muted mt-4 mb-0">School Link Academy · Powered by School Link Academy</p></section></main></body></html>

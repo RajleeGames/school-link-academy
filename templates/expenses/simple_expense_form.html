@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
 {% block page_title %}{{ title }}{% endblock %}
-{% block page_subtitle %}Update expense setup information safely.{% endblock %}
+{% block page_subtitle %}{% trans 'Update expense setup information safely.' %}{% endblock %}
 
 {% block content %}
 
@@ -49,7 +50,7 @@
 
           <div class="d-flex justify-content-between mt-4">
             <a href="{% url back_url %}" class="btn btn-light border">
-              Cancel
+              {% trans 'Cancel' %}
             </a>
 
             <button class="btn btn-sl-primary">

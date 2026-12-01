@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Staff | School Link{% endblock %}
+{% block title %}{% trans 'Staff | School Link' %}{% endblock %}
 
-{% block page_title %}Staff Members{% endblock %}
-{% block page_subtitle %}Manage teachers, accountants, receptionists, librarians, transport staff, and support staff.{% endblock %}
+{% block page_title %}{% trans 'Staff Members' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage teachers, accountants, receptionists, librarians, transport staff, and support staff.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,24 +12,24 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="mb-1 fw-bold">Staff Records</h5>
-        <div class="small text-muted">Search and manage school staff members.</div>
+        <h5 class="mb-1 fw-bold">{% trans 'Staff Records' %}</h5>
+        <div class="small text-muted">{% trans 'Search and manage school staff members.' %}</div>
       </div>
 
       <a href="{% url 'staff_create' %}" class="btn btn-sl-primary">
-        + Add Staff
+        {% trans '+ Add Staff' %}
       </a>
     </div>
 
     <form method="get" class="row g-2 mt-3">
       <div class="col-md-5">
         <input type="text" name="q" value="{{ query }}" class="form-control"
-               placeholder="Search staff ID, name, phone, email">
+               placeholder="{% trans 'Search staff ID, name, phone, email' %}">
       </div>
 
       <div class="col-md-3">
         <select name="role" class="form-select">
-          <option value="">All roles</option>
+          <option value="">{% trans 'All roles' %}</option>
           {% for value, label in role_choices %}
             <option value="{{ value }}" {% if role_filter == value %}selected{% endif %}>
               {{ label }}
@@ -39,7 +40,7 @@
 
       <div class="col-md-2">
         <select name="status" class="form-select">
-          <option value="">All status</option>
+          <option value="">{% trans 'All status' %}</option>
           {% for value, label in status_choices %}
             <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
               {{ label }}
@@ -49,7 +50,7 @@
       </div>
 
       <div class="col-md-2">
-        <button class="btn btn-sl-primary w-100">Filter</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Filter' %}</button>
       </div>
     </form>
   </div>
@@ -61,14 +62,14 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Staff</th>
-            <th>Staff ID</th>
-            <th>Role</th>
-            <th>Phone</th>
-            <th>Subjects</th>
-            <th>Classes</th>
-            <th>Status</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Staff' %}</th>
+            <th>{% trans 'Staff ID' %}</th>
+            <th>{% trans 'Role' %}</th>
+            <th>{% trans 'Phone' %}</th>
+            <th>{% trans 'Subjects' %}</th>
+            <th>{% trans 'Classes' %}</th>
+            <th>{% trans 'Status' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -115,23 +116,23 @@
 
               <td>
                 {% if staff.status == "active" %}
-                  <span class="badge badge-soft-success">Active</span>
+                  <span class="badge badge-soft-success">{% trans 'Active' %}</span>
                 {% elif staff.status == "suspended" %}
-                  <span class="badge badge-soft-danger">Suspended</span>
+                  <span class="badge badge-soft-danger">{% trans 'Suspended' %}</span>
                 {% else %}
                   <span class="badge badge-soft-primary">{{ staff.get_status_display }}</span>
                 {% endif %}
               </td>
 
               <td class="text-end">
-                <a href="{% url 'staff_detail' staff.pk %}" class="btn btn-sm btn-light border">View</a>
-                <a href="{% url 'staff_update' staff.pk %}" class="btn btn-sm btn-light border">Edit</a>
+                <a href="{% url 'staff_detail' staff.pk %}" class="btn btn-sm btn-light border">{% trans 'View' %}</a>
+                <a href="{% url 'staff_update' staff.pk %}" class="btn btn-sm btn-light border">{% trans 'Edit' %}</a>
               </td>
             </tr>
           {% empty %}
             <tr>
               <td colspan="8" class="text-center text-muted py-4">
-                No staff members found. Click <strong>Add Staff</strong> to create one.
+                {% trans 'No staff members found. Click' %} <strong>{% trans 'Add Staff' %}</strong> {% trans 'to create one.' %}
               </td>
             </tr>
           {% endfor %}

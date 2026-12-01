@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n static %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
 {% block page_title %}{{ title }}{% endblock %}
-{% block page_subtitle %}Register or update student admission details.{% endblock %}
+{% block page_subtitle %}{% trans 'Register or update student admission details.' %}{% endblock %}
 
 {% block content %}
 
@@ -14,86 +15,91 @@
 
       <div class="row g-3">
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Admission Number</label>
+          <label class="form-label fw-bold small">{% trans 'Admission Number' %}</label>
           {{ form.admission_number }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Admission Date</label>
+          <label class="form-label fw-bold small">{% trans 'Admission Date' %}</label>
           {{ form.admission_date }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Status</label>
+          <label class="form-label fw-bold small">{% trans 'Status' %}</label>
           {{ form.status }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">First Name</label>
+          <label class="form-label fw-bold small">{% trans 'First Name' %}</label>
           {{ form.first_name }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Middle Name</label>
+          <label class="form-label fw-bold small">{% trans 'Middle Name' %}</label>
           {{ form.middle_name }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Last Name</label>
+          <label class="form-label fw-bold small">{% trans 'Last Name' %}</label>
           {{ form.last_name }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Gender</label>
+          <label class="form-label fw-bold small">{% trans 'Gender' %}</label>
           {{ form.gender }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Date of Birth</label>
+          <label class="form-label fw-bold small">{% trans 'Date of Birth' %}</label>
           {{ form.date_of_birth }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Boarding Status</label>
+          <label class="form-label fw-bold small">{% trans 'Boarding Status' %}</label>
           {{ form.boarding_status }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Class</label>
+          <label class="form-label fw-bold small">{% trans 'Class' %}</label>
           {{ form.class_level }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Stream</label>
+          <label class="form-label fw-bold small">{% trans 'Stream' %}</label>
           {{ form.stream }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Parent / Guardian</label>
+          <label class="form-label fw-bold small">{% trans 'Parent / Guardian' %}</label>
           {{ form.parent_guardian }}
-          <div class="form-text">
-            Add parent first if not listed.
-            <a href="{% url 'parent_create' %}">Add parent</a>
-          </div>
+          <div id="slInlineParentConfirmation" class="sl-parent-inline-success" role="status" hidden></div>
+          {% if 'parents.manage' in current_user_permissions %}
+            <button class="sl-parent-inline-launch" type="button" data-bs-toggle="modal" data-bs-target="#slAddParentModal">
+              + {% trans 'New Parent / Guardian' %}
+            </button>
+            <div class="form-text">{% trans 'Create the guardian here, then continue admitting this student.' %}</div>
+          {% else %}
+            <div class="form-text">{% trans 'Ask the school administrator to add the parent if not listed.' %}</div>
+          {% endif %}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label fw-bold small">Previous School</label>
+          <label class="form-label fw-bold small">{% trans 'Previous School' %}</label>
           {{ form.previous_school }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label fw-bold small">Photo</label>
+          <label class="form-label fw-bold small">{% trans 'Photo' %}</label>
           {{ form.photo }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label fw-bold small">Address</label>
+          <label class="form-label fw-bold small">{% trans 'Address' %}</label>
           {{ form.address }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label fw-bold small">Medical Notes</label>
+          <label class="form-label fw-bold small">{% trans 'Medical Notes' %}</label>
           {{ form.medical_notes }}
         </div>
       </div>
@@ -105,11 +111,49 @@
       {% endif %}
 
       <div class="d-flex justify-content-between mt-4">
-        <a href="{% url 'student_list' %}" class="btn btn-light border">Cancel</a>
-        <button type="submit" class="btn btn-sl-primary">Save Student</button>
+        <a href="{% url 'student_list' %}" class="btn btn-light border">{% trans 'Cancel' %}</a>
+        <button type="submit" class="btn btn-sl-primary">{% trans 'Save Student' %}</button>
       </div>
     </form>
   </div>
 </div>
 
+{% if 'parents.manage' in current_user_permissions %}
+<div class="modal fade sl-parent-inline-modal" id="slAddParentModal" tabindex="-1"
+     aria-labelledby="slAddParentModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="slAddParentModalTitle">{% trans 'New Parent / Guardian' %}</h2>
+          <p class="sl-parent-inline-subtitle mb-0">{% trans 'The student details stay on this page.' %}</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+      </div>
+      <form id="slInlineParentForm" action="{% url 'parent_create_inline' %}" method="post"
+            data-saving-label="{% trans 'Saving...' %}"
+            data-save-error="{% trans 'Could not save this guardian. Check your permissions and try again.' %}"
+            data-connection-error="{% trans 'Connection problem. Check your internet and retry.' %}"
+            data-parent-saved="{% trans 'Parent saved and selected:' %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          {% include 'students/_parent_contact_fields.html' with form=inline_parent_form %}
+          <div id="slInlineParentErrors" class="sl-parent-inline-errors" role="alert" aria-live="polite" hidden></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+          <button type="submit" class="btn btn-sl-primary" id="slInlineParentSubmit">{% trans 'Save and select parent' %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if 'parents.manage' in current_user_permissions %}
+  <script src="{% static 'schoollink/js/inline_parent.js' %}?v=phase17-2-20261118"></script>
+{% endif %}
 {% endblock %}

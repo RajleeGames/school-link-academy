@@ -1,0 +1,74 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block page_title %}{% trans 'Parent Requests' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Review profile updates and student leave requests.' %}{% endblock %}
+{% block content %}
+<div class="sl-queue-intro">
+  <div><span class="sl-queue-eyebrow">{% trans 'FAMILY REQUESTS' %}</span><h2>{% trans 'Parent Requests' %}</h2><p>{% trans 'All requests stay visible. Pending items are listed first, followed by the newest reviewed requests.' %}</p></div>
+  <a class="sl-queue-review-link" href="?type=all&status=reviewed">{% trans 'View history' %} →</a>
+</div>
+<div class="sl-queue-metrics sl-queue-metrics-three">
+  <div class="sl-queue-metric"><span>{% trans 'Total requests' %}</span><strong>{{ requests_total }}</strong></div>
+  <div class="sl-queue-metric sl-queue-metric-attention"><span>{% trans 'Waiting for review' %}</span><strong>{{ requests_pending }}</strong></div>
+  <div class="sl-queue-metric"><span>{% trans 'Reviewed requests' %}</span><strong>{{ requests_reviewed }}</strong></div>
+</div>
+<section class="sl-queue-panel">
+  <div class="sl-queue-panel-heading"><div><h3>{% trans 'Review queue' %}</h3><p>{% trans 'Find requests by parent, student, class or status.' %}</p></div><span class="sl-queue-results">{{ page_obj.paginator.count }} {% trans 'results' %}</span></div>
+  <nav class="sl-queue-tabs" aria-label="{% trans 'Request type' %}">
+    <a class="{% if kind == 'all' %}is-active{% endif %}" href="?type=all&status={{ status|urlencode }}&q={{ query|urlencode }}">{% trans 'All request types' %} <span>{{ requests_total }}</span></a>
+    <a class="{% if kind == 'profile' %}is-active{% endif %}" href="?type=profile&status={{ status|urlencode }}&q={{ query|urlencode }}">{% trans 'Profile updates' %} <span>{{ profile_pending }} {% trans 'pending' %}</span></a>
+    <a class="{% if kind == 'leave' %}is-active{% endif %}" href="?type=leave&status={{ status|urlencode }}&q={{ query|urlencode }}">{% trans 'Student leave' %} <span>{{ leave_pending }} {% trans 'pending' %}</span></a>
+  </nav>
+  <form method="get" class="sl-queue-search" role="search">
+    <input type="hidden" name="type" value="{{ kind }}"><input type="hidden" name="status" value="{{ status }}">
+    <label class="visually-hidden" for="requests-search">{% trans 'Search parent requests' %}</label>
+    <input class="form-control" id="requests-search" type="search" name="q" maxlength="100" value="{{ query }}" placeholder="{% trans 'Search parent, student, class or phone' %}">
+    <button class="btn btn-sl-primary" type="submit">{% trans 'Search' %}</button>
+    {% if query %}<a class="sl-queue-clear" href="?type={{ kind }}&status={{ status }}">{% trans 'Clear' %}</a>{% endif %}
+  </form>
+  <nav class="sl-queue-filters" aria-label="{% trans 'Request status' %}">
+    <a class="{% if status == 'all' %}is-active{% endif %}" href="?type={{ kind }}&status=all&q={{ query|urlencode }}">{% trans 'All' %}</a>
+    <a class="{% if status == 'pending' %}is-active{% endif %}" href="?type={{ kind }}&status=pending&q={{ query|urlencode }}">{% trans 'Pending' %}</a>
+    <a class="{% if status == 'reviewed' %}is-active{% endif %}" href="?type={{ kind }}&status=reviewed&q={{ query|urlencode }}">{% trans 'History' %}</a>
+    <a class="{% if status == 'approved' %}is-active{% endif %}" href="?type={{ kind }}&status=approved&q={{ query|urlencode }}">{% trans 'Approved' %}</a>
+    <a class="{% if status == 'rejected' %}is-active{% endif %}" href="?type={{ kind }}&status=rejected&q={{ query|urlencode }}">{% trans 'Rejected' %}</a>
+  </nav>
+  <div class="sl-queue-list">
+    {% for entry in entries %}{% with item=entry.record %}
+    <article class="sl-queue-request {% if item.status == 'pending' %}sl-queue-request-pending{% endif %}">
+      <div class="sl-queue-request-main">
+        <span class="sl-queue-avatar" aria-hidden="true">{{ item.parent.full_name|first|upper }}</span>
+        <div>
+          <div class="sl-queue-request-label"><strong>{% if entry.kind == 'leave' %}{{ item.student.full_name }}{% else %}{{ item.parent.full_name }}{% endif %}</strong><span class="sl-queue-type">{% if entry.kind == 'leave' %}{% trans 'Student leave' %}{% else %}{% trans 'Profile update' %}{% endif %}</span></div>
+          <span>{% if entry.kind == 'leave' %}{% trans 'Parent' %}: {{ item.parent.full_name }} · {{ item.parent.phone }}{% else %}{{ item.submitted_at|date:'d M Y H:i' }}{% endif %}</span>
+          {% if entry.kind == 'leave' %}
+            <div class="sl-queue-student-info"><span>{% trans 'Class' %}: <b>{{ item.student.class_level.name }}</b>{% if item.student.stream %} / {{ item.student.stream.name }}{% endif %}</span><span>{% trans 'Admission No.' %}: {{ item.student.admission_number }}</span></div>
+            <p><b>{% trans 'Dates' %}:</b> {{ item.start_date|date:'d M Y' }} – {{ item.end_date|date:'d M Y' }} <b>{% trans 'Reason' %}:</b> {{ item.reason|truncatechars:260 }}</p>
+            <small class="sl-queue-note">{% trans 'Submitted' %}: {{ item.submitted_at|date:'d M Y H:i' }}</small>
+          {% else %}
+            {% if item.school_children %}<div class="sl-queue-children"><span>{% trans 'Linked students' %}:</span>{% for child in item.school_children %}<span class="sl-queue-child">{{ child.full_name }} · {{ child.class_level.name }}{% if child.stream %}/{{ child.stream.name }}{% endif %}</span>{% endfor %}</div>{% endif %}
+            <p><b>{% trans 'New phone' %}:</b> {{ item.phone }}{% if item.alternative_phone %} · {{ item.alternative_phone }}{% endif %} <b>{% trans 'Email' %}:</b> {{ item.email|default:'—' }}{% if item.address %} · {{ item.address|truncatechars:120 }}{% endif %}</p>
+          {% endif %}
+          {% if item.review_note %}<small class="sl-queue-note">{% trans 'Review note' %}: {{ item.review_note }}</small>{% endif %}
+          {% if item.reviewed_at %}<small class="sl-queue-note">{% trans 'Reviewed' %} {{ item.reviewed_at|date:'d M Y H:i' }}{% if item.reviewed_by %} · {{ item.reviewed_by.get_full_name|default:item.reviewed_by.username }}{% endif %}</small>{% endif %}
+        </div>
+      </div>
+      <div class="sl-queue-request-actions">
+        <span class="sl-queue-status {% if item.status == 'pending' %}is-pending{% elif item.status == 'approved' %}is-open{% else %}is-closed{% endif %}">{{ item.get_status_display }}</span>
+        {% if item.status == 'pending' %}
+          <details class="sl-queue-review"><summary>{% trans 'Review request' %}</summary>
+            <form method="post" action="{% if entry.kind == 'leave' %}{% url 'staff_review_leave_request' item.pk %}{% else %}{% url 'staff_review_profile_request' item.pk %}{% endif %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <label for="request-note-{{ entry.kind }}-{{ item.pk }}">{% trans 'Reply / review note (optional)' %}</label>
+              <textarea class="form-control" id="request-note-{{ entry.kind }}-{{ item.pk }}" name="review_note" maxlength="300" rows="2" placeholder="{% trans 'Explain the decision to the parent' %}"></textarea>
+              <div><button class="btn btn-sl-primary btn-sm" type="submit" name="decision" value="approved">{% trans 'Approve' %}</button><button class="btn btn-outline-danger btn-sm" type="submit" name="decision" value="rejected">{% trans 'Reject' %}</button></div>
+            </form>
+          </details>
+        {% else %}<small class="sl-queue-reviewed">{% trans 'Saved in history' %}</small>{% endif %}
+      </div>
+    </article>
+    {% endwith %}{% empty %}<div class="sl-queue-empty"><strong>{% trans 'No matching requests' %}</strong><p>{% trans 'Try All, or change the request type or search.' %}</p></div>{% endfor %}
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}<nav class="sl-queue-pagination" aria-label="{% trans 'Pages' %}"><span>{% blocktrans with first=page_obj.start_index last=page_obj.end_index count=page_obj.paginator.count %}Showing {{ first }}–{{ last }} of {{ count }}{% endblocktrans %}</span><div>{% if page_obj.has_previous %}<a href="?type={{ kind }}&status={{ status }}&q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">← {% trans 'Previous' %}</a>{% endif %}<span>{% blocktrans with current=page_obj.number total=page_obj.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}</span>{% if page_obj.has_next %}<a href="?type={{ kind }}&status={{ status }}&q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">{% trans 'Next' %} →</a>{% endif %}</div></nav>{% endif %}
+</section>
+{% endblock %}

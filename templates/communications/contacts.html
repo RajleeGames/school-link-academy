@@ -1,0 +1,22 @@
+{% extends "base/dashboard_base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Parent SMS Consent" %} | School Link{% endblock %}
+{% block page_title %}{% trans "Parent SMS Directory" %}{% endblock %}
+{% block page_subtitle %}{% trans "All existing parent contacts for the selected school, including guardians without students." %}{% endblock %}
+{% block content %}
+<div class="sms-notice mb-3"><span class="sms-status-dot"></span><div>{% if development_mode %}{% trans "Development mode: these parent records are available for preview without entering consent individually. Live SMS still requires recorded consent." %}{% else %}{% trans "Only parents who have agreed to receive school SMS are eligible. Revoking consent prevents future queued messages from being sent." %}{% endif %}</div></div>
+<div class="sl-card"><div class="sl-card-body">
+  <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-3"><div><h5 class="sms-section-title mb-1">{% trans "School parent contacts" %}</h5><div class="sms-muted">{{ parents_total }} {% trans "contacts belong to this school" %}</div></div><a class="btn btn-sl-primary btn-sm" href="{% url 'sms_compose' %}">{% trans "New Campaign" %}</a></div>
+  <form method="get" class="row g-2 mb-4"><div class="col-sm-9"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="{% trans 'Search parent name or phone' %}"></div><div class="col-sm-3"><button class="btn btn-sl-primary w-100">{% trans "Search" %}</button></div></form>
+  <div class="table-responsive"><table class="table sms-table align-middle"><thead><tr><th>{% trans "Parent / Guardian" %}</th><th>{% trans "Mobile number" %}</th><th>{% trans "Consent" %}</th><th>{% trans "Record preference" %}</th></tr></thead><tbody>
+  {% for parent in parents %}<tr>
+    <td class="fw-semibold">{{ parent.full_name }}</td><td>{{ parent.phone }}{% if parent.alternative_phone %}<div class="sms-muted">{{ parent.alternative_phone }}</div>{% endif %} {% if not parent.sms_number_valid %}<span class="sms-pill ms-1">{% trans "Invalid number" %}</span>{% endif %}</td>
+    <td>{% if parent.sms_consent_checked %}<span class="sms-pill sms-pill-positive">{% trans "Consented" %}</span>{% else %}<span class="sms-pill">{% trans "Not consented" %}</span>{% endif %}</td>
+    <td><form method="post" action="{% url 'sms_update_consent' parent.pk %}" class="d-flex gap-2 align-items-center flex-wrap">{% csrf_token %}
+      <input type="text" name="source" class="form-control form-control-sm sms-source" placeholder="{% trans 'Consent source / date' %}" aria-label="{% trans 'Consent source / date' %}">
+      {% if not parent.sms_consent_checked %}<button class="btn btn-sl-primary btn-sm" name="consent" value="yes" {% if not parent.sms_number_valid %}disabled{% endif %}>{% trans "Record consent" %}</button>{% else %}<button class="btn btn-light border btn-sm" name="consent" value="no">{% trans "Revoke" %}</button>{% endif %}
+    </form></td>
+  </tr>{% empty %}<tr><td colspan="4" class="text-center sms-muted py-5">{% trans "No matching parents found." %}</td></tr>{% endfor %}
+  </tbody></table></div><p class="sms-muted mb-0">{% trans "Showing up to 100 contacts. Search to find another parent." %}</p>
+</div></div>
+{% endblock %}

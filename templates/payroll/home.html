@@ -1,43 +1,44 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Payroll | School Link{% endblock %}
+{% block title %}{% trans 'Payroll | School Link' %}{% endblock %}
 
-{% block page_title %}Payroll{% endblock %}
-{% block page_subtitle %}Manage staff salaries, allowances, deductions, payroll records, and payslips.{% endblock %}
+{% block page_title %}{% trans 'Payroll' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage staff salaries, allowances, deductions, payroll records, and payslips.' %}{% endblock %}
 
 {% block content %}
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Salary Structures</div>
+      <div class="sl-stat-label">{% trans 'Salary Structures' %}</div>
       <div class="sl-stat-value">{{ total_structures|intcomma }}</div>
-      <div class="sl-stat-note">Registered salary setups</div>
+      <div class="sl-stat-note">{% trans 'Registered salary setups' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Active Structures</div>
+      <div class="sl-stat-label">{% trans 'Active Structures' %}</div>
       <div class="sl-stat-value">{{ active_structures|intcomma }}</div>
-      <div class="sl-stat-note">Ready for payroll</div>
+      <div class="sl-stat-note">{% trans 'Ready for payroll' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Current Payroll</div>
+      <div class="sl-stat-label">{% trans 'Current Payroll' %}</div>
       <div class="sl-stat-value">{{ current_payroll_count|intcomma }}</div>
-      <div class="sl-stat-note">This month records</div>
+      <div class="sl-stat-note">{% trans 'This month records' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Payroll Total</div>
+      <div class="sl-stat-label">{% trans 'Payroll Total' %}</div>
       <div class="sl-stat-value">{{ current_payroll_total|floatformat:0|intcomma }}</div>
-      <div class="sl-stat-note">This month net salary</div>
+      <div class="sl-stat-note">{% trans 'This month net salary' %}</div>
     </div>
   </div>
 </div>
@@ -48,12 +49,12 @@
       <div class="sl-card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Recent Payroll Records</h5>
-            <div class="small text-muted">Latest generated or edited payroll records.</div>
+            <h5 class="fw-bold mb-1">{% trans 'Recent Payroll Records' %}</h5>
+            <div class="small text-muted">{% trans 'Latest generated or edited payroll records.' %}</div>
           </div>
 
           <a href="{% url 'payroll_generate' %}" class="btn btn-sl-primary btn-sm">
-            Generate Payroll
+            {% trans 'Generate Payroll' %}
           </a>
         </div>
 
@@ -61,12 +62,12 @@
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Staff</th>
-                <th>Role</th>
-                <th>Period</th>
-                <th>Net Salary</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
+                <th>{% trans 'Staff' %}</th>
+                <th>{% trans 'Role' %}</th>
+                <th>{% trans 'Period' %}</th>
+                <th>{% trans 'Net Salary' %}</th>
+                <th>{% trans 'Status' %}</th>
+                <th class="text-end">{% trans 'Action' %}</th>
               </tr>
             </thead>
 
@@ -87,14 +88,14 @@
                   </td>
                   <td class="text-end">
                     <a href="{% url 'payroll_record_detail' record.pk %}" class="btn btn-light border btn-sm">
-                      View
+                      {% trans 'View' %}
                     </a>
                   </td>
                 </tr>
               {% empty %}
                 <tr>
                   <td colspan="6" class="text-center text-muted py-4">
-                    No payroll records yet.
+                    {% trans 'No payroll records yet.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -109,21 +110,21 @@
   <div class="col-lg-4">
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Quick Actions</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Quick Actions' %}</h5>
 
         <div class="d-grid gap-2">
-          <a href="{% url 'salary_structure_list' %}" class="btn btn-light border text-start small">Salary Structures</a>
-          <a href="{% url 'salary_structure_create' %}" class="btn btn-light border text-start small">Add Salary Structure</a>
-          <a href="{% url 'payroll_generate' %}" class="btn btn-light border text-start small">Generate Payroll</a>
-          <a href="{% url 'payroll_record_list' %}" class="btn btn-light border text-start small">Payroll Records</a>
-          <a href="{% url 'payroll_record_create' %}" class="btn btn-light border text-start small">Manual Payroll Record</a>
+          <a href="{% url 'salary_structure_list' %}" class="btn btn-light border text-start small">{% trans 'Salary Structures' %}</a>
+          <a href="{% url 'salary_structure_create' %}" class="btn btn-light border text-start small">{% trans 'Add Salary Structure' %}</a>
+          <a href="{% url 'payroll_generate' %}" class="btn btn-light border text-start small">{% trans 'Generate Payroll' %}</a>
+          <a href="{% url 'payroll_record_list' %}" class="btn btn-light border text-start small">{% trans 'Payroll Records' %}</a>
+          <a href="{% url 'payroll_record_create' %}" class="btn btn-light border text-start small">{% trans 'Manual Payroll Record' %}</a>
         </div>
       </div>
     </div>
 
     <div class="sl-card mt-3">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Status Summary</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Status Summary' %}</h5>
 
         {% for item in status_summary %}
           <div class="d-flex justify-content-between border-bottom py-2 small">
@@ -133,7 +134,7 @@
             </span>
           </div>
         {% empty %}
-          <div class="text-muted small">No payroll status summary yet.</div>
+          <div class="text-muted small">{% trans 'No payroll status summary yet.' %}</div>
         {% endfor %}
       </div>
     </div>

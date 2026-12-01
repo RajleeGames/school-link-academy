@@ -1,27 +1,100 @@
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 from django.db.models import Q
+from django.db import transaction
+from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_http_methods
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.contrib.auth.decorators import login_required
+from django.http import FileResponse, Http404
+from pathlib import Path
+import uuid
 from attendance.models import StudentAttendance
 from exams.models import ExamResult
 from fees.models import FeePayment, StudentInvoice
 from students.models import ParentGuardian
 from django.db.models import Count, Q, Sum
 from accounts.decorators import permission_required
-from accounts.permissions import user_has_permission
+from accounts.permissions import get_user_role, user_has_permission
 from decimal import Decimal
 from audit.utils import log_audit, model_to_dict_safe
-from fees.utils import build_invoice_fee_breakdown, sync_invoice_items_from_fee_structure
+from fees.utils import build_invoice_fee_breakdown
 from .forms import (
     AdminUserPasswordResetForm,
     CreateParentLoginForm,
     SchoolLoginForm,
     UserProfileRoleForm,
+    ParentPortalDocumentForm,
+    ParentPortalNoticeForm,
 )
-from .models import UserProfile
+from .models import (ParentPortalDocument, ParentPortalNotice, SchoolMembership,
+                     UserProfile, VerifiedLoginContact)
+from .parent_services import (
+    parent_audience, parent_for_request, parent_summary,
+    visible_parent_documents, visible_parent_notices,
+)
+
+
+@require_http_methods(["GET", "POST"])
+@sensitive_post_parameters("code", "new_password", "confirm_password")
+def parent_phone_activation(request):
+    """Public activation for new parent accounts with unusable passwords."""
+    from django.contrib.auth.password_validation import validate_password
+    from django.db import IntegrityError
+    from .parent_activation import (activation_available, activate_parent_phone,
+                                    send_parent_activation_code)
+
+    # The underlying password/code are never logged or interpolated into a URL.
+    # Django middleware still supplies CSRF protection to this public POST.
+    enabled = activation_available()
+    action = request.POST.get("action", "") if request.method == "POST" else ""
+    if request.method == "POST":
+        if not enabled:
+            messages.error(request, _("Parent phone activation is not available yet. Contact your school."))
+        elif action == "request":
+            send_parent_activation_code(
+                phone=request.POST.get("phone", "")[:60],
+                remote_address=request.META.get("REMOTE_ADDR", "")[:64],
+            )
+            messages.info(request, _("If your school prepared this number, an activation code will arrive shortly. Check your SMS."))
+        elif action == "verify":
+            phone = request.POST.get("phone", "")[:60]
+            code = request.POST.get("code", "")[:20]
+            password = request.POST.get("new_password", "")
+            confirmation = request.POST.get("confirm_password", "")
+            if not password or password != confirmation:
+                messages.error(request, _("Your passwords do not match."))
+            else:
+                try:
+                    validate_password(password)
+                except ValidationError as exc:
+                    for error in exc.messages:
+                        messages.error(request, error)
+                else:
+                    try:
+                        status = activate_parent_phone(
+                            phone=phone, code=code, password=password,
+                            remote_address=request.META.get("REMOTE_ADDR", "")[:64],
+                        )
+                    except IntegrityError:
+                        status = "invalid"
+                    if status == "activated":
+                        messages.success(request, _("Your phone is verified. Sign in using your phone number and new password."))
+                        return redirect("login")
+                    messages.error(request, _("That code is invalid or expired. Request another code if needed."))
+        else:
+            messages.error(request, _("Choose an activation action."))
+        return redirect("parent_phone_activation")
+
+    return render(request, "accounts/parent_phone_activation.html", {
+        "activation_enabled": enabled,
+    })
 
 
 def user_safe_values(user_obj):
@@ -66,10 +139,51 @@ def get_role_redirect(user):
     if not profile.is_active_profile:
         return "login"
 
-    if profile.role == "parent":
+    if get_user_role(user) == "parent":
         return "parent_portal_home"
 
     return "dashboard"
+
+
+@login_required
+def account_security(request):
+    """Self-service verified contact enrollment and protected replacements."""
+    from .identity import request_contact_code, verify_contact_code
+
+    if request.method == "POST":
+        kind = (request.POST.get("kind") or "")[:8]
+        action = request.POST.get("action")
+        try:
+            if action == "request":
+                request_contact_code(
+                    user=request.user, kind=kind,
+                    value=request.POST.get("destination", ""),
+                    password=request.POST.get("password", ""),
+                    school_id=request.session.get("schoollink_school_id"),
+                )
+                messages.success(request, _("A verification code has been sent. It expires in five minutes."))
+            elif action == "verify":
+                verified = verify_contact_code(user=request.user, kind=kind,
+                                               code=request.POST.get("code", ""))
+                if verified is None:
+                    raise ValidationError(_("Invalid verification code."))
+                log_audit(request, "update", app_label="accounts",
+                          model_name="verifiedlogincontact", object_id=str(request.user.pk),
+                          object_repr=request.user.username,
+                          message=f"Verified {kind} login identity / contact change.",
+                          old_values={}, new_values={"kind": kind})
+                messages.success(request, _("Your verified login contact is ready."))
+            else:
+                messages.error(request, _("Unsupported security action."))
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+        return redirect("account_security")
+
+    contacts = {contact.kind: contact for contact in VerifiedLoginContact.objects.filter(user=request.user)}
+    return render(request, "accounts/account_security.html", {
+        "phone_identity": contacts.get("phone"),
+        "email_identity": contacts.get("email"),
+    })
 
 
 class SchoolLoginView(LoginView):
@@ -143,13 +257,32 @@ class SchoolLogoutView(LogoutView):
 
 
 @login_required
+def password_change(request):
+    """Enforce a real first-sign-in password change for invited school users."""
+    form = PasswordChangeForm(request.user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        updated_user = form.save()
+        update_session_auth_hash(request, updated_user)
+        profile = getattr(updated_user, "account_profile", None)
+        if profile is not None:
+            profile.must_change_password = False
+            profile.save(update_fields=["must_change_password"])
+        messages.success(request, "Password changed successfully.")
+        return redirect("account_redirect")
+    return render(request, "accounts/password_change.html", {"form": form})
+
+
+@login_required
 def account_redirect(request):
     return redirect(get_role_redirect(request.user))
 
 
 @permission_required("users.roles.view")
 def user_role_list(request):
-    users = User.objects.select_related("account_profile").order_by("username")
+    users = User.objects.filter(
+        school_memberships__school=request.school, school_memberships__is_active=True,
+        is_superuser=False,
+    ).select_related("account_profile").distinct().order_by("username")
 
     query = request.GET.get("q", "").strip()
     role = request.GET.get("role", "").strip()
@@ -163,7 +296,7 @@ def user_role_list(request):
         )
 
     if role:
-        users = users.filter(account_profile__role=role)
+        users = users.filter(school_memberships__school=request.school, school_memberships__role=role)
 
     context = {
         "users": users,
@@ -178,7 +311,7 @@ def user_role_list(request):
 @permission_required("users.roles.manage")
 def user_role_update(request, pk):
     user_obj = get_object_or_404(
-        User.objects.select_related("account_profile"),
+        User.objects.filter(school_memberships__school=request.school, is_superuser=False).select_related("account_profile"),
         pk=pk
     )
 
@@ -220,7 +353,7 @@ def user_role_update(request, pk):
 @permission_required("users.password.reset")
 def user_reset_password(request, pk):
     user_obj = get_object_or_404(
-        User.objects.select_related("account_profile"),
+        User.objects.filter(school_memberships__school=request.school, is_superuser=False).select_related("account_profile"),
         pk=pk
     )
 
@@ -279,31 +412,29 @@ def user_reset_password(request, pk):
 
 @permission_required("parent.portal.view")
 def parent_portal_home(request):
-    parent = getattr(request.user, "parent_guardian_profile", None)
-
-    students = []
-
-    if parent:
-        students = parent.students.select_related(
-            "class_level",
-            "stream",
-        ).all()
-
+    parent = parent_for_request(request)
+    if not parent:
+        if user_has_permission(request.user, "parents.manage"):
+            # Staff should use the school inbox, not a family dashboard with
+            # links that require a ParentGuardian record and lead to 404s.
+            return redirect("staff_parent_inbox")
+        raise Http404("No parent profile is linked to this account and school.")
+    summary = parent_summary(parent)
     return render(request, "accounts/parent_portal_home.html", {
         "parent": parent,
-        "students": students,
+        **summary,
     })
 
 
 def get_parent_student_or_404(request, student_id):
-    parent = getattr(request.user, "parent_guardian_profile", None)
+    parent = parent_for_request(request)
 
     if not parent:
         messages.error(request, "Parent profile not found.")
         return None, None
 
     student = get_object_or_404(
-        parent.students.select_related(
+        parent.students.filter(school_id=request.school.pk).select_related(
             "class_level",
             "stream",
             "parent_guardian",
@@ -321,7 +452,8 @@ def parent_student_invoices(request, student_id):
         return redirect("parent_portal_home")
 
     invoices = StudentInvoice.objects.filter(
-        student=student
+        student=student,
+        school_id=request.school.pk,
     ).select_related(
         "academic_year",
         "term",
@@ -333,9 +465,8 @@ def parent_student_invoices(request, student_id):
     ).order_by("-invoice_date", "-id")
 
     for invoice in invoices:
-        if not invoice.items.exists() and invoice.status != "cancelled":
-            sync_invoice_items_from_fee_structure(invoice)
-
+        # Parent GET requests must be read-only; the school finance workflow
+        # creates invoice items, not someone simply opening a parent page.
         invoice.parent_total = invoice.total_amount
         invoice.parent_discount = invoice.discount_amount
         invoice.parent_paid_total = invoice.paid_amount
@@ -358,7 +489,9 @@ def parent_student_payments(request, student_id):
         return redirect("parent_portal_home")
 
     payments = FeePayment.objects.filter(
-        invoice__student=student
+        invoice__student=student,
+        school_id=request.school.pk,
+        invoice__school_id=request.school.pk,
     ).select_related(
         "invoice",
         "invoice__academic_year",
@@ -381,7 +514,10 @@ def parent_student_results(request, student_id):
 
     student_exam_results = ExamResult.objects.filter(
         student=student,
-        exam__isnull=False
+        school_id=request.school.pk,
+        exam__school_id=request.school.pk,
+        exam__status="published",
+        exam__is_active=True,
     ).select_related(
         "exam",
         "exam__exam_type",
@@ -404,6 +540,11 @@ def parent_student_results(request, student_id):
 
     if not selected_exam_id and exam_options:
         selected_exam_id = str(exam_options[0].id)
+    # Never pass an arbitrary query parameter to the results lookup. Parents
+    # may select only exams already proven to have published results for this
+    # child in the current school.
+    if selected_exam_id not in {str(exam.pk) for exam in exam_options}:
+        selected_exam_id = ""
 
     selected_exam = None
     results = ExamResult.objects.none()
@@ -418,7 +559,11 @@ def parent_student_results(request, student_id):
     if selected_exam_id:
         results = ExamResult.objects.filter(
             student=student,
-            exam_id=selected_exam_id
+            school_id=request.school.pk,
+            exam_id=selected_exam_id,
+            exam__school_id=request.school.pk,
+            exam__status="published",
+            exam__is_active=True,
         ).select_related(
             "exam",
             "exam__exam_type",
@@ -445,7 +590,12 @@ def parent_student_results(request, student_id):
 
         class_results = ExamResult.objects.filter(
             exam_id=selected_exam_id,
+            school_id=request.school.pk,
+            student__school_id=request.school.pk,
             student__class_level=student.class_level,
+            exam__status="published",
+            exam__school_id=request.school.pk,
+            exam__is_active=True,
         )
 
         if student.stream:
@@ -499,7 +649,8 @@ def parent_student_attendance(request, student_id):
     today = timezone.localdate()
 
     attendance_records = StudentAttendance.objects.filter(
-        student=student
+        student=student,
+        school_id=request.school.pk,
     ).order_by("-date")
 
     return render(request, "accounts/parent_student_attendance.html", {
@@ -510,7 +661,123 @@ def parent_student_attendance(request, student_id):
     })
 
 
+@permission_required("parent.portal.view")
+def parent_notifications(request):
+    parent = parent_for_request(request)
+    summary = parent_summary(parent) if parent else {"notifications": [], "unread_count": 0}
+    return render(request, "accounts/parent_notifications.html", {
+        "parent": parent, "notifications": summary["notifications"], "unread_count": summary["unread_count"],
+    })
+
+
+@permission_required("parent.portal.view")
+def parent_documents(request):
+    parent = parent_for_request(request)
+    return render(request, "accounts/parent_documents.html", {
+        "parent": parent,
+        "documents": visible_parent_documents(parent) if parent else [],
+    })
+
+
+@login_required
+def parent_document_download(request, pk):
+    # A parent can access only a published school/class/own-child document.
+    # Authorized staff may inspect drafts belonging to their own school.
+    school = getattr(request, "school", None)
+    if school is None:
+        raise Http404("Document not found")
+    document = get_object_or_404(
+        ParentPortalDocument.objects.filter(school_id=school.pk), pk=pk,
+    )
+    if not user_has_permission(request.user, "parents.manage"):
+        if not user_has_permission(request.user, "parent.portal.view"):
+            raise Http404("Document not found")
+        parent = parent_for_request(request)
+        if not parent:
+            raise Http404("Document not found")
+        _, audience = parent_audience(parent)
+        if not ParentPortalDocument.objects.filter(
+            school_id=parent.school_id, pk=pk, is_published=True,
+        ).filter(audience).exists():
+            raise Http404("Document not found")
+    if not document.document:
+        raise Http404("Document not found")
+    try:
+        response = FileResponse(
+            document.document.open("rb"), as_attachment=True,
+            filename=Path(document.document.name).name,
+        )
+    except (OSError, ValueError):
+        raise Http404("Document unavailable")
+    response["Cache-Control"] = "private, no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@permission_required("parents.manage")
+def parent_materials_manage(request):
+    return render(request, "accounts/parent_materials_manage.html", {
+        "notices": ParentPortalNotice.objects.filter(school_id=request.school.pk)[:50],
+        "documents": ParentPortalDocument.objects.filter(school_id=request.school.pk)[:50],
+    })
+
+
+@permission_required("parents.manage")
+def parent_notice_create(request):
+    form = ParentPortalNoticeForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        notice = form.save(commit=False)
+        notice.created_by = request.user
+        notice.save()
+        messages.success(request, "Parent notice saved. Only published notices are visible to parents.")
+        return redirect("parent_materials_manage")
+    return render(request, "accounts/parent_material_form.html", {
+        "form": form, "heading": "Create parent notice", "is_document": False,
+    })
+
+
+@permission_required("parents.manage")
+def parent_notice_edit(request, pk):
+    notice = get_object_or_404(ParentPortalNotice.objects.filter(school_id=request.school.pk), pk=pk)
+    form = ParentPortalNoticeForm(request.POST or None, instance=notice)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Parent notice updated. Unpublished notices are hidden immediately.")
+        return redirect("parent_materials_manage")
+    return render(request, "accounts/parent_material_form.html", {
+        "form": form, "heading": "Edit parent notice", "is_document": False,
+    })
+
+
+@permission_required("parents.manage")
+def parent_document_create(request):
+    form = ParentPortalDocumentForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        document = form.save(commit=False)
+        document.uploaded_by = request.user
+        document.save()
+        messages.success(request, "Parent document saved. Only published documents are visible to parents.")
+        return redirect("parent_materials_manage")
+    return render(request, "accounts/parent_material_form.html", {
+        "form": form, "heading": "Upload parent document", "is_document": True,
+    })
+
+
+@permission_required("parents.manage")
+def parent_document_edit(request, pk):
+    document = get_object_or_404(ParentPortalDocument.objects.filter(school_id=request.school.pk), pk=pk)
+    form = ParentPortalDocumentForm(request.POST or None, request.FILES or None, instance=document)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Parent document updated. Unpublished documents are hidden immediately.")
+        return redirect("parent_materials_manage")
+    return render(request, "accounts/parent_material_form.html", {
+        "form": form, "heading": "Edit parent document", "is_document": True,
+    })
+
+
 @permission_required("parents.login.manage")
+@transaction.atomic
 def create_parent_login(request, pk):
     parent = get_object_or_404(ParentGuardian, pk=pk)
 
@@ -521,12 +788,14 @@ def create_parent_login(request, pk):
     old_parent_values = model_to_dict_safe(parent)
 
     if request.method == "POST":
-        form = CreateParentLoginForm(request.POST)
+        form = CreateParentLoginForm(request.POST, parent=parent)
 
         if form.is_valid():
             user = User.objects.create_user(
-                username=form.cleaned_data["username"],
-                password=form.cleaned_data["password"],
+                # An opaque internal identifier; never displayed as a parent
+                # credential or used in a parent-facing message.
+                username=f"parent_{uuid.uuid4().hex}",
+                password=None,
                 email=parent.email or "",
                 first_name=parent.full_name,
             )
@@ -535,8 +804,14 @@ def create_parent_login(request, pk):
             old_profile_values = model_to_dict_safe(profile)
 
             profile.role = "parent"
-            profile.phone = parent.phone
-            profile.save()
+            profile.phone = "+" + form.cleaned_data["normalized_phone"]
+            profile.must_change_password = False
+            profile.save(update_fields=["role", "phone", "must_change_password"])
+
+            SchoolMembership.objects.update_or_create(
+                school=request.school, user=user,
+                defaults={"role": "parent", "is_active": True},
+            )
 
             parent.user = user
             parent.save()
@@ -571,12 +846,12 @@ def create_parent_login(request, pk):
                 new_values=model_to_dict_safe(parent),
             )
 
-            messages.success(request, "Parent login account created successfully.")
+            messages.success(request, _("Parent account prepared. Ask the guardian to activate it with their own phone and SMS code."))
             return redirect("parent_list")
 
-        messages.error(request, "Please correct the parent login form.")
+        messages.error(request, _("Please review the parent phone confirmation."))
     else:
-        form = CreateParentLoginForm()
+        form = CreateParentLoginForm(parent=parent)
 
     return render(request, "accounts/create_parent_login.html", {
         "form": form,

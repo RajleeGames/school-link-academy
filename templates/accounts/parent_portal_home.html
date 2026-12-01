@@ -1,105 +1,95 @@
-{% extends "base/dashboard_base.html" %}
-{% load humanize %}
-
-{% block title %}Parent Portal | School Link{% endblock %}
-
-{% block page_title %}Parent Portal{% endblock %}
-{% block page_subtitle %}View your children, invoices, results, attendance, and school records.{% endblock %}
-
+{% extends 'base/dashboard_base.html' %}
+{% load i18n humanize %}
+{% block title %}{% trans 'Parent Portal' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Parent Portal' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Your children, their progress and school updates in one place.' %}{% endblock %}
 {% block content %}
 
-<div class="sl-parent-hero mb-3">
-  <div class="sl-parent-hero-content">
-    <div class="sl-parent-hero-icon">
-      {{ request.user.username|slice:":1"|upper }}
-    </div>
+<section class="sl-family-hero">
+  <div class="sl-family-hero-copy">
+    <span class="sl-family-eyebrow">{% trans 'PARENT WORKSPACE' %}</span>
+    <h2>{% trans 'Welcome back' %}{% if parent %}, {{ parent.full_name }}{% endif %}</h2>
+    <p>{% trans 'Stay informed about attendance, fees, published examination results and school notices.' %}</p>
+  </div>
+  <div class="sl-family-hero-actions">
+    <a class="sl-family-hero-button" href="{% url 'parent_notifications' %}">{% trans 'View notifications' %}</a>
+    <a class="sl-family-hero-button sl-family-hero-button-soft" href="{% url 'parent_documents' %}">{% trans 'School documents' %}</a>
+    <a class="sl-family-hero-button sl-family-hero-button-soft" href="{% url 'parent_conversations' %}">{% trans 'Messages' %}</a>
+  </div>
+</section>
 
-    <div>
-      <h5 class="sl-parent-hero-title">
-        Welcome{% if parent %}, {{ parent.full_name }}{% endif %}
-      </h5>
-      <div class="sl-parent-hero-subtitle">
-        Select a child below to view invoices, payments, results, attendance, and school records.
-      </div>
+<section class="sl-parent-identity" aria-label="{% trans 'Signed-in parent profile' %}">
+  <div class="sl-parent-identity-main">
+    <span class="sl-parent-identity-avatar" aria-hidden="true">{{ parent.full_name|first|upper }}</span>
+    <div class="sl-parent-identity-copy">
+      <span class="sl-parent-identity-label">{% trans 'Signed in as parent / guardian' %}</span>
+      <div class="sl-parent-identity-name"><h3>{{ parent.full_name }}</h3><span class="sl-parent-identity-relationship">{{ parent.get_relationship_display }}</span></div>
+      <p>{{ request.school.name }} <span aria-hidden="true">·</span> {% blocktrans count total=students|length %}{{ total }} linked child{% plural %}{{ total }} linked children{% endblocktrans %}</p>
     </div>
   </div>
-
-  <div class="sl-parent-hero-badge">
-    Parent Portal
+  <div class="sl-parent-identity-meta">
+    <div><span>{% trans 'Phone number' %}</span><strong>{{ parent.phone|default:'—' }}</strong></div>
+    {% if parent.email %}<div><span>{% trans 'Email address' %}</span><strong>{{ parent.email }}</strong></div>{% endif %}
   </div>
+  <a class="sl-parent-identity-link" href="{% url 'parent_profile_requests' %}">{% trans 'Request contact update' %} →</a>
+</section>
+
+<div class="sl-family-shortcuts mt-3">
+  <a href="{% url 'parent_homework' %}"><span>✎</span>{% trans 'Homework' %}</a>
+  <a href="{% url 'parent_calendar' %}"><span>▣</span>{% trans 'Calendar' %}</a>
+  <a href="{% url 'parent_leave_requests' %}"><span>✓</span>{% trans 'Leave requests' %}</a>
+  <a href="{% url 'parent_profile_requests' %}"><span>♙</span>{% trans 'My profile' %}</a>
 </div>
 
-<div class="sl-parent-grid">
+<div class="sl-family-kpi-grid mt-3">
+  <div class="sl-family-kpi"><div class="sl-family-kpi-label">{% trans 'Linked children' %}</div><strong>{{ students|length }}</strong><span>{% trans 'Student profiles' %}</span></div>
+  <div class="sl-family-kpi"><div class="sl-family-kpi-label">{% trans 'Outstanding fees' %}</div><strong class="sl-family-money">TZS {{ balance|floatformat:0|intcomma }}</strong><span>{% trans 'Across your children' %}</span></div>
+  <div class="sl-family-kpi"><div class="sl-family-kpi-label">{% trans 'Present days' %}</div><strong>{{ present_days }}</strong><span>{% trans 'Recorded in the last 30 days' %}</span></div>
+  <div class="sl-family-kpi"><div class="sl-family-kpi-label">{% trans 'Absent days' %}</div><strong>{{ absent_days }}</strong><span>{% trans 'Recorded in the last 30 days' %}</span></div>
+</div>
+
+<div class="sl-family-section-heading mt-4">
+  <div><h3>{% trans 'My children' %}</h3><p>{% trans 'Choose a child to see their school records.' %}</p></div>
+</div>
+<div class="sl-family-children-grid">
   {% for student in students %}
-    <div class="sl-parent-student-card">
-
-      <div class="sl-parent-student-photo-wrap">
-        {% if student.photo %}
-          <img
-            src="{{ student.photo.url }}"
-            alt="{{ student.full_name }}"
-            class="sl-parent-student-photo"
-          >
-        {% else %}
-          <div class="sl-parent-student-photo-placeholder">
-            {{ student.first_name|slice:":1"|upper }}{{ student.last_name|slice:":1"|upper }}
-          </div>
-        {% endif %}
+  <article class="sl-family-child-card">
+    <div class="sl-family-child-top">
+      {% if student.photo %}<img class="sl-family-avatar" src="{{ student.photo.url }}" alt="{{ student.full_name }}">
+      {% else %}<div class="sl-family-avatar sl-family-avatar-text">{{ student.first_name|slice:':1'|upper }}{{ student.last_name|slice:':1'|upper }}</div>{% endif %}
+      <div class="sl-family-child-details">
+        <h4>{{ student.full_name }}</h4>
+        <span class="sl-parent-child-class">{% trans 'Class' %}: {{ student.class_level.name }}{% if student.stream %} / {{ student.stream.name }}{% endif %}</span>
+        <span>{% trans 'Admission No.' %}: {{ student.admission_number }}</span>
+        <div class="sl-family-child-status">{{ student.get_status_display }}</div>
       </div>
-
-      <div class="sl-parent-student-body">
-        <div class="sl-parent-student-name">
-          {{ student.full_name }}
-        </div>
-
-        <div class="sl-parent-student-meta">
-          <span>{{ student.admission_number }}</span>
-          <span>•</span>
-          <span>{{ student.class_level.name }}</span>
-          {% if student.stream %}
-            <span>{{ student.stream.name }}</span>
-          {% endif %}
-        </div>
-
-        <div class="sl-parent-actions">
-          <a href="{% url 'parent_student_invoices' student.pk %}" class="sl-parent-action-link">
-            <span class="sl-parent-action-icon">₦</span>
-            <span>Invoices</span>
-            <strong>›</strong>
-          </a>
-
-          <a href="{% url 'parent_student_payments' student.pk %}" class="sl-parent-action-link">
-            <span class="sl-parent-action-icon">✓</span>
-            <span>Payments</span>
-            <strong>›</strong>
-          </a>
-
-          <a href="{% url 'parent_student_results' student.pk %}" class="sl-parent-action-link">
-            <span class="sl-parent-action-icon">A</span>
-            <span>Results</span>
-            <strong>›</strong>
-          </a>
-
-          <a href="{% url 'parent_student_attendance' student.pk %}" class="sl-parent-action-link">
-            <span class="sl-parent-action-icon">📅</span>
-            <span>Attendance</span>
-            <strong>›</strong>
-          </a>
-        </div>
-      </div>
-
     </div>
+    <div class="sl-family-child-links">
+      <a href="{% url 'parent_student_invoices' student.pk %}">{% trans 'Fees & invoices' %}<span aria-hidden="true">›</span></a>
+      <a href="{% url 'parent_student_payments' student.pk %}">{% trans 'Payments & receipts' %}<span aria-hidden="true">›</span></a>
+      <a href="{% url 'parent_student_results' student.pk %}">{% trans 'Published results' %}<span aria-hidden="true">›</span></a>
+      <a href="{% url 'parent_student_attendance' student.pk %}">{% trans 'Attendance' %}<span aria-hidden="true">›</span></a>
+    </div>
+  </article>
   {% empty %}
-    <div class="sl-parent-empty">
-      <div class="sl-parent-empty-icon">!</div>
-      <div>
-        <div class="sl-parent-empty-title">No linked students</div>
-        <div class="sl-parent-empty-text">
-          No students are linked to this parent account yet. Please contact the school office.
-        </div>
-      </div>
-    </div>
+  <div class="sl-family-empty"><h4>{% trans 'No linked students' %}</h4><p>{% trans 'Please contact the school office to link your children to this account.' %}</p></div>
   {% endfor %}
 </div>
 
+<div class="sl-family-bottom-grid mt-4">
+  <section class="sl-family-panel">
+    <div class="sl-family-section-heading"><div><h3>{% trans 'Latest notifications' %}</h3><p>{% trans 'School notices, fee reminders and published results.' %}</p></div><a href="{% url 'parent_notifications' %}">{% trans 'View all' %}</a></div>
+    {% for item in notifications|slice:':5' %}
+      <a href="{{ item.url }}" class="sl-family-feed-row"><span class="sl-family-feed-dot sl-family-feed-dot-{{ item.kind }}"></span><span class="sl-family-feed-main"><strong>{% trans item.title %}</strong><small>{% if item.student %}{{ item.student }} · {% endif %}{{ item.detail|truncatechars:100 }}</small></span><time>{{ item.date|date:'d M Y' }}</time></a>
+    {% empty %}
+      <p class="sl-family-empty-note">{% trans 'No notifications yet. School updates will appear here.' %}</p>
+    {% endfor %}
+  </section>
+  <section class="sl-family-panel">
+    <div class="sl-family-section-heading"><div><h3>{% trans 'Documents' %}</h3><p>{% trans 'Published files from your school.' %}</p></div><a href="{% url 'parent_documents' %}">{% trans 'View all' %}</a></div>
+    {% for document in recent_documents %}
+      <a class="sl-family-document-row" href="{% url 'parent_document_download' document.pk %}"><span class="sl-family-doc-icon">PDF</span><span><strong>{{ document.title }}</strong><small>{{ document.get_category_display }} · {{ document.created_at|date:'d M Y' }}</small></span><span class="sl-family-doc-download">↓</span></a>
+    {% empty %}<p class="sl-family-empty-note">{% trans 'No published documents available yet.' %}</p>{% endfor %}
+  </section>
+</div>
 {% endblock %}

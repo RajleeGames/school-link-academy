@@ -1,0 +1,33 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Register School' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Register School' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Create an independent school and its first administrator.' %}{% endblock %}
+{% block content %}
+<div class="sl-card" style="max-width:780px;margin:0 auto;">
+  <div class="sl-card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <h5 class="sl-panel-title mb-3">{% trans 'School Details' %}</h5>
+      <div class="row g-3">
+        {% for field in form %}
+        {% if field.name == 'admin_username' %}</div><h5 class="sl-panel-title mt-4 mb-3">{% trans 'First School Administrator' %}</h5><div class="row g-3">{% endif %}
+        {% if field.name == 'trial_plan' %}</div><h5 class="sl-panel-title mt-4 mb-3">{% trans 'Optional initial subscription' %}</h5><div class="row g-3">{% endif %}
+        <div class="col-md-6">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+          {% if field.help_text %}<div class="small text-muted">{{ field.help_text }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <p class="small text-muted mt-3">{% trans 'The administrator must change their password at first sign-in. No subscription charges are made by this form.' %}</p>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-sl-primary" type="submit">{% trans 'Create School and Administrator' %}</button>
+        <a class="btn btn-light border" href="{% url 'platform_dashboard' %}">{% trans 'Cancel' %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

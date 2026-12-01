@@ -1,0 +1,24 @@
+{% load static i18n %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}School Link{% endblock %} | School Link Academy</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'schoollink/css/app.css' %}?v=phase6-20261118">
+  <link rel="icon" href="{% static 'schoollink/img/school-link-academy-logo.png' %}">
+</head>
+<body class="sl-login-page">
+  <main class="sl-public-onboarding">
+    <div class="sl-public-brand">
+      <img src="{% static 'schoollink/img/school-link-academy-logo.png' %}" alt="School Link Academy" width="58" height="58">
+      <div><strong>School Link Academy</strong><p class="sms-muted mb-0">{% trans 'Powered by School Link Academy' %}</p></div>
+    </div>
+    <div class="sl-card"><div class="sl-card-body">{% block public_content %}{% endblock %}</div></div>
+    <div class="text-center sms-muted mt-3">{% include 'base/_language_toggle.html' %}</div>
+  </main>
+  <script src="{% static 'schoollink/js/sw_terms.js' %}?v=phase6-20261118"></script>
+  <script src="{% static 'schoollink/js/form_i18n.js' %}?v=phase6-20261118"></script>
+</body>
+</html>

@@ -1,10 +1,11 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 from django.utils import timezone
 
 from .models import PayrollRecord, SalaryStructure
 
 
-class SalaryStructureForm(forms.ModelForm):
+class SalaryStructureForm(TenantModelForm):
     class Meta:
         model = SalaryStructure
         fields = [
@@ -85,7 +86,7 @@ class SalaryStructureForm(forms.ModelForm):
             self.fields["staff"].empty_label = "Search / select staff"
 
 
-class PayrollRecordForm(forms.ModelForm):
+class PayrollRecordForm(TenantModelForm):
     class Meta:
         model = PayrollRecord
         fields = [

@@ -40,6 +40,8 @@ ALL_PERMISSIONS = {
     "parents.view": "View Parents",
     "parents.manage": "Manage Parents",
     "parents.login.manage": "Create Parent Login",
+    "sms.view": "View School SMS Center",
+    "sms.manage": "Manage School SMS Campaigns",
     "staff.view": "View Staff",
     "staff.manage": "Manage Staff",
     "admissions.view": "View Admissions",
@@ -122,6 +124,8 @@ ROLE_PERMISSIONS = {
 
         "students.view",
         "parents.view",
+        "sms.view",
+        "sms.manage",
         "staff.view",
         "admissions.view",
 
@@ -190,6 +194,8 @@ ROLE_PERMISSIONS = {
         "students.manage",
         "parents.view",
         "parents.manage",
+        "sms.view",
+        "sms.manage",
         "parents.login.manage",
         "admissions.view",
         "admissions.manage",
@@ -323,6 +329,14 @@ def get_user_role(user):
 
     if user.is_superuser:
         return "admin"
+
+    from schools.tenancy import current_school_id, in_school_request
+    if in_school_request():
+        school_id = current_school_id()
+        if school_id is None:
+            return None
+        membership = user.school_memberships.filter(school_id=school_id, is_active=True).first()
+        return membership.role if membership else None
 
     profile = getattr(user, "account_profile", None)
 

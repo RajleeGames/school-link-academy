@@ -1,9 +1,10 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 
 from .models import Room, TimeSlot, TimetableEntry
 
 
-class RoomForm(forms.ModelForm):
+class RoomForm(TenantModelForm):
     class Meta:
         model = Room
         fields = [
@@ -28,7 +29,7 @@ class RoomForm(forms.ModelForm):
         }
 
 
-class TimeSlotForm(forms.ModelForm):
+class TimeSlotForm(TenantModelForm):
     class Meta:
         model = TimeSlot
         fields = [
@@ -61,7 +62,7 @@ class TimeSlotForm(forms.ModelForm):
         }
 
 
-class TimetableEntryForm(forms.ModelForm):
+class TimetableEntryForm(TenantModelForm):
     class Meta:
         model = TimetableEntry
         fields = [

@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Attendance Report | School Link{% endblock %}
+{% block title %}{% trans 'Attendance Report | School Link' %}{% endblock %}
 
-{% block page_title %}Attendance Report{% endblock %}
-{% block page_subtitle %}Printable student and staff attendance report by date and status.{% endblock %}
+{% block page_title %}{% trans 'Attendance Report' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Printable student and staff attendance report by date and status.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,8 +13,8 @@
     <form method="get" class="row g-2">
       <div class="col-md-3">
         <select name="type" class="form-select">
-          <option value="student" {% if report_type == "student" %}selected{% endif %}>Student Attendance</option>
-          <option value="staff" {% if report_type == "staff" %}selected{% endif %}>Staff Attendance</option>
+          <option value="student" {% if report_type == "student" %}selected{% endif %}>{% trans 'Student Attendance' %}</option>
+          <option value="staff" {% if report_type == "staff" %}selected{% endif %}>{% trans 'Staff Attendance' %}</option>
         </select>
       </div>
 
@@ -23,7 +24,7 @@
 
       <div class="col-md-3">
         <select name="status" class="form-select">
-          <option value="">All status</option>
+          <option value="">{% trans 'All status' %}</option>
 
           {% if report_type == "staff" %}
             {% for value, label in staff_status_choices %}
@@ -42,13 +43,13 @@
       </div>
 
       <div class="col-md-3 d-flex gap-2">
-        <button class="btn btn-sl-primary w-100">Filter</button>
-        <button type="button" onclick="window.print()" class="btn btn-light border">Print</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Filter' %}</button>
+        <button type="button" onclick="window.print()" class="btn btn-light border">{% trans 'Print' %}</button>
 
-<a href="{% url 'export_attendance_report_excel' %}?type={{ report_type }}&date={{ date_filter }}&status={{ status_filter }}"
+{% if school_plan_features.advanced_reports %}<a href="{% url 'export_attendance_report_excel' %}?type={{ report_type }}&date={{ date_filter }}&status={{ status_filter }}"
    class="btn btn-light border">
-  Excel
-</a>
+  {% trans 'Excel' %}
+</a>{% endif %}
       </div>
     </form>
   </div>
@@ -56,6 +57,7 @@
 
 <div class="sl-card">
   <div class="sl-card-body">
+    {% include 'base/_print_school_header.html' %}
     <div class="report-print-head mb-3">
       <h4 class="fw-bold mb-1">
         {% if report_type == "staff" %}
@@ -64,7 +66,7 @@
           Student Attendance Report
         {% endif %}
       </h4>
-      <div class="small text-muted">School Link Management System</div>
+      <div class="small text-muted">{% trans 'School Link Management System' %}</div>
     </div>
 
     <div class="table-responsive">
@@ -73,23 +75,23 @@
           {% if report_type == "staff" %}
             <tr>
               <th>#</th>
-              <th>Date</th>
-              <th>Staff</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Check In</th>
-              <th>Check Out</th>
-              <th>Remarks</th>
+              <th>{% trans 'Date' %}</th>
+              <th>{% trans 'Staff' %}</th>
+              <th>{% trans 'Role' %}</th>
+              <th>{% trans 'Status' %}</th>
+              <th>{% trans 'Check In' %}</th>
+              <th>{% trans 'Check Out' %}</th>
+              <th>{% trans 'Remarks' %}</th>
             </tr>
           {% else %}
             <tr>
               <th>#</th>
-              <th>Date</th>
-              <th>Student</th>
-              <th>Class</th>
-              <th>Status</th>
-              <th>Arrival</th>
-              <th>Remarks</th>
+              <th>{% trans 'Date' %}</th>
+              <th>{% trans 'Student' %}</th>
+              <th>{% trans 'Class' %}</th>
+              <th>{% trans 'Status' %}</th>
+              <th>{% trans 'Arrival' %}</th>
+              <th>{% trans 'Remarks' %}</th>
             </tr>
           {% endif %}
         </thead>
@@ -109,7 +111,7 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="8" class="text-center text-muted py-4">No staff attendance records found.</td>
+                <td colspan="8" class="text-center text-muted py-4">{% trans 'No staff attendance records found.' %}</td>
               </tr>
             {% endfor %}
           {% else %}
@@ -128,7 +130,7 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="7" class="text-center text-muted py-4">No student attendance records found.</td>
+                <td colspan="7" class="text-center text-muted py-4">{% trans 'No student attendance records found.' %}</td>
               </tr>
             {% endfor %}
           {% endif %}

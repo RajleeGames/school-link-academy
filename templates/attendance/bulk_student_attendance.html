@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Bulk Student Attendance | School Link{% endblock %}
+{% block title %}{% trans 'Bulk Student Attendance | School Link' %}{% endblock %}
 
-{% block page_title %}Bulk Student Attendance{% endblock %}
-{% block page_subtitle %}Mark attendance for all students in a selected class and stream at once.{% endblock %}
+{% block page_title %}{% trans 'Bulk Student Attendance' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Mark attendance for all students in a selected class and stream at once.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,25 +12,25 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Choose Class, Stream and Date</h5>
-        <div class="small text-muted">Select a class to load students, then mark attendance.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Choose Class, Stream and Date' %}</h5>
+        <div class="small text-muted">{% trans 'Select a class to load students, then mark attendance.' %}</div>
       </div>
 
       <a href="{% url 'student_attendance_list' %}" class="btn btn-light border">
-        View Records
+        {% trans 'View Records' %}
       </a>
     </div>
 
     <form method="get" class="row g-2 mt-3">
       <div class="col-md-3">
-        <label class="form-label small fw-bold">Date</label>
+        <label class="form-label small fw-bold">{% trans 'Date' %}</label>
         <input type="date" name="date" value="{{ selected_date }}" class="form-control">
       </div>
 
       <div class="col-md-4">
-        <label class="form-label small fw-bold">Class</label>
+        <label class="form-label small fw-bold">{% trans 'Class' %}</label>
         <select name="class" class="form-select" required>
-          <option value="">Choose class</option>
+          <option value="">{% trans 'Choose class' %}</option>
           {% for class in classes %}
             <option value="{{ class.id }}" {% if class_id == class.id|stringformat:"s" %}selected{% endif %}>
               {{ class.name }}
@@ -39,9 +40,9 @@
       </div>
 
       <div class="col-md-3">
-        <label class="form-label small fw-bold">Stream</label>
+        <label class="form-label small fw-bold">{% trans 'Stream' %}</label>
         <select name="stream" class="form-select">
-          <option value="">All streams</option>
+          <option value="">{% trans 'All streams' %}</option>
           {% for stream in streams %}
             <option value="{{ stream.id }}" {% if stream_id == stream.id|stringformat:"s" %}selected{% endif %}>
               {{ stream.class_level.name }} - {{ stream.name }}
@@ -52,7 +53,7 @@
 
       <div class="col-md-2 d-flex align-items-end">
         <button class="btn btn-sl-primary w-100" type="submit">
-          Load
+          {% trans 'Load' %}
         </button>
       </div>
     </form>
@@ -71,24 +72,24 @@
       <div class="sl-card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Students Attendance Sheet</h5>
+            <h5 class="fw-bold mb-1">{% trans 'Students Attendance Sheet' %}</h5>
             <div class="small text-muted">
-              Total loaded students: <strong>{{ students.count }}</strong>
+              {% trans 'Total loaded students:' %} <strong>{{ students.count }}</strong>
             </div>
           </div>
 
           <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn btn-light border btn-sm" onclick="setAllStatus('present')">
-              All Present
+              {% trans 'All Present' %}
             </button>
             <button type="button" class="btn btn-light border btn-sm" onclick="setAllStatus('absent')">
-              All Absent
+              {% trans 'All Absent' %}
             </button>
             <button type="button" class="btn btn-light border btn-sm" onclick="setAllStatus('late')">
-              All Late
+              {% trans 'All Late' %}
             </button>
             <button type="submit" class="btn btn-sl-primary btn-sm">
-              Save All
+              {% trans 'Save All' %}
             </button>
           </div>
         </div>
@@ -98,12 +99,12 @@
             <thead>
               <tr>
                 <th style="width: 45px;">#</th>
-                <th>Student</th>
-                <th>Admission No</th>
-                <th>Class</th>
-                <th style="width: 170px;">Status</th>
-                <th style="width: 140px;">Arrival</th>
-                <th>Remarks</th>
+                <th>{% trans 'Student' %}</th>
+                <th>{% trans 'Admission No' %}</th>
+                <th>{% trans 'Class' %}</th>
+                <th style="width: 170px;">{% trans 'Status' %}</th>
+                <th style="width: 140px;">{% trans 'Arrival' %}</th>
+                <th>{% trans 'Remarks' %}</th>
               </tr>
             </thead>
 
@@ -128,11 +129,11 @@
 
                   <td>
                     <select name="status_{{ student.id }}" class="form-select form-select-sm attendance-status">
-                      <option value="present">Present</option>
-                      <option value="absent">Absent</option>
-                      <option value="late">Late</option>
-                      <option value="sick">Sick</option>
-                      <option value="permission">Permission</option>
+                      <option value="present">{% trans 'Present' %}</option>
+                      <option value="absent">{% trans 'Absent' %}</option>
+                      <option value="late">{% trans 'Late' %}</option>
+                      <option value="sick">{% trans 'Sick' %}</option>
+                      <option value="permission">{% trans 'Permission' %}</option>
                     </select>
                   </td>
 
@@ -141,13 +142,13 @@
                   </td>
 
                   <td>
-                    <input type="text" name="remarks_{{ student.id }}" class="form-control form-control-sm" placeholder="Optional">
+                    <input type="text" name="remarks_{{ student.id }}" class="form-control form-control-sm" placeholder="{% trans 'Optional' %}">
                   </td>
                 </tr>
               {% empty %}
                 <tr>
                   <td colspan="7" class="text-center text-muted py-4">
-                    No active students found for this class / stream.
+                    {% trans 'No active students found for this class / stream.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -158,7 +159,7 @@
         {% if students %}
           <div class="d-flex justify-content-end mt-3">
             <button type="submit" class="btn btn-sl-primary">
-              Save Attendance
+              {% trans 'Save Attendance' %}
             </button>
           </div>
         {% endif %}

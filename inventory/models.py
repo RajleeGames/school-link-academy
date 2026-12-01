@@ -1,13 +1,17 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.utils import timezone
 
 
-class InventoryCategory(models.Model):
-    name = models.CharField(max_length=120, unique=True)
+class InventoryCategory(SchoolScopedModel):
+    name = models.CharField(max_length=120, unique=False)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_invent_inventory_name'),
+        ]
         ordering = ["name"]
         verbose_name_plural = "Inventory Categories"
 
@@ -15,7 +19,7 @@ class InventoryCategory(models.Model):
         return self.name
 
 
-class Supplier(models.Model):
+class Supplier(SchoolScopedModel):
     name = models.CharField(max_length=150)
     phone = models.CharField(max_length=30, blank=True)
     email = models.EmailField(blank=True)
@@ -30,14 +34,14 @@ class Supplier(models.Model):
         return self.name
 
 
-class InventoryItem(models.Model):
+class InventoryItem(SchoolScopedModel):
     STATUS_CHOICES = [
         ("active", "Active"),
         ("inactive", "Inactive"),
     ]
 
     name = models.CharField(max_length=150)
-    item_code = models.CharField(max_length=80, unique=True)
+    item_code = models.CharField(max_length=80, unique=False)
 
     category = models.ForeignKey(
         InventoryCategory,
@@ -68,6 +72,9 @@ class InventoryItem(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'item_code'], name='sl_uq_invent_inventory_item_cod'),
+        ]
         ordering = ["name"]
 
     def __str__(self):
@@ -78,7 +85,7 @@ class InventoryItem(models.Model):
         return self.quantity <= self.reorder_level
 
 
-class StockIn(models.Model):
+class StockIn(SchoolScopedModel):
     item = models.ForeignKey(
         InventoryItem,
         on_delete=models.CASCADE,
@@ -109,7 +116,7 @@ class StockIn(models.Model):
         return f"{self.item.name} +{self.quantity}"
 
 
-class StockOut(models.Model):
+class StockOut(SchoolScopedModel):
     PURPOSE_CHOICES = [
         ("issued", "Issued"),
         ("used", "Used"),

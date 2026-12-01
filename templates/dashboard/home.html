@@ -572,49 +572,53 @@
 
   const trendData = JSON.parse(trendDataEl.textContent);
   const summaryData = JSON.parse(summaryDataEl.textContent);
+  if (document.documentElement.lang.toLowerCase().startsWith("sw")) {
+    trendData.labels = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ago", "Sep", "Okt", "Nov", "Des"];
+  }
 
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
-  const gridColor = isDark ? "rgba(226, 232, 240, 0.12)" : "rgba(100, 116, 139, 0.18)";
-  const textColor = isDark ? "#dbeafe" : "#334155";
+  const gridColor = isDark ? "rgba(195, 207, 219, 0.10)" : "rgba(100, 116, 139, 0.13)";
+  const textColor = isDark ? "#bac7d3" : "#66798b";
+  const charts = [];
 
   const financeTrendCanvas = document.getElementById("financeTrendChart");
 
   if (financeTrendCanvas) {
-    new Chart(financeTrendCanvas, {
+    charts.push(new Chart(financeTrendCanvas, {
       type: "line",
       data: {
         labels: trendData.labels,
         datasets: [
           {
-            label: "Fees Collections",
+            label: "{% trans 'Fees Collections' %}",
             data: trendData.payments,
-            borderWidth: 3,
+            borderWidth: 2,
             tension: 0.38,
             fill: true,
-            borderColor: "rgba(22, 163, 74, 0.95)",
-            backgroundColor: "rgba(22, 163, 74, 0.12)",
+            borderColor: "#568b82",
+            backgroundColor: "rgba(86, 139, 130, 0.10)",
             pointRadius: 3,
             pointHoverRadius: 5
           },
           {
-            label: "Expenses",
+            label: "{% trans 'Expenses' %}",
             data: trendData.expenses,
-            borderWidth: 3,
+            borderWidth: 2,
             tension: 0.38,
             fill: true,
-            borderColor: "rgba(217, 119, 6, 0.95)",
-            backgroundColor: "rgba(217, 119, 6, 0.10)",
+            borderColor: "#b69463",
+            backgroundColor: "rgba(182, 148, 99, 0.08)",
             pointRadius: 3,
             pointHoverRadius: 5
           },
           {
-            label: "Net Cash",
+            label: "{% trans 'Net Cash' %}",
             data: trendData.net,
             borderWidth: 2,
             tension: 0.38,
             fill: false,
-            borderColor: "rgba(2, 132, 199, 0.95)",
+            borderColor: "#688cae",
             pointRadius: 2,
             pointHoverRadius: 5
           }
@@ -636,7 +640,7 @@
               usePointStyle: true,
               font: {
                 size: 11,
-                weight: "700"
+                weight: "500"
               }
             }
           },
@@ -655,7 +659,7 @@
               color: textColor,
               font: {
                 size: 10,
-                weight: "700"
+                weight: "400"
               }
             },
             grid: {
@@ -668,7 +672,7 @@
               color: textColor,
               font: {
                 size: 10,
-                weight: "700"
+                weight: "400"
               },
               callback: function (value) {
                 return "TSh " + Number(value).toLocaleString();
@@ -680,26 +684,26 @@
           }
         }
       }
-    });
+    }));
   }
 
   const financeSummaryCanvas = document.getElementById("financeSummaryChart");
 
   if (financeSummaryCanvas) {
-    new Chart(financeSummaryCanvas, {
+    charts.push(new Chart(financeSummaryCanvas, {
       type: "doughnut",
       data: {
-        labels: summaryData.labels,
+        labels: ["{% trans 'Month Income' %}", "{% trans 'Month Expenses' %}", "{% trans 'Month Net' %}", "{% trans 'Outstanding' %}"],
         datasets: [
           {
             data: summaryData.values,
             borderWidth: 2,
-            borderColor: isDark ? "#26343d" : "#ffffff",
+            borderColor: isDark ? "#1c2630" : "#ffffff",
             backgroundColor: [
-              "rgba(22, 163, 74, 0.90)",
-              "rgba(217, 119, 6, 0.90)",
-              "rgba(2, 132, 199, 0.90)",
-              "rgba(220, 38, 38, 0.82)"
+              "#568b82",
+              "#b69463",
+              "#688cae",
+              "#ae8085"
             ]
           }
         ]
@@ -717,7 +721,7 @@
               usePointStyle: true,
               font: {
                 size: 10,
-                weight: "700"
+                weight: "500"
               }
             }
           },
@@ -731,8 +735,24 @@
           }
         }
       }
-    });
+    }));
   }
+  document.addEventListener("schoollink:themechange", function (event) {
+    const dark = event.detail.theme === "dark";
+    const ink = dark ? "#bac7d3" : "#66798b";
+    const grid = dark ? "rgba(195,207,219,.10)" : "rgba(100,116,139,.13)";
+    charts.forEach(function(chart) {
+      chart.options.plugins.legend.labels.color = ink;
+      if (chart.options.scales && chart.options.scales.x) {
+        chart.options.scales.x.ticks.color = ink;
+        chart.options.scales.y.ticks.color = ink;
+        chart.options.scales.x.grid.color = grid;
+        chart.options.scales.y.grid.color = grid;
+      }
+      if (chart.config.type === "doughnut") chart.data.datasets[0].borderColor = dark ? "#1c2630" : "#fff";
+      chart.update();
+    });
+  });
 })();
 </script>
 {% endblock %}

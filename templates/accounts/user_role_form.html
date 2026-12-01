@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Edit User Role | School Link{% endblock %}
+{% block title %}{% trans 'Edit User Role | School Link' %}{% endblock %}
 
-{% block page_title %}Edit User Role{% endblock %}
-{% block page_subtitle %}Change system role and access status for this user.{% endblock %}
+{% block page_title %}{% trans 'Edit User Role' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Change system role and access status for this user.' %}{% endblock %}
 
 {% block content %}
 
@@ -21,23 +22,23 @@
           {% csrf_token %}
 
           <div class="mb-3">
-            <label class="form-label small fw-bold">Role</label>
+            <label class="form-label small fw-bold">{% trans 'Role' %}</label>
             {{ form.role }}
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-bold">Phone</label>
+            <label class="form-label small fw-bold">{% trans 'Phone' %}</label>
             {{ form.phone }}
           </div>
 
           <div class="form-check mb-2">
             {{ form.must_change_password }}
-            <label class="form-check-label small fw-bold">Must Change Password</label>
+            <label class="form-check-label small fw-bold">{% trans 'Must Change Password' %}</label>
           </div>
 
           <div class="form-check mb-3">
             {{ form.is_active_profile }}
-            <label class="form-check-label small fw-bold">Active Profile</label>
+            <label class="form-check-label small fw-bold">{% trans 'Active Profile' %}</label>
           </div>
 
           {% if form.errors %}
@@ -47,8 +48,8 @@
           {% endif %}
 
           <div class="d-flex justify-content-end gap-2">
-            <a href="{% url 'user_role_list' %}" class="btn btn-light border btn-sm">Cancel</a>
-            <button type="submit" class="btn btn-sl-primary btn-sm">Save Role</button>
+            <a href="{% url 'user_role_list' %}" class="btn btn-light border btn-sm">{% trans 'Cancel' %}</a>
+            <button type="submit" class="btn btn-sl-primary btn-sm">{% trans 'Save Role' %}</button>
           </div>
         </form>
 

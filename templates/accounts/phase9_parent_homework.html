@@ -1,0 +1,10 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block page_title %}{% trans 'Homework' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Published classwork and upcoming assignments for your children.' %}{% endblock %}
+{% block content %}
+<div class="sl-family-panel"><div class="sl-family-section-heading mb-3"><div><h3>{% trans 'Assignments' %}</h3><p>{% trans 'Only homework assigned to your children is shown.' %}</p></div></div>
+{% for item in assignments %}<article class="sl-family-homework"><div class="d-flex justify-content-between align-items-start gap-3"><div><h4>{{ item.title }}</h4><small>{{ item.class_level.name }}{% if item.stream %} / {{ item.stream.name }}{% endif %} · {{ item.subject.name }}</small></div><span class="sl-family-due">{% trans 'Due' %} {{ item.due_date|date:'d M Y' }}</span></div><p>{{ item.description|linebreaksbr }}</p>{% if item.attachment %}<a href="{% url 'parent_homework_download' item.pk %}">{% trans 'Download attachment' %}</a>{% endif %}</article>
+{% empty %}<p class="sl-family-empty-note">{% trans 'No published homework for your children yet.' %}</p>{% endfor %}
+</div>
+{% endblock %}

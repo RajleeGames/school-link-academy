@@ -1,8 +1,9 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 
 
-class AcademicYear(models.Model):
-    name = models.CharField(max_length=50, unique=True)
+class AcademicYear(SchoolScopedModel):
+    name = models.CharField(max_length=50, unique=False)
     start_date = models.DateField()
     end_date = models.DateField()
     is_current = models.BooleanField(default=False)
@@ -10,13 +11,16 @@ class AcademicYear(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_academ_academicy_name'),
+        ]
         ordering = ["-start_date"]
 
     def __str__(self):
         return self.name
 
 
-class Term(models.Model):
+class Term(SchoolScopedModel):
     TERM_CHOICES = [
         ("term_1", "Term 1"),
         ("term_2", "Term 2"),
@@ -45,7 +49,7 @@ class Term(models.Model):
         return f"{self.get_name_display()} - {self.academic_year.name}"
 
 
-class ClassLevel(models.Model):
+class ClassLevel(SchoolScopedModel):
     LEVEL_CHOICES = [
         ("primary", "Primary"),
         ("secondary", "Secondary"),
@@ -68,7 +72,7 @@ class ClassLevel(models.Model):
         return self.name
 
 
-class Stream(models.Model):
+class Stream(SchoolScopedModel):
     class_level = models.ForeignKey(
         ClassLevel,
         on_delete=models.CASCADE,
@@ -86,14 +90,14 @@ class Stream(models.Model):
         return f"{self.class_level.name} {self.name}"
 
 
-class Subject(models.Model):
+class Subject(SchoolScopedModel):
     SUBJECT_TYPE_CHOICES = [
         ("compulsory", "Compulsory"),
         ("optional", "Optional"),
     ]
 
     name = models.CharField(max_length=120)
-    code = models.CharField(max_length=30, unique=True)
+    code = models.CharField(max_length=30, unique=False)
     subject_type = models.CharField(
         max_length=20,
         choices=SUBJECT_TYPE_CHOICES,
@@ -107,6 +111,9 @@ class Subject(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'code'], name='sl_uq_academ_subject_code'),
+        ]
         ordering = ["name"]
 
     def __str__(self):

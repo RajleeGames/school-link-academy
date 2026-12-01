@@ -1,0 +1,43 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Help Center' %} | School Link Academy{% endblock %}
+{% block page_title %}{% trans 'Help Center' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Contact School Link for school account, billing, or technical assistance.' %}{% endblock %}
+{% block content %}
+<div class="sl-help-intro mb-3">
+  <div>
+    <span class="sl-help-eyebrow">SCHOOL LINK SUPPORT</span>
+    <h2>{% trans 'How can we help your school?' %}</h2>
+    <p>{% trans 'Send a private request to the School Link team. You can follow replies and progress here.' %}</p>
+  </div>
+  <a class="btn btn-sl-primary" href="{% url 'school_help_new' %}">{% trans '+ New support request' %}</a>
+</div>
+
+<div class="sl-help-contact-grid mb-3">
+  <div class="sl-card sl-help-contact"><span class="sl-help-contact-label">{% trans 'Call us' %}</span>
+    {% if contact and contact.phone %}<a href="tel:{{ contact.phone }}" class="sl-help-contact-value">{{ contact.phone }}</a>{% else %}<span class="sl-help-contact-empty">{% trans 'Not configured yet' %}</span>{% endif %}
+  </div>
+  <div class="sl-card sl-help-contact"><span class="sl-help-contact-label">WhatsApp</span>
+    {% if contact and contact.whatsapp_url %}<a href="{{ contact.whatsapp_url }}" class="sl-help-contact-value" target="_blank" rel="noopener noreferrer">{{ contact.whatsapp }}</a>{% elif contact and contact.whatsapp %}<span class="sl-help-contact-value">{{ contact.whatsapp }}</span>{% else %}<span class="sl-help-contact-empty">{% trans 'Not configured yet' %}</span>{% endif %}
+  </div>
+  <div class="sl-card sl-help-contact"><span class="sl-help-contact-label">{% trans 'Email support' %}</span>
+    {% if contact and contact.email %}<a href="mailto:{{ contact.email }}" class="sl-help-contact-value">{{ contact.email }}</a>{% else %}<span class="sl-help-contact-empty">{% trans 'Not configured yet' %}</span>{% endif %}
+  </div>
+</div>
+{% if contact and contact.opening_hours %}<p class="sl-help-small-note mb-3">{% trans 'Support hours' %}: {{ contact.opening_hours }}{% if contact.note %} · {{ contact.note }}{% endif %}</p>{% elif contact and contact.note %}<p class="sl-help-small-note mb-3">{{ contact.note }}</p>{% endif %}
+<div class="sl-card sl-help-surface">
+  <div class="sl-help-section-heading"><div><h3>{% trans 'Your school’s requests' %}</h3><p>{% trans 'Only authorized staff from your school can open these conversations.' %}</p></div></div>
+  <div class="table-responsive">
+    <table class="table align-middle sl-help-table">
+      <thead><tr><th>{% trans 'Request' %}</th><th>{% trans 'Category' %}</th><th>{% trans 'Status' %}</th><th>{% trans 'Last activity' %}</th><th></th></tr></thead>
+      <tbody>
+        {% for ticket in tickets %}
+          <tr><td><strong>#{{ ticket.pk }} · {{ ticket.subject }}</strong><small>{% trans 'From' %} {{ ticket.created_by.username|default:'—' }}</small></td><td>{{ ticket.get_category_display }}</td><td><span class="sl-help-state sl-help-state-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td><td>{{ ticket.updated_at|date:'d M Y, H:i' }}</td><td><a class="sl-help-open" href="{% url 'school_help_detail' ticket.pk %}">{% trans 'View' %}</a></td></tr>
+        {% empty %}
+          <tr><td colspan="5" class="sl-help-empty">{% trans 'No requests yet. You can create your first support request above.' %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

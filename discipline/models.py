@@ -1,3 +1,4 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.utils import timezone
 
@@ -5,7 +6,7 @@ from students.models import Student
 from staff.models import StaffProfile
 
 
-class DisciplineCategory(models.Model):
+class DisciplineCategory(SchoolScopedModel):
     CATEGORY_TYPE_CHOICES = [
         ("incident", "Incident"),
         ("reward", "Reward"),
@@ -13,7 +14,7 @@ class DisciplineCategory(models.Model):
         ("other", "Other"),
     ]
 
-    name = models.CharField(max_length=120, unique=True)
+    name = models.CharField(max_length=120, unique=False)
     category_type = models.CharField(
         max_length=20,
         choices=CATEGORY_TYPE_CHOICES,
@@ -23,6 +24,9 @@ class DisciplineCategory(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_discip_disciplin_name'),
+        ]
         ordering = ["category_type", "name"]
         verbose_name_plural = "Discipline Categories"
 
@@ -30,7 +34,7 @@ class DisciplineCategory(models.Model):
         return f"{self.name} ({self.get_category_type_display()})"
 
 
-class DisciplineRecord(models.Model):
+class DisciplineRecord(SchoolScopedModel):
     RECORD_TYPE_CHOICES = [
         ("incident", "Incident"),
         ("warning", "Warning"),
@@ -114,7 +118,7 @@ class DisciplineRecord(models.Model):
         return f"{self.student.full_name} - {self.title}"
 
 
-class DisciplineFollowUp(models.Model):
+class DisciplineFollowUp(SchoolScopedModel):
     record = models.ForeignKey(
         DisciplineRecord,
         on_delete=models.CASCADE,

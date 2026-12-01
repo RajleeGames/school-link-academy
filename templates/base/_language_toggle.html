@@ -1,0 +1,17 @@
+{% load i18n %}
+{% load i18n static %}
+{% get_current_language as CURRENT_LANGUAGE %}
+<div class="sl-language-toggle" role="group" aria-label="{% trans 'Choose language' %}">
+  <form action="{% url 'set_language' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="hidden" name="language" value="en">
+    <button type="submit" class="sl-language-choice {% if CURRENT_LANGUAGE == 'en' %}is-active{% endif %}" aria-label="{% trans 'English' %}" title="{% trans 'English' %}" aria-pressed="{% if CURRENT_LANGUAGE == 'en' %}true{% else %}false{% endif %}"><img src="{% static 'schoollink/img/flag-gb.svg' %}" alt="" width="22" height="15"></button>
+  </form>
+  <form action="{% url 'set_language' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="hidden" name="language" value="sw">
+    <button type="submit" class="sl-language-choice {% if CURRENT_LANGUAGE == 'sw' %}is-active{% endif %}" aria-label="{% trans 'Kiswahili' %}" title="{% trans 'Kiswahili' %}" aria-pressed="{% if CURRENT_LANGUAGE == 'sw' %}true{% else %}false{% endif %}"><img src="{% static 'schoollink/img/flag-tz.svg' %}" alt="" width="22" height="15"></button>
+  </form>
+</div>

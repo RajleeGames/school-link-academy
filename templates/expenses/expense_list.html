@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Expenses | School Link{% endblock %}
+{% block title %}{% trans 'Expenses | School Link' %}{% endblock %}
 
-{% block page_title %}Expense Records{% endblock %}
-{% block page_subtitle %}Search, filter, and review all school expenses.{% endblock %}
+{% block page_title %}{% trans 'Expense Records' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Search, filter, and review all school expenses.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,13 +13,13 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Expenses</h5>
-        <div class="small text-muted">Filter by date, category, method, status, or reference.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Expenses' %}</h5>
+        <div class="small text-muted">{% trans 'Filter by date, category, method, status, or reference.' %}</div>
       </div>
 
       {% if "expenses.manage" in current_user_permissions %}
         <a href="{% url 'expense_create' %}" class="btn btn-sl-primary">
-          + Record Expense
+          {% trans '+ Record Expense' %}
         </a>
       {% endif %}
     </div>
@@ -26,12 +27,12 @@
     <form method="get" class="row g-2 mt-3">
       <div class="col-md-3">
         <input type="text" name="q" value="{{ query }}" class="form-control"
-               placeholder="Search expense, paid to, reference">
+               placeholder="{% trans 'Search expense, paid to, reference' %}">
       </div>
 
       <div class="col-md-2">
         <select name="category" class="form-select">
-          <option value="">All categories</option>
+          <option value="">{% trans 'All categories' %}</option>
           {% for category in categories %}
             <option value="{{ category.id }}" {% if category_filter == category.id|stringformat:"s" %}selected{% endif %}>
               {{ category.name }}
@@ -42,7 +43,7 @@
 
       <div class="col-md-2">
         <select name="status" class="form-select">
-          <option value="">All status</option>
+          <option value="">{% trans 'All status' %}</option>
           {% for value, label in status_choices %}
             <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
               {{ label }}
@@ -53,7 +54,7 @@
 
       <div class="col-md-2">
         <select name="method" class="form-select">
-          <option value="">All methods</option>
+          <option value="">{% trans 'All methods' %}</option>
           {% for value, label in method_choices %}
             <option value="{{ value }}" {% if method_filter == value %}selected{% endif %}>
               {{ label }}
@@ -71,12 +72,12 @@
       </div>
 
       <div class="col-md-1">
-        <button class="btn btn-sl-primary w-100">Go</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Go' %}</button>
       </div>
     </form>
 
     <div class="mt-3 small">
-      <strong>Total Paid in Filter:</strong>
+      <strong>{% trans 'Total Paid in Filter:' %}</strong>
       TZS {{ total_filtered|floatformat:0|intcomma }}
     </div>
   </div>
@@ -88,14 +89,14 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Expense</th>
-            <th>Category</th>
-            <th>Date</th>
-            <th>Paid To</th>
-            <th>Method</th>
-            <th>Status</th>
-            <th class="text-end">Amount</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Expense' %}</th>
+            <th>{% trans 'Category' %}</th>
+            <th>{% trans 'Date' %}</th>
+            <th>{% trans 'Paid To' %}</th>
+            <th>{% trans 'Method' %}</th>
+            <th>{% trans 'Status' %}</th>
+            <th class="text-end">{% trans 'Amount' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -114,11 +115,11 @@
 
               <td>
                 {% if expense.status == "paid" %}
-                  <span class="badge badge-soft-success">Paid</span>
+                  <span class="badge badge-soft-success">{% trans 'Paid' %}</span>
                 {% elif expense.status == "pending" %}
-                  <span class="badge badge-soft-warning">Pending</span>
+                  <span class="badge badge-soft-warning">{% trans 'Pending' %}</span>
                 {% else %}
-                  <span class="badge badge-soft-danger">Cancelled</span>
+                  <span class="badge badge-soft-danger">{% trans 'Cancelled' %}</span>
                 {% endif %}
               </td>
 
@@ -127,12 +128,12 @@
               <td class="text-end">
                 <div class="d-inline-flex flex-wrap justify-content-end gap-1">
                   <a href="{% url 'expense_detail' expense.pk %}" class="btn btn-sm btn-light border">
-                    View
+                    {% trans 'View' %}
                   </a>
 
                   {% if "expenses.manage" in current_user_permissions %}
                     <a href="{% url 'expense_update' expense.pk %}" class="btn btn-sm btn-light border">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     <form method="post"
@@ -140,7 +141,7 @@
                           onsubmit="return confirm('Delete this expense? Only delete if it was created by mistake.');">
                       {% csrf_token %}
                       <button class="btn btn-sm btn-outline-danger">
-                        Delete
+                        {% trans 'Delete' %}
                       </button>
                     </form>
                   {% endif %}
@@ -150,7 +151,7 @@
           {% empty %}
             <tr>
               <td colspan="8" class="text-center text-muted py-4">
-                No expenses found.
+                {% trans 'No expenses found.' %}
               </td>
             </tr>
           {% endfor %}
@@ -159,7 +160,7 @@
     </div>
 
     <div class="alert alert-info small mt-3 mb-0">
-      Use <strong>Edit</strong> to correct amount, category, status, method, or receipt file. Use <strong>Delete</strong> only for wrong duplicate expenses.
+      {% trans 'Use' %} <strong>{% trans 'Edit' %}</strong> {% trans 'to correct amount, category, status, method, or receipt file. Use' %} <strong>{% trans 'Delete' %}</strong> {% trans 'only for wrong duplicate expenses.' %}
     </div>
   </div>
 </div>

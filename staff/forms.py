@@ -1,11 +1,12 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 from django.contrib.auth.models import User
 
 from accounts.models import UserProfile
 from .models import StaffProfile
 
 
-class StaffProfileForm(forms.ModelForm):
+class StaffProfileForm(TenantModelForm):
     create_login_account = forms.BooleanField(
         required=False,
         label="Create login account for this staff",

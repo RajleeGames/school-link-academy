@@ -1,0 +1,83 @@
+{% load static i18n %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102B53">
+  <title>{% trans 'Activate parent account' %} | School Link Academy</title>
+  <link rel="icon" href="{% static 'schoollink/img/school-link-academy-logo.png' %}" type="image/png">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'schoollink/css/app.css' %}?v=phase20-parent-phone">
+  <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('schoolLinkTheme')==='dark'?'dark':'light')}catch(e){}})();</script>
+</head>
+<body class="sl-login-page sl-parent-activate-page">
+  <main class="sl-parent-activate-shell">
+    <header class="sl-parent-activate-header">
+      <a href="{% url 'login' %}" class="sl-login-brand">
+        <img src="{% static 'schoollink/img/school-link-academy-logo.png' %}" alt="School Link Academy">
+        <span>School Link Academy</span>
+      </a>
+      {% include 'base/_language_toggle.html' %}
+    </header>
+
+    <div class="sl-parent-activate-lead">
+      <div class="sl-phase17-kicker">{% trans 'SECURE FAMILY ACCESS' %}</div>
+      <h1>{% trans 'Activate your parent account' %}</h1>
+      <p>{% trans 'Your school prepares your account. Only you can verify your number and choose a password.' %}</p>
+    </div>
+
+    {% if messages %}
+      <div class="sl-parent-activate-messages" role="status">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if not activation_enabled %}
+      <div class="alert alert-warning">{% trans 'Phone activation is temporarily unavailable. Contact your school to prepare your account or ask School Link to enable verification.' %}</div>
+    {% endif %}
+
+    <div class="sl-parent-activate-grid">
+      <section class="sl-parent-activate-card" aria-labelledby="request-title">
+        <div class="sl-parent-activate-step">01</div>
+        <h2 id="request-title">{% trans 'Request an SMS code' %}</h2>
+        <p>{% trans 'Enter the same Tanzanian mobile number your school registered for you.' %}</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="request">
+          <label for="request-phone">{% trans 'Your mobile number' %}</label>
+          <input id="request-phone" type="tel" name="phone" class="form-control" placeholder="0712 345 678" inputmode="tel" autocomplete="tel" maxlength="30" required {% if not activation_enabled %}disabled{% endif %}>
+          <button class="sl-login-submit mt-3" type="submit" {% if not activation_enabled %}disabled{% endif %}>{% trans 'Send verification code' %}</button>
+        </form>
+        <div class="sl-parent-activate-tip">{% trans 'Codes expire after five minutes. For safety, repeated requests are limited.' %}</div>
+      </section>
+
+      <section class="sl-parent-activate-card" aria-labelledby="verify-title">
+        <div class="sl-parent-activate-step">02</div>
+        <h2 id="verify-title">{% trans 'Verify and create password' %}</h2>
+        <p>{% trans 'Enter the code sent to your phone. Your school will not know your password.' %}</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="verify">
+          <label for="verify-phone">{% trans 'Your mobile number' %}</label>
+          <input id="verify-phone" type="tel" name="phone" class="form-control" placeholder="0712 345 678" inputmode="tel" autocomplete="tel" maxlength="30" required {% if not activation_enabled %}disabled{% endif %}>
+          <label for="verify-code">{% trans 'Six-digit SMS code' %}</label>
+          <input id="verify-code" type="text" name="code" class="form-control" placeholder="000000" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required {% if not activation_enabled %}disabled{% endif %}>
+          <label for="new-password">{% trans 'Create password' %}</label>
+          <input id="new-password" type="password" name="new_password" class="form-control" autocomplete="new-password" required {% if not activation_enabled %}disabled{% endif %}>
+          <label for="confirm-password">{% trans 'Confirm your password' %}</label>
+          <input id="confirm-password" type="password" name="confirm_password" class="form-control" autocomplete="new-password" required {% if not activation_enabled %}disabled{% endif %}>
+          <button class="sl-login-submit mt-3" type="submit" {% if not activation_enabled %}disabled{% endif %}>{% trans 'Activate and continue' %}</button>
+        </form>
+      </section>
+    </div>
+
+    <footer class="sl-parent-activate-footer">
+      <a href="{% url 'login' %}">{% trans 'Return to sign in' %}</a>
+      <span>{% trans 'Never share your code or password, even with school staff.' %}</span>
+    </footer>
+  </main>
+</body>
+</html>

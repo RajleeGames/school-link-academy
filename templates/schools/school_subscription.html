@@ -1,0 +1,45 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n humanize %}
+{% block title %}{% trans 'My Subscription' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'My Subscription' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Your plan, monthly and annual options, and renewal history.' %}{% endblock %}
+{% block content %}
+<div class="sl-card mb-3"><div class="sl-card-body">
+  <div class="d-flex gap-3 flex-wrap justify-content-between align-items-center"><div>
+    <div class="sms-muted">{% trans 'Current subscription' %}</div>
+    <h3 class="mb-1">{% if access.subscription %}{{ access.subscription.plan.name }}{% else %}{% trans 'Legacy school access' %}{% endif %}</h3>
+    <p class="sms-muted mb-0">{% if access.subscription %}{% trans 'Status' %}: {{ access.subscription.get_status_display }} · {{ access.subscription.get_billing_cycle_display }} · {% trans 'Expires' %}: {{ access.subscription.ends_on|date:'d M Y'|default:'—' }}{% else %}{% trans 'No subscription has been assigned to this school.' %}{% endif %}</p>
+  </div><span class="sms-pill">{{ access.state }}</span></div>
+  {% if access.subscription %}<p class="sms-muted small mt-3 mb-0">{% if feature_limits_active %}{% trans 'Plan modules and capacity limits are active for this school.' %}{% else %}{% trans 'Plan modules are not yet restricted for this school.' %}{% endif %}</p>{% endif %}
+  {% if access.state == 'read_only' %}<div class="alert alert-warning mt-3 mb-0">{% trans 'Subscription renewal required. Existing data is preserved and available for viewing when expiry enforcement is enabled.' %}</div>{% endif %}
+  {% if access.state == 'grace' %}<div class="alert alert-warning mt-3 mb-0">{% trans 'Your subscription is within its grace period. Contact School Link to renew.' %}</div>{% endif %}
+</div></div>
+{% if access.subscription %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="sl-card h-100"><div class="sl-card-body"><div class="sms-muted">{% trans 'Monthly plan' %}</div><h4 class="mb-0">{% if access.subscription.plan.requires_quote %}{% trans 'Request Quotation' %}{% else %}TZS {{ access.subscription.plan.monthly_price|floatformat:0|intcomma }}{% endif %}</h4></div></div></div>
+  <div class="col-md-4"><div class="sl-card h-100"><div class="sl-card-body"><div class="sms-muted">{% trans 'Annual plan' %}</div><h4 class="mb-0">{% if access.subscription.plan.requires_quote %}{% trans 'Custom annual quotation' %}{% else %}TZS {{ access.subscription.plan.annual_price|floatformat:0|intcomma }}{% endif %}</h4>{% if not access.subscription.plan.requires_quote %}<p class="sms-muted small mb-0">{% trans 'Save' %} TZS {{ access.subscription.plan.annual_savings|floatformat:0|intcomma }} / {% trans 'year' %}</p>{% endif %}</div></div></div>
+  <div class="col-md-4"><div class="sl-card h-100"><div class="sl-card-body"><div class="sms-muted">{% trans 'Current contract quote' %}</div><h4 class="mb-0">{% if access.subscription.quoted_amount is not None %}TZS {{ access.subscription.quoted_amount|floatformat:0|intcomma }}{% else %}—{% endif %}</h4><p class="sms-muted small mb-0">{% trans 'Not a payment receipt' %}</p></div></div></div>
+</div>
+<div class="sl-card mb-3"><div class="sl-card-body">
+  <h5 class="sms-section-title mb-3">{% trans 'Plan capacity' %}</h5>
+  <div class="row g-3"><div class="col-sm-4"><div class="sms-muted">{% trans 'Active students' %}</div><strong>{{ active_students|intcomma }} / {{ access.subscription.plan.student_limit|default:'Unlimited' }}</strong></div><div class="col-sm-4"><div class="sms-muted">{% trans 'Active staff' %}</div><strong>{{ active_staff|intcomma }} / {{ access.subscription.plan.staff_limit|default:'Unlimited' }}</strong></div><div class="col-sm-4"><div class="sms-muted">{% trans 'Active campuses' %}</div><strong>{{ active_branches|intcomma }} / {{ access.subscription.plan.branch_limit|default:'Unlimited' }}</strong></div></div>
+  {% if not feature_limits_active %}<p class="sms-muted small mt-3 mb-0">{% trans 'Capacity and optional-module restrictions are in safe rollout mode; current access is unchanged.' %}</p>{% endif %}
+</div></div>
+{% endif %}
+<div class="mb-3">
+  {% include 'schools/_subscription_cards.html' with plans=available_plans current_plan_id=access.subscription.plan_id %}
+  <details class="sl-pricing-details">
+    <summary>{% trans 'Compare all plans in a table' %}</summary>
+  <div class="table-responsive"><table class="table align-middle sms-table"><thead><tr><th>{% trans 'Plan' %}</th><th>{% trans 'Monthly' %}</th><th>{% trans 'Annual' %}</th><th>{% trans 'Students' %}</th><th>{% trans 'Staff' %}</th><th>{% trans 'Campuses' %}</th></tr></thead><tbody>
+    {% for plan in available_plans %}<tr>
+      <td><strong>{{ plan.name }}</strong>{% if access.subscription.plan_id == plan.id %} <span class="sms-pill">{% trans 'Current' %}</span>{% endif %}<div class="sms-muted small">{{ plan.description }}</div></td>
+      <td class="text-nowrap">{% if plan.requires_quote %}{% trans 'Request Quotation' %}{% else %}TZS {{ plan.monthly_price|floatformat:0|intcomma }}{% endif %}</td>
+      <td class="text-nowrap">{% if plan.requires_quote %}{% trans 'Custom annual quotation' %}{% else %}<strong>TZS {{ plan.annual_price|floatformat:0|intcomma }}</strong><div class="sms-muted small">{% trans 'Save' %} TZS {{ plan.annual_savings|floatformat:0|intcomma }}</div>{% endif %}</td>
+      <td>{{ plan.student_limit|default:'Unlimited' }}</td><td>{{ plan.staff_limit|default:'Unlimited' }}</td><td>{{ plan.branch_limit|default:'Unlimited' }}</td>
+    </tr>{% empty %}<tr><td colspan="6" class="sms-muted">{% trans 'Subscription plans will be available after configuration.' %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  </details>
+</div>
+<div class="sl-card mb-3"><div class="sl-card-body"><h5 class="sms-section-title mb-3">{% trans 'Subscription history' %}</h5><div class="table-responsive"><table class="table sms-table"><thead><tr><th>{% trans 'Plan' %}</th><th>{% trans 'Period' %}</th><th>{% trans 'Quote' %}</th><th>{% trans 'Start' %}</th><th>{% trans 'Expires' %}</th><th>{% trans 'Status' %}</th></tr></thead><tbody>{% for sub in subscriptions %}<tr><td>{{ sub.plan.name }}</td><td>{{ sub.get_billing_cycle_display }}</td><td>{% if sub.quoted_amount is not None %}TZS {{ sub.quoted_amount|floatformat:0|intcomma }}{% else %}—{% endif %}</td><td>{{ sub.starts_on|date:'d M Y' }}</td><td>{{ sub.ends_on|date:'d M Y'|default:'—' }}</td><td>{{ sub.get_status_display }}</td></tr>{% empty %}<tr><td colspan="6" class="text-center sms-muted">{% trans 'No subscription assigned yet.' %}</td></tr>{% endfor %}</tbody></table></div></div></div>
+<div class="sl-card"><div class="sl-card-body"><h5 class="sms-section-title mb-3">{% trans 'Recorded payments' %}</h5><div class="table-responsive"><table class="table sms-table"><thead><tr><th>{% trans 'Date' %}</th><th>{% trans 'Amount' %}</th><th>{% trans 'Reference' %}</th></tr></thead><tbody>{% for payment in payments %}<tr><td>{{ payment.paid_on|date:'d M Y' }}</td><td>TZS {{ payment.amount|floatformat:0|intcomma }}</td><td>{{ payment.reference }}</td></tr>{% empty %}<tr><td colspan="3" class="text-center sms-muted">{% trans 'No payments recorded yet.' %}</td></tr>{% endfor %}</tbody></table></div><p class="sms-muted">{% trans 'For renewals or payment questions, contact School Link Academy.' %}</p></div></div>
+{% endblock %}

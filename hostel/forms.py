@@ -1,11 +1,12 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from .models import Hostel, HostelRoom, HostelBed, BoardingAllocation
 
 
-class HostelForm(forms.ModelForm):
+class HostelForm(TenantModelForm):
     class Meta:
         model = Hostel
         fields = [
@@ -34,7 +35,7 @@ class HostelForm(forms.ModelForm):
         }
 
 
-class HostelRoomForm(forms.ModelForm):
+class HostelRoomForm(TenantModelForm):
     class Meta:
         model = HostelRoom
         fields = [
@@ -73,7 +74,7 @@ class HostelRoomForm(forms.ModelForm):
             self.fields["hostel"].empty_label = "Select hostel"
 
 
-class HostelBedForm(forms.ModelForm):
+class HostelBedForm(TenantModelForm):
     class Meta:
         model = HostelBed
         fields = [
@@ -109,7 +110,7 @@ class HostelBedForm(forms.ModelForm):
             self.fields["room"].empty_label = "Search / select room"
 
 
-class BoardingAllocationForm(forms.ModelForm):
+class BoardingAllocationForm(TenantModelForm):
     class Meta:
         model = BoardingAllocation
         fields = [
@@ -186,7 +187,7 @@ class BoardingAllocationForm(forms.ModelForm):
         return cleaned_data
 
 
-class BoardingCheckoutForm(forms.ModelForm):
+class BoardingCheckoutForm(TenantModelForm):
     class Meta:
         model = BoardingAllocation
         fields = [

@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Attendance | Parent Portal{% endblock %}
+{% block title %}{% trans 'Attendance | Parent Portal' %}{% endblock %}
 
-{% block page_title %}Student Attendance{% endblock %}
-{% block page_subtitle %}Attendance records for {{ student.full_name }}.{% endblock %}
+{% block page_title %}{% trans 'Student Attendance' %}{% endblock %}
+{% block page_subtitle %}{% blocktrans with student_name=student.full_name %}Attendance records for {{ student_name }}.{% endblocktrans %}{% endblock %}
 
 {% block content %}
 
@@ -27,19 +28,20 @@
   </div>
 
   <a href="{% url 'parent_portal_home' %}" class="btn btn-light border btn-sm">
-    Back to Children
+    {% trans 'Back to Children' %}
   </a>
 </div>
 
+{% include 'accounts/_parent_student_tabs.html' %}
 <div class="sl-parent-results-card">
   <div class="sl-parent-results-card-head">
     <div>
-      <h5>Attendance History</h5>
-      <p>Daily attendance records for this student.</p>
+      <h5>{% trans 'Attendance History' %}</h5>
+      <p>{% trans 'Daily attendance records for this student.' %}</p>
     </div>
 
     <div class="sl-parent-highest-pill">
-      {{ attendance_records|length }} Record{% if attendance_records|length != 1 %}s{% endif %}
+      {{ attendance_records|length }} {% if attendance_records|length == 1 %}{% trans 'record' %}{% else %}{% trans 'records' %}{% endif %}
     </div>
   </div>
 
@@ -47,10 +49,10 @@
     <table class="table align-middle sl-parent-results-table">
       <thead>
         <tr>
-          <th>Date</th>
-          <th>Status</th>
-          <th>Arrival Time</th>
-          <th>Remarks</th>
+          <th>{% trans 'Date' %}</th>
+          <th>{% trans 'Status' %}</th>
+          <th>{% trans 'Arrival Time' %}</th>
+          <th>{% trans 'Remarks' %}</th>
         </tr>
       </thead>
 
@@ -66,23 +68,23 @@
             <td>
               {% if record.status == "present" %}
                 <span class="sl-parent-attendance-badge sl-parent-attendance-present">
-                  Present
+                  {% trans 'Present' %}
                 </span>
               {% elif record.status == "late" %}
                 <span class="sl-parent-attendance-badge sl-parent-attendance-late">
-                  Late
+                  {% trans 'Late' %}
                 </span>
               {% elif record.status == "absent" %}
                 <span class="sl-parent-attendance-badge sl-parent-attendance-absent">
-                  Absent
+                  {% trans 'Absent' %}
                 </span>
               {% elif record.status == "sick" %}
                 <span class="sl-parent-attendance-badge sl-parent-attendance-sick">
-                  Sick
+                  {% trans 'Sick' %}
                 </span>
               {% elif record.status == "permission" %}
                 <span class="sl-parent-attendance-badge sl-parent-attendance-permission">
-                  Permission
+                  {% trans 'Permission' %}
                 </span>
               {% else %}
                 <span class="sl-parent-attendance-badge">
@@ -110,7 +112,7 @@
         {% empty %}
           <tr>
             <td colspan="4" class="text-center text-muted py-4">
-              No attendance records found for this student.
+              {% trans 'No attendance records found for this student.' %}
             </td>
           </tr>
         {% endfor %}

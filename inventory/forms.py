@@ -1,10 +1,11 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 from django.core.exceptions import ValidationError
 
 from .models import InventoryCategory, InventoryItem, StockIn, StockOut, Supplier
 
 
-class InventoryCategoryForm(forms.ModelForm):
+class InventoryCategoryForm(TenantModelForm):
     class Meta:
         model = InventoryCategory
         fields = ["name", "description", "is_active"]
@@ -24,7 +25,7 @@ class InventoryCategoryForm(forms.ModelForm):
         }
 
 
-class SupplierForm(forms.ModelForm):
+class SupplierForm(TenantModelForm):
     class Meta:
         model = Supplier
         fields = ["name", "phone", "email", "contact_person", "address", "is_active"]
@@ -56,7 +57,7 @@ class SupplierForm(forms.ModelForm):
         }
 
 
-class InventoryItemForm(forms.ModelForm):
+class InventoryItemForm(TenantModelForm):
     class Meta:
         model = InventoryItem
         fields = [
@@ -119,7 +120,7 @@ class InventoryItemForm(forms.ModelForm):
         }
 
 
-class StockInForm(forms.ModelForm):
+class StockInForm(TenantModelForm):
     class Meta:
         model = StockIn
         fields = [
@@ -163,7 +164,7 @@ class StockInForm(forms.ModelForm):
         }
 
 
-class StockOutForm(forms.ModelForm):
+class StockOutForm(TenantModelForm):
     class Meta:
         model = StockOut
         fields = [

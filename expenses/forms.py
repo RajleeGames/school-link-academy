@@ -1,8 +1,9 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 from .models import ExpenseCategory, Expense
 
 
-class ExpenseCategoryForm(forms.ModelForm):
+class ExpenseCategoryForm(TenantModelForm):
     class Meta:
         model = ExpenseCategory
         fields = ["name", "description", "is_active"]
@@ -23,7 +24,7 @@ class ExpenseCategoryForm(forms.ModelForm):
         }
 
 
-class ExpenseForm(forms.ModelForm):
+class ExpenseForm(TenantModelForm):
     class Meta:
         model = Expense
         fields = [

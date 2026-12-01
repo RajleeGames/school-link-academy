@@ -1,8 +1,10 @@
 from decimal import Decimal
 
-from django.db.models import Q, Sum
+from django.db import transaction
+from django.db.models import Exists, OuterRef, Q, Sum
+from django.utils import timezone
 
-from .models import FeeStructure, StudentInvoiceItem, FeePayment
+from .models import FeeStructure, StudentInvoice, StudentInvoiceItem, FeePayment
 
 
 def money(value):
@@ -40,11 +42,12 @@ def sync_invoice_items_from_fee_structure(invoice):
         "class_level",
     ).filter(
         is_active=True,
+        category__is_active=True,
         class_level=invoice.student.class_level,
         academic_year=invoice.academic_year,
     ).filter(
         Q(term=invoice.term) | Q(term__isnull=True)
-    )
+    ).order_by("category_id", "-term_id", "pk")
 
     created_count = 0
 
@@ -69,6 +72,56 @@ def sync_invoice_items_from_fee_structure(invoice):
     recalculate_invoice_total(invoice)
 
     return invoice
+
+
+@transaction.atomic
+def generate_class_invoices(*, school, class_level, academic_year, term, due_date, limit=250):
+    """Idempotently bill one class in small batches without touching existing bills.
+
+    Locking the school row serializes simultaneous batch actions for that
+    school. Repeating the action only picks as-yet-unbilled active students.
+    No pending/cancelled/history invoice is ever overwritten or deleted.
+    """
+    from schools.models import SchoolProfile
+    from students.models import Student
+
+    if class_level.school_id != school.pk or academic_year.school_id != school.pk:
+        raise ValueError("Class and academic year must belong to the selected school.")
+    if term is not None and (term.school_id != school.pk or term.academic_year_id != academic_year.pk):
+        raise ValueError("Term must belong to the selected school and academic year.")
+    if not 1 <= limit <= 500:
+        raise ValueError("Invalid batch limit.")
+
+    SchoolProfile.objects.select_for_update().get(pk=school.pk)
+    template_fees = FeeStructure.objects.filter(
+        school=school, is_active=True, category__is_active=True,
+        class_level=class_level, academic_year=academic_year,
+    ).filter(Q(term=term) | Q(term__isnull=True))
+    if not template_fees.exists():
+        raise ValueError("Add active fee structures for this class, year and term first.")
+
+    previous = StudentInvoice.objects.filter(
+        school=school, student_id=OuterRef("pk"), academic_year=academic_year, term=term,
+    )
+    roster = Student.objects.filter(school=school, class_level=class_level, status="active")
+    eligible = roster.annotate(_already_billed=Exists(previous)).filter(_already_billed=False)
+    waiting = eligible.count()
+    selected = list(eligible.order_by("pk")[:limit])
+    generated = []
+    for student in selected:
+        # Use a deterministic reference so replays are safe and identifiable.
+        # No schema constraint is added to historical single-student invoices.
+        ref = f"BILL-{school.pk}-{student.pk}-{academic_year.pk}-{term.pk if term else 0}"
+        invoice = StudentInvoice.objects.create(
+            school=school, student=student, academic_year=academic_year,
+            term=term, invoice_number=ref, status="unpaid", invoice_date=timezone.localdate(),
+            due_date=due_date, total_amount=Decimal("0.00"), discount_amount=Decimal("0.00"),
+            notes="Class batch billing",
+        )
+        sync_invoice_items_from_fee_structure(invoice)
+        generated.append(invoice)
+    return {"created": len(generated), "already_billed": roster.count() - waiting,
+            "remaining": max(0, waiting - len(generated)), "invoices": generated}
 
 
 def build_invoice_fee_breakdown(invoice):

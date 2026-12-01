@@ -1,4 +1,5 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
@@ -20,32 +21,32 @@
 
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Staff Member</label>
+          <label class="form-label small fw-bold">{% trans 'Staff Member' %}</label>
           {{ form.staff }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Date</label>
+          <label class="form-label small fw-bold">{% trans 'Date' %}</label>
           {{ form.date }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Status</label>
+          <label class="form-label small fw-bold">{% trans 'Status' %}</label>
           {{ form.status }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Check In Time</label>
+          <label class="form-label small fw-bold">{% trans 'Check In Time' %}</label>
           {{ form.check_in_time }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Check Out Time</label>
+          <label class="form-label small fw-bold">{% trans 'Check Out Time' %}</label>
           {{ form.check_out_time }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Remarks</label>
+          <label class="form-label small fw-bold">{% trans 'Remarks' %}</label>
           {{ form.remarks }}
         </div>
       </div>
@@ -57,7 +58,7 @@
       {% endif %}
 
       <div class="d-flex justify-content-between mt-4">
-        <a href="{% url 'staff_attendance_list' %}" class="btn btn-light border">Cancel</a>
+        <a href="{% url 'staff_attendance_list' %}" class="btn btn-light border">{% trans 'Cancel' %}</a>
         <button class="btn btn-sl-primary">
           {{ button_text|default:"Save Attendance" }}
         </button>

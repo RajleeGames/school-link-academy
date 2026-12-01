@@ -1,0 +1,43 @@
+{% extends "base/dashboard_base.html" %}
+{% load i18n humanize %}
+{% block title %}{% trans "SMS Center" %} | School Link{% endblock %}
+{% block page_title %}{% trans "SMS Center" %}{% endblock %}
+{% block page_subtitle %}{% trans "Send school announcements to consenting parents, with clear delivery tracking." %}{% endblock %}
+{% block content %}
+<div class="sl-sms-simple-flow" aria-label="{% trans 'Send parent SMS steps' %}">
+  <span><b>1</b>{% trans 'Choose parents' %}</span>
+  <span><b>2</b>{% trans 'Write SMS' %}</span>
+  <span><b>3</b>{% trans 'Confirm and send' %}</span>
+  {% if 'sms.manage' in current_user_permissions %}<a class="btn btn-sl-primary" href="{% url 'sms_compose' %}">{% trans 'Send SMS' %}</a>{% endif %}
+</div>
+<div class="sl-sms-center sms-notice mb-3" role="status">
+  <span class="sms-status-dot"></span>
+  <div><strong>{% if development_mode %}{% trans "Development contacts enabled" %}{% elif send_ready %}{% trans 'Ready for live SMS' %}{% else %}{% trans 'SMS sending needs attention' %}{% endif %}</strong>
+    <div class="sms-muted">{% if development_mode %}{% trans "All parents in this school can be previewed and queued for development testing. These preview campaigns can never be sent live, and no parent consent is invented." %}{% elif send_ready %}{% trans 'Your school is ready. Open a queued campaign and choose Send now to submit real SMS using your school credits.' %}{% else %}{% trans 'Check your remaining SMS credits, school sending permission and the server connection before sending.' %}{% endif %}</div>
+  </div>
+</div>
+<div class="row g-2 mb-3 sl-sms-center-metrics">
+  <div class="col-sm-6 col-xl-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans "Parent contacts" %}</div><div class="sms-stat-value">{{ parents_total|intcomma }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans "SMS consent recorded" %}</div><div class="sms-stat-value">{{ consented_total|intcomma }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans 'SMS credits left' %}</div><div class="sms-stat-value">{{ config.available_credits|intcomma }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans "Campaigns" %}</div><div class="sms-stat-value">{{ campaigns|length|intcomma }} <small>{% trans "recent" %}</small></div></div></div>
+</div>
+<div class="sl-card sl-sms-center">
+  <div class="sl-card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+      <div><h5 class="sms-section-title mb-1">{% trans 'Message history' %}</h5><p class="sms-muted mb-0">{% trans 'Open a message to send a waiting batch or review its results.' %}</p></div>
+      {% if "sms.manage" in current_user_permissions %}<div class="d-flex gap-2 flex-wrap"><a class="btn btn-light border" href="{% url 'sms_contacts' %}">{% trans 'Parent consent' %}</a><a class="btn btn-light border" href="{% url 'sms_automations' %}">{% trans 'Automations' %}</a></div>{% endif %}
+    </div>
+    <div class="table-responsive"><table class="table align-middle sms-table">
+      <thead><tr><th>{% trans "Campaign" %}</th><th>{% trans "Audience" %}</th><th>{% trans 'Waiting' %}</th><th>{% trans 'Accepted' %}</th><th>{% trans 'Issues' %}</th><th class="text-end">{% trans "Action" %}</th></tr></thead>
+      <tbody>{% for campaign in campaigns %}<tr>
+        <td><div class="fw-semibold">{{ campaign.name }}</div><div class="sms-muted">{{ campaign.created_at|date:'d M Y, H:i' }}</div></td>
+        <td>{{ campaign.get_audience_display }}{% if campaign.class_level %} · {{ campaign.class_level.name }}{% endif %}</td>
+        <td>{{ campaign.pending|intcomma }}</td><td>{{ campaign.submitted|intcomma }}</td>
+        <td>{% if campaign.issues %}<span class="sl-sms-issue-count">{{ campaign.issues|intcomma }}</span>{% else %}—{% endif %}</td>
+        <td class="text-end"><a class="btn btn-light btn-sm border" href="{% url 'sms_campaign_detail' campaign.pk %}">{% if campaign.pending and not campaign.development_only %}{% trans 'Review & send' %}{% else %}{% trans 'View results' %}{% endif %}</a></td>
+      </tr>{% empty %}<tr><td colspan="6" class="text-center sms-muted py-5">{% if development_mode %}{% trans "No campaigns yet. Your existing parent contacts are ready for a development preview." %}{% else %}{% trans "No campaigns yet. Start with parent consent, then prepare your first message." %}{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}

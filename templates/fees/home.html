@@ -1,43 +1,44 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Fees | School Link{% endblock %}
+{% block title %}{% trans 'Fees | School Link' %}{% endblock %}
 
-{% block page_title %}Fees & Payments{% endblock %}
-{% block page_subtitle %}Manage fee structures, student invoices, payments, receipts, and balances.{% endblock %}
+{% block page_title %}{% trans 'Fees & Payments' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage fee structures, student invoices, payments, receipts, and balances.' %}{% endblock %}
 
 {% block content %}
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Total Invoiced</div>
+      <div class="sl-stat-label">{% trans 'Total Invoiced' %}</div>
       <div class="sl-stat-value">TZS {{ total_invoiced|floatformat:0|intcomma }}</div>
-      <div class="sl-stat-note">All active invoices</div>
+      <div class="sl-stat-note">{% trans 'All active invoices' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Total Paid</div>
+      <div class="sl-stat-label">{% trans 'Total Paid' %}</div>
       <div class="sl-stat-value">TZS {{ total_paid|floatformat:0|intcomma }}</div>
-      <div class="sl-stat-note">Confirmed payments</div>
+      <div class="sl-stat-note">{% trans 'Confirmed payments' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Outstanding</div>
+      <div class="sl-stat-label">{% trans 'Outstanding' %}</div>
       <div class="sl-stat-value">TZS {{ outstanding|floatformat:0|intcomma }}</div>
-      <div class="sl-stat-note">Pending balances</div>
+      <div class="sl-stat-note">{% trans 'Pending balances' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg-3">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Debtors</div>
+      <div class="sl-stat-label">{% trans 'Debtors' %}</div>
       <div class="sl-stat-value">{{ total_students_with_debt|intcomma }}</div>
-      <div class="sl-stat-note">Students with unpaid fees</div>
+      <div class="sl-stat-note">{% trans 'Students with unpaid fees' %}</div>
     </div>
   </div>
 </div>
@@ -48,12 +49,12 @@
       <div class="sl-card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Recent Invoices</h5>
-            <div class="small text-muted">Latest student fee invoices.</div>
+            <h5 class="fw-bold mb-1">{% trans 'Recent Invoices' %}</h5>
+            <div class="small text-muted">{% trans 'Latest student fee invoices.' %}</div>
           </div>
 
           <a href="{% url 'invoice_create' %}" class="btn btn-sl-primary btn-sm">
-            + Create Invoice
+            {% trans '+ Create Invoice' %}
           </a>
         </div>
 
@@ -61,13 +62,13 @@
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Invoice</th>
-                <th>Student</th>
-                <th>Total</th>
-                <th>Paid</th>
-                <th>Balance</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
+                <th>{% trans 'Invoice' %}</th>
+                <th>{% trans 'Student' %}</th>
+                <th>{% trans 'Total' %}</th>
+                <th>{% trans 'Paid' %}</th>
+                <th>{% trans 'Balance' %}</th>
+                <th>{% trans 'Status' %}</th>
+                <th class="text-end">{% trans 'Action' %}</th>
               </tr>
             </thead>
 
@@ -81,25 +82,25 @@
                   <td>TZS {{ invoice.balance|floatformat:0|intcomma }}</td>
                   <td>
                     {% if invoice.status == "paid" %}
-                      <span class="badge badge-soft-success">Paid</span>
+                      <span class="badge badge-soft-success">{% trans 'Paid' %}</span>
                     {% elif invoice.status == "partial" %}
-                      <span class="badge badge-soft-warning">Partial</span>
+                      <span class="badge badge-soft-warning">{% trans 'Partial' %}</span>
                     {% elif invoice.status == "cancelled" %}
-                      <span class="badge badge-soft-danger">Cancelled</span>
+                      <span class="badge badge-soft-danger">{% trans 'Cancelled' %}</span>
                     {% else %}
-                      <span class="badge badge-soft-danger">Unpaid</span>
+                      <span class="badge badge-soft-danger">{% trans 'Unpaid' %}</span>
                     {% endif %}
                   </td>
                   <td class="text-end">
                     <a href="{% url 'invoice_detail' invoice.pk %}" class="btn btn-sm btn-light border">
-                      View
+                      {% trans 'View' %}
                     </a>
                   </td>
                 </tr>
               {% empty %}
                 <tr>
                   <td colspan="7" class="text-center text-muted py-4">
-                    No invoices created yet.
+                    {% trans 'No invoices created yet.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -114,26 +115,27 @@
   <div class="col-lg-4">
     <div class="sl-card mb-3">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Quick Actions</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Quick Actions' %}</h5>
 
         <div class="d-grid gap-2">
           <a href="{% url 'fee_category_list' %}" class="btn btn-light border text-start small">
-            Fee Categories
+            {% trans 'Fee Categories' %}
           </a>
           <a href="{% url 'fee_structure_list' %}" class="btn btn-light border text-start small">
-            Fee Structure
+            {% trans 'Fee Structure' %}
           </a>
           <a href="{% url 'invoice_create' %}" class="btn btn-light border text-start small">
-            Create Invoice
+            {% trans 'Create Invoice' %}
           </a>
+          {% if 'invoices.manage' in current_user_permissions %}<a href="{% url 'invoice_batch_create' %}" class="btn btn-light border text-start small">{% trans 'Generate Class Invoices' %}</a>{% endif %}
           <a href="{% url 'payment_create' %}" class="btn btn-light border text-start small">
-            Record Payment
+            {% trans 'Record Payment' %}
           </a>
           <a href="{% url 'invoice_list' %}" class="btn btn-light border text-start small">
-            View Invoices
+            {% trans 'View Invoices' %}
           </a>
           <a href="{% url 'payment_list' %}" class="btn btn-light border text-start small">
-            View Payments
+            {% trans 'View Payments' %}
           </a>
         </div>
       </div>
@@ -141,7 +143,7 @@
 
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Recent Payments</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Recent Payments' %}</h5>
 
         {% for payment in recent_payments %}
           <div class="d-flex justify-content-between align-items-center border-bottom py-2">
@@ -154,7 +156,7 @@
             </div>
           </div>
         {% empty %}
-          <div class="text-muted small">No payments recorded yet.</div>
+          <div class="text-muted small">{% trans 'No payments recorded yet.' %}</div>
         {% endfor %}
       </div>
     </div>

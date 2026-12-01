@@ -5,6 +5,7 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
+from schools.tenancy import current_school_id, in_school_request
 
 from .permissions import user_has_any_permission, user_has_permission
 
@@ -65,7 +66,7 @@ def staff_role_is(user, *roles):
 
     staff_profile = getattr(user, "staff_profile", None)
 
-    if not staff_profile:
+    if not staff_profile or (in_school_request() and staff_profile.school_id != current_school_id()):
         return False
 
     return staff_profile.role in roles
@@ -78,7 +79,10 @@ def user_staff_profile(user):
     if not user.is_authenticated:
         return None
 
-    return getattr(user, "staff_profile", None)
+    staff_profile = getattr(user, "staff_profile", None)
+    if staff_profile and in_school_request() and staff_profile.school_id != current_school_id():
+        return None
+    return staff_profile
 
 
 def payroll_admin_required(user):

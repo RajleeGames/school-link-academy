@@ -1,4 +1,5 @@
 from .models import AuditLog
+from schools.tenancy import current_school_id
 
 
 def get_client_ip(request):
@@ -35,6 +36,7 @@ def log_audit(
         object_repr = object_repr or str(obj)
 
     AuditLog.objects.create(
+        school_id=getattr(getattr(request, "school", None), "pk", None) or current_school_id(),
         user=user,
         action=action,
         app_label=app_label,

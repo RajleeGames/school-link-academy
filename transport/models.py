@@ -1,10 +1,11 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.utils import timezone
 
 from students.models import Student
 
 
-class Vehicle(models.Model):
+class Vehicle(SchoolScopedModel):
     STATUS_CHOICES = [
         ("active", "Active"),
         ("maintenance", "Maintenance"),
@@ -12,20 +13,23 @@ class Vehicle(models.Model):
     ]
 
     vehicle_name = models.CharField(max_length=120)
-    plate_number = models.CharField(max_length=50, unique=True)
+    plate_number = models.CharField(max_length=50, unique=False)
     vehicle_type = models.CharField(max_length=80, blank=True)
     capacity = models.PositiveIntegerField(default=0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="active")
     notes = models.TextField(blank=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'plate_number'], name='sl_uq_transp_vehicle_plate_nu'),
+        ]
         ordering = ["vehicle_name"]
 
     def __str__(self):
         return f"{self.vehicle_name} - {self.plate_number}"
 
 
-class Driver(models.Model):
+class Driver(SchoolScopedModel):
     STATUS_CHOICES = [
         ("active", "Active"),
         ("inactive", "Inactive"),
@@ -44,13 +48,13 @@ class Driver(models.Model):
         return self.full_name
 
 
-class TransportRoute(models.Model):
+class TransportRoute(SchoolScopedModel):
     STATUS_CHOICES = [
         ("active", "Active"),
         ("inactive", "Inactive"),
     ]
 
-    name = models.CharField(max_length=120, unique=True)
+    name = models.CharField(max_length=120, unique=False)
     pickup_area = models.CharField(max_length=150)
     dropoff_area = models.CharField(max_length=150, blank=True)
     monthly_fee = models.DecimalField(max_digits=12, decimal_places=2, default=0)
@@ -75,13 +79,16 @@ class TransportRoute(models.Model):
     notes = models.TextField(blank=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_transp_transport_name'),
+        ]
         ordering = ["name"]
 
     def __str__(self):
         return self.name
 
 
-class StudentTransportAssignment(models.Model):
+class StudentTransportAssignment(SchoolScopedModel):
     STATUS_CHOICES = [
         ("active", "Active"),
         ("stopped", "Stopped"),
@@ -117,7 +124,7 @@ class StudentTransportAssignment(models.Model):
         return f"{self.student.full_name} - {self.route.name}"
 
 
-class TripLog(models.Model):
+class TripLog(SchoolScopedModel):
     TRIP_TYPE_CHOICES = [
         ("morning_pickup", "Morning Pickup"),
         ("evening_dropoff", "Evening Dropoff"),

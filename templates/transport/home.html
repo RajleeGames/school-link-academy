@@ -1,51 +1,52 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Transport | School Link{% endblock %}
+{% block title %}{% trans 'Transport | School Link' %}{% endblock %}
 
-{% block page_title %}Transport{% endblock %}
-{% block page_subtitle %}Manage vehicles, drivers, routes, student transport assignments, and trip logs.{% endblock %}
+{% block page_title %}{% trans 'Transport' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage vehicles, drivers, routes, student transport assignments, and trip logs.' %}{% endblock %}
 
 {% block content %}
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Vehicles</div>
+      <div class="sl-stat-label">{% trans 'Vehicles' %}</div>
       <div class="sl-stat-value">{{ total_vehicles|intcomma }}</div>
-      <div class="sl-stat-note">All transport vehicles</div>
+      <div class="sl-stat-note">{% trans 'All transport vehicles' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Active Vehicles</div>
+      <div class="sl-stat-label">{% trans 'Active Vehicles' %}</div>
       <div class="sl-stat-value">{{ active_vehicles|intcomma }}</div>
-      <div class="sl-stat-note">Ready for service</div>
+      <div class="sl-stat-note">{% trans 'Ready for service' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Drivers</div>
+      <div class="sl-stat-label">{% trans 'Drivers' %}</div>
       <div class="sl-stat-value">{{ total_drivers|intcomma }}</div>
-      <div class="sl-stat-note">Registered drivers</div>
+      <div class="sl-stat-note">{% trans 'Registered drivers' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Routes</div>
+      <div class="sl-stat-label">{% trans 'Routes' %}</div>
       <div class="sl-stat-value">{{ total_routes|intcomma }}</div>
-      <div class="sl-stat-note">Pickup routes</div>
+      <div class="sl-stat-note">{% trans 'Pickup routes' %}</div>
     </div>
   </div>
 
   <div class="col-6 col-lg">
     <div class="sl-stat-card">
-      <div class="sl-stat-label">Assignments</div>
+      <div class="sl-stat-label">{% trans 'Assignments' %}</div>
       <div class="sl-stat-value">{{ active_assignments|intcomma }}</div>
-      <div class="sl-stat-note">Active students</div>
+      <div class="sl-stat-note">{% trans 'Active students' %}</div>
     </div>
   </div>
 </div>
@@ -56,12 +57,12 @@
       <div class="sl-card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Recent Transport Assignments</h5>
-            <div class="small text-muted">Latest students assigned to transport routes.</div>
+            <h5 class="fw-bold mb-1">{% trans 'Recent Transport Assignments' %}</h5>
+            <div class="small text-muted">{% trans 'Latest students assigned to transport routes.' %}</div>
           </div>
 
           <a href="{% url 'transport_assignment_create' %}" class="btn btn-sl-primary btn-sm">
-            + Assign Student
+            {% trans '+ Assign Student' %}
           </a>
         </div>
 
@@ -69,10 +70,10 @@
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Student</th>
-                <th>Route</th>
-                <th>Pickup Point</th>
-                <th>Status</th>
+                <th>{% trans 'Student' %}</th>
+                <th>{% trans 'Route' %}</th>
+                <th>{% trans 'Pickup Point' %}</th>
+                <th>{% trans 'Status' %}</th>
               </tr>
             </thead>
 
@@ -94,7 +95,7 @@
               {% empty %}
                 <tr>
                   <td colspan="4" class="text-center text-muted py-4">
-                    No transport assignments yet.
+                    {% trans 'No transport assignments yet.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -109,22 +110,22 @@
   <div class="col-lg-4">
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Quick Actions</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Quick Actions' %}</h5>
 
         <div class="d-grid gap-2">
-          <a href="{% url 'vehicle_list' %}" class="btn btn-light border text-start small">Vehicles</a>
-          <a href="{% url 'driver_list' %}" class="btn btn-light border text-start small">Drivers</a>
-          <a href="{% url 'transport_route_list' %}" class="btn btn-light border text-start small">Routes</a>
-          <a href="{% url 'transport_assignment_create' %}" class="btn btn-light border text-start small">Assign Student</a>
-          <a href="{% url 'transport_assignment_list' %}" class="btn btn-light border text-start small">Transport Assignments</a>
-          <a href="{% url 'trip_log_list' %}" class="btn btn-light border text-start small">Trip Logs</a>
+          <a href="{% url 'vehicle_list' %}" class="btn btn-light border text-start small">{% trans 'Vehicles' %}</a>
+          <a href="{% url 'driver_list' %}" class="btn btn-light border text-start small">{% trans 'Drivers' %}</a>
+          <a href="{% url 'transport_route_list' %}" class="btn btn-light border text-start small">{% trans 'Routes' %}</a>
+          <a href="{% url 'transport_assignment_create' %}" class="btn btn-light border text-start small">{% trans 'Assign Student' %}</a>
+          <a href="{% url 'transport_assignment_list' %}" class="btn btn-light border text-start small">{% trans 'Transport Assignments' %}</a>
+          <a href="{% url 'trip_log_list' %}" class="btn btn-light border text-start small">{% trans 'Trip Logs' %}</a>
         </div>
       </div>
     </div>
 
     <div class="sl-card mt-3">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Routes Summary</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Routes Summary' %}</h5>
 
         {% for route in routes %}
           <div class="border-bottom py-2 small">
@@ -134,7 +135,7 @@
             </div>
           </div>
         {% empty %}
-          <div class="text-muted small">No routes found.</div>
+          <div class="text-muted small">{% trans 'No routes found.' %}</div>
         {% endfor %}
       </div>
     </div>

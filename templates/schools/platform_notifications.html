@@ -1,0 +1,31 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Notification Delivery' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Notification Delivery' %}{% endblock %}
+{% block page_subtitle %}{% trans 'School Link-owned school onboarding email and SMS activity.' %}{% endblock %}
+{% block content %}
+<div class="sl-queue-intro"><div><span class="sl-queue-eyebrow">SCHOOL LINK</span><h2>{% trans 'Platform notifications' %}</h2><p>{% trans 'Applications are saved independently of email and SMS delivery. Unknown provider outcomes must be reviewed before manual retry.' %}</p></div></div>
+<div class="sl-queue-metrics"><div class="sl-queue-metric"><span>{% trans 'Queued' %}</span><strong>{{ queued_count }}</strong></div><div class="sl-queue-metric sl-queue-metric-attention"><span>{% trans 'Delivery uncertain' %}</span><strong>{{ uncertain_count }}</strong></div><div class="sl-queue-metric"><span>{% trans 'Email worker' %}</span><strong>{% if email_enabled %}{% trans 'ON' %}{% else %}{% trans 'OFF' %}{% endif %}</strong></div><div class="sl-queue-metric"><span>{% trans 'Platform SMS' %}</span><strong>{% if sms_enabled %}{% trans 'ON' %}{% else %}{% trans 'OFF' %}{% endif %}</strong></div></div>
+<section class="sl-queue-panel"><div class="sl-queue-panel-heading"><div><h3>{% trans 'Delivery history' %}</h3><p>{% trans 'Invitation secrets and OTPs are never shown in this list.' %}</p></div></div>
+  <nav class="sl-queue-filters" aria-label="{% trans 'Delivery status' %}"><a href="?status=all" class="{% if selected == 'all' %}is-active{% endif %}">{% trans 'All' %}</a><a href="?status=queued" class="{% if selected == 'queued' %}is-active{% endif %}">{% trans 'Queued' %}</a><a href="?status=submitted" class="{% if selected == 'submitted' %}is-active{% endif %}">{% trans 'Submitted' %}</a><a href="?status=unknown" class="{% if selected == 'unknown' %}is-active{% endif %}">{% trans 'Uncertain' %}</a></nav>
+  <div class="sl-queue-list">
+  {% for notice in records %}
+    <article class="sl-queue-application sl-sms-notification">
+      <span class="sl-queue-avatar sl-queue-avatar-school" aria-hidden="true">{{ notice.channel|first|upper }}</span>
+      <div class="sl-queue-application-main">
+        <strong>{{ notice.application.school_name }} — {% if notice.event == 'received' %}{% trans 'Application received' %}{% elif notice.event == 'approved' %}{% trans 'Approved' %}{% else %}{% trans 'Declined' %}{% endif %}</strong>
+        <span>{% if notice.channel == 'email' %}{% trans 'Email' %}{% else %}SMS{% endif %} · {{ notice.destination }}</span>
+        <small>{{ notice.created_at|date:'d M Y H:i' }} · {% trans 'Attempts' %}: {{ notice.attempts }}</small>
+      </div>
+      <div class="sl-queue-application-meta">
+        <span class="sl-queue-status {% if notice.status == 'submitted' %}is-open{% elif notice.status == 'queued' %}is-pending{% else %}is-closed{% endif %}">
+          {% if notice.status == 'queued' %}{% trans 'Queued' %}{% elif notice.status == 'sending' %}{% trans 'Sending' %}{% elif notice.status == 'submitted' %}{% trans 'Submitted' %}{% elif notice.status == 'unknown' %}{% trans 'Delivery uncertain' %}{% else %}{% trans 'Failed' %}{% endif %}
+        </span>
+        {% if notice.error %}<small>{{ notice.error }}</small>{% endif %}
+      </div>
+    </article>
+  {% empty %}<div class="sl-queue-empty">{% trans 'No matching notifications.' %}</div>{% endfor %}
+  </div>
+  {% if records.paginator.num_pages > 1 %}<nav class="sl-queue-pagination"><span>{% blocktrans with page=records.number total=records.paginator.num_pages %}Page {{ page }} of {{ total }}{% endblocktrans %}</span><div>{% if records.has_previous %}<a href="?status={{ selected }}&page={{ records.previous_page_number }}">{% trans 'Previous' %}</a>{% endif %}{% if records.has_next %}<a href="?status={{ selected }}&page={{ records.next_page_number }}">{% trans 'Next' %}</a>{% endif %}</div></nav>{% endif %}
+</section>
+{% endblock %}

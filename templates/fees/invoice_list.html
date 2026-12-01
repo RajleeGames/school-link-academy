@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Invoices | School Link{% endblock %}
+{% block title %}{% trans 'Invoices | School Link' %}{% endblock %}
 
-{% block page_title %}Student Invoices{% endblock %}
-{% block page_subtitle %}Search, filter, and manage student fee invoices and balances.{% endblock %}
+{% block page_title %}{% trans 'Student Invoices' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Search, filter, and manage student fee invoices and balances.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,18 +13,18 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Invoices</h5>
-        <div class="small text-muted">View student fee invoices, payments, and balances.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Invoices' %}</h5>
+        <div class="small text-muted">{% trans 'View student fee invoices, payments, and balances.' %}</div>
       </div>
 
       <div class="d-flex flex-wrap gap-2">
         <a href="{% url 'debtor_list' %}" class="btn btn-light border">
-          Debtors
+          {% trans 'Debtors' %}
         </a>
 
         {% if "invoices.manage" in current_user_permissions %}
           <a href="{% url 'invoice_create' %}" class="btn btn-sl-primary">
-            + Create Invoice
+            {% trans '+ Create Invoice' %}
           </a>
         {% endif %}
       </div>
@@ -32,12 +33,12 @@
     <form method="get" class="row g-2 mt-3">
       <div class="col-md-5">
         <input type="text" name="q" value="{{ query }}" class="form-control"
-               placeholder="Search invoice, admission no, student name">
+               placeholder="{% trans 'Search invoice, admission no, student name' %}">
       </div>
 
       <div class="col-md-3">
         <select name="class" class="form-select">
-          <option value="">All classes</option>
+          <option value="">{% trans 'All classes' %}</option>
           {% for class in classes %}
             <option value="{{ class.id }}" {% if class_filter == class.id|stringformat:"s" %}selected{% endif %}>
               {{ class.name }}
@@ -48,7 +49,7 @@
 
       <div class="col-md-2">
         <select name="status" class="form-select">
-          <option value="">All status</option>
+          <option value="">{% trans 'All status' %}</option>
           {% for value, label in status_choices %}
             <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
               {{ label }}
@@ -58,7 +59,7 @@
       </div>
 
       <div class="col-md-2">
-        <button class="btn btn-sl-primary w-100">Filter</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Filter' %}</button>
       </div>
     </form>
   </div>
@@ -70,14 +71,14 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Invoice</th>
-            <th>Student</th>
-            <th>Class</th>
-            <th>Total</th>
-            <th>Paid</th>
-            <th>Balance</th>
-            <th>Status</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Invoice' %}</th>
+            <th>{% trans 'Student' %}</th>
+            <th>{% trans 'Class' %}</th>
+            <th>{% trans 'Total' %}</th>
+            <th>{% trans 'Paid' %}</th>
+            <th>{% trans 'Balance' %}</th>
+            <th>{% trans 'Status' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -120,26 +121,26 @@
 
               <td>
                 {% if invoice.status == "paid" %}
-                  <span class="badge badge-soft-success">Paid</span>
+                  <span class="badge badge-soft-success">{% trans 'Paid' %}</span>
                 {% elif invoice.status == "partial" %}
-                  <span class="badge badge-soft-warning">Partial</span>
+                  <span class="badge badge-soft-warning">{% trans 'Partial' %}</span>
                 {% elif invoice.status == "cancelled" %}
-                  <span class="badge badge-soft-danger">Cancelled</span>
+                  <span class="badge badge-soft-danger">{% trans 'Cancelled' %}</span>
                 {% else %}
-                  <span class="badge badge-soft-danger">Unpaid</span>
+                  <span class="badge badge-soft-danger">{% trans 'Unpaid' %}</span>
                 {% endif %}
               </td>
 
               <td class="text-end">
                 <div class="d-inline-flex flex-wrap justify-content-end gap-1">
                   <a href="{% url 'invoice_detail' invoice.pk %}" class="btn btn-sm btn-light border">
-                    View
+                    {% trans 'View' %}
                   </a>
 
                   {% if "invoices.manage" in current_user_permissions %}
                     {% if invoice.status != "cancelled" %}
                       <a href="{% url 'invoice_update' invoice.pk %}" class="btn btn-sm btn-light border">
-                        Edit
+                        {% trans 'Edit' %}
                       </a>
                     {% endif %}
                   {% endif %}
@@ -147,7 +148,7 @@
                   {% if "payments.manage" in current_user_permissions %}
                     {% if invoice.status != "cancelled" and invoice.balance > 0 %}
                       <a href="{% url 'payment_create' %}?invoice={{ invoice.pk }}" class="btn btn-sm btn-sl-primary">
-                        Pay
+                        {% trans 'Pay' %}
                       </a>
                     {% endif %}
                   {% endif %}
@@ -159,7 +160,7 @@
                             onsubmit="return confirm('Delete this invoice? Only delete if it was created by mistake and has no payments.');">
                         {% csrf_token %}
                         <button class="btn btn-sm btn-outline-danger">
-                          Delete
+                          {% trans 'Delete' %}
                         </button>
                       </form>
                     {% endif %}
@@ -170,7 +171,7 @@
           {% empty %}
             <tr>
               <td colspan="8" class="text-center text-muted py-4">
-                No invoices found.
+                {% trans 'No invoices found.' %}
               </td>
             </tr>
           {% endfor %}
@@ -178,8 +179,17 @@
       </table>
     </div>
 
+    {% if invoices.paginator.num_pages > 1 %}
+      <nav class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" aria-label="{% trans 'Invoice pages' %}">
+        <span class="small text-muted">{{ invoices.paginator.count }} {% trans 'invoices' %} · {% trans 'Page' %} {{ invoices.number }} / {{ invoices.paginator.num_pages }}</span>
+        <div class="d-flex gap-2">
+          {% if invoices.has_previous %}<a class="btn btn-light border btn-sm" href="?q={{ query|urlencode }}&amp;status={{ status_filter|urlencode }}&amp;class={{ class_filter|urlencode }}&amp;page={{ invoices.previous_page_number }}">← {% trans 'Previous' %}</a>{% endif %}
+          {% if invoices.has_next %}<a class="btn btn-light border btn-sm" href="?q={{ query|urlencode }}&amp;status={{ status_filter|urlencode }}&amp;class={{ class_filter|urlencode }}&amp;page={{ invoices.next_page_number }}">{% trans 'Next' %} →</a>{% endif %}
+        </div>
+      </nav>
+    {% endif %}
     <div class="alert alert-info small mt-3 mb-0">
-      Use <strong>Edit</strong> to correct invoice details. Use <strong>Delete</strong> only for wrong invoices with no payments. If an invoice has payments, keep it for records.
+      {% trans 'Use' %} <strong>{% trans 'Edit' %}</strong> {% trans 'to correct invoice details. Use' %} <strong>{% trans 'Delete' %}</strong> {% trans 'only for wrong invoices with no payments. If an invoice has payments, keep it for records.' %}
     </div>
   </div>
 </div>

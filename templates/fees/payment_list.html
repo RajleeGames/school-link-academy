@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Payments | School Link{% endblock %}
+{% block title %}{% trans 'Payments | School Link' %}{% endblock %}
 
-{% block page_title %}Payments{% endblock %}
-{% block page_subtitle %}View payment summary by student. Open a student to see full payment history and receipts.{% endblock %}
+{% block page_title %}{% trans 'Payments' %}{% endblock %}
+{% block page_subtitle %}{% trans 'View payment summary by student. Open a student to see full payment history and receipts.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,23 +13,23 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Student Payment Summary</h5>
-        <div class="small text-muted">One row per student, not one row per receipt.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Student Payment Summary' %}</h5>
+        <div class="small text-muted">{% trans 'One row per student, not one row per receipt.' %}</div>
       </div>
 
       {% if "payments.manage" in current_user_permissions %}
-        <a href="{% url 'payment_create' %}" class="btn btn-sl-primary">+ Record Payment</a>
+        <a href="{% url 'payment_create' %}" class="btn btn-sl-primary">{% trans '+ Record Payment' %}</a>
       {% endif %}
     </div>
 
     <form method="get" class="row g-2 mt-3">
       <div class="col-md-10">
         <input type="text" name="q" value="{{ query }}" class="form-control"
-               placeholder="Search student, admission no, receipt, or invoice">
+               placeholder="{% trans 'Search student, admission no, receipt, or invoice' %}">
       </div>
 
       <div class="col-md-2">
-        <button class="btn btn-sl-primary w-100">Search</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Search' %}</button>
       </div>
     </form>
   </div>
@@ -40,13 +41,13 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Student</th>
-            <th>Class</th>
-            <th>Receipts</th>
-            <th class="text-end">Confirmed Paid</th>
-            <th class="text-end">Pending</th>
-            <th>Last Payment</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Student' %}</th>
+            <th>{% trans 'Class' %}</th>
+            <th>{% trans 'Receipts' %}</th>
+            <th class="text-end">{% trans 'Confirmed Paid' %}</th>
+            <th class="text-end">{% trans 'Pending' %}</th>
+            <th>{% trans 'Last Payment' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -85,14 +86,14 @@
               <td class="text-end">
                 <a href="{% url 'student_payment_history' row.student.pk %}"
                    class="btn btn-sm btn-light border">
-                  History
+                  {% trans 'History' %}
                 </a>
               </td>
             </tr>
           {% empty %}
             <tr>
               <td colspan="7" class="text-center text-muted py-4">
-                No student payments found.
+                {% trans 'No student payments found.' %}
               </td>
             </tr>
           {% endfor %}

@@ -1,22 +1,26 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 
 from academics.models import ClassLevel, Stream, Subject
 from staff.models import StaffProfile
 
 
-class Room(models.Model):
-    name = models.CharField(max_length=120, unique=True)
+class Room(SchoolScopedModel):
+    name = models.CharField(max_length=120, unique=False)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_timeta_room_name'),
+        ]
         ordering = ["name"]
 
     def __str__(self):
         return self.name
 
 
-class TimeSlot(models.Model):
+class TimeSlot(SchoolScopedModel):
     name = models.CharField(max_length=120)
     start_time = models.TimeField()
     end_time = models.TimeField()
@@ -30,7 +34,7 @@ class TimeSlot(models.Model):
         return f"{self.name} ({self.start_time} - {self.end_time})"
 
 
-class TimetableEntry(models.Model):
+class TimetableEntry(SchoolScopedModel):
     DAY_CHOICES = [
         ("monday", "Monday"),
         ("tuesday", "Tuesday"),

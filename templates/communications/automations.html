@@ -1,0 +1,45 @@
+{% extends "base/dashboard_base.html" %}
+{% load i18n humanize %}
+{% block title %}{% trans "Automatic Notifications" %} | School Link{% endblock %}
+{% block page_title %}{% trans "Automatic Notifications" %}{% endblock %}
+{% block page_subtitle %}{% trans "Control attendance, fee reminders and published-result notices for your own school." %}{% endblock %}
+{% block content %}
+<div class="sms-notice mb-3" role="status">
+  <span class="sms-status-dot"></span>
+  <div>
+    <strong>{% if development_mode %}{% trans "Development preview only" %}{% else %}{% trans "Controlled SMS queue" %}{% endif %}</strong>
+    <div class="sms-muted">{% if development_mode %}{% trans "Test notifications may include parents without recorded consent, but will never be sent live." %}{% else %}{% trans "Only parents with consent and a valid phone can be queued. A separate approved sender and worker are still required to send." %}{% endif %}</div>
+  </div>
+</div>
+<div class="sl-card mb-3"><div class="sl-card-body d-flex flex-wrap align-items-center gap-3 justify-content-between">
+  <div><h5 class="sms-section-title mb-1">{% trans "Review notification date" %}</h5><p class="sms-muted mb-0">{% trans "Preview school events on a specific day without sending anything." %}</p></div>
+  <form method="get" class="d-flex align-items-center gap-2"><label class="form-label mb-0" for="notification-date">{% trans "Date" %}</label><input type="date" name="date" id="notification-date" class="form-control" value="{{ run_date }}"><button type="submit" class="btn btn-light border">{% trans "Preview" %}</button></form>
+</div></div>
+<div class="row g-3">
+  {% for item in rules %}
+  <div class="col-12 col-xl-6"><div class="sl-card h-100"><div class="sl-card-body">
+    <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+      <div><h5 class="sms-section-title mb-1">{{ item.rule.get_event_key_display }}</h5>
+        <p class="sms-muted mb-0">{% if item.rule.event_key == 'student_absent' %}{% trans "Notify a guardian when an active student is marked absent on this date." %}{% elif item.rule.event_key == 'result_published' %}{% trans "Notify guardians only when an exam is explicitly published. Draft marks are never included." %}{% else %}{% trans "Remind parents about unpaid invoice balances before the due date." %}{% endif %}</p>
+      </div>
+      {% if item.rule.is_enabled %}<span class="sms-pill">{% trans "Enabled" %}</span>{% else %}<span class="sms-pill">{% trans "Disabled" %}</span>{% endif %}
+    </div>
+    <div class="sl-automation-preview mb-3">
+      <div><span class="sms-muted">{% trans "New parent numbers" %}</span><strong>{{ item.preview.eligible|default:0|intcomma }}</strong></div>
+      <div><span class="sms-muted">{% trans "Events" %}</span><strong>{{ item.preview.events|default:0|intcomma }}</strong></div>
+      <div><span class="sms-muted">{% trans "Already queued" %}</span><strong>{{ item.preview.already_queued|default:0|intcomma }}</strong></div>
+    </div>
+    <form method="post" class="sl-automation-form">{% csrf_token %}
+      <input type="hidden" name="rule_id" value="{{ item.rule.pk }}"><input type="hidden" name="run_date" value="{{ run_date }}">
+      <div class="form-check form-switch mb-3">{{ item.form.is_enabled }}<label class="form-check-label" for="{{ item.form.is_enabled.id_for_label }}">{{ item.form.is_enabled.label }}</label></div>
+      {% if item.rule.event_key == 'fee_due' %}<div class="mb-3"><label class="form-label" for="{{ item.form.days_before_due.id_for_label }}">{{ item.form.days_before_due.label }}</label>{{ item.form.days_before_due }}{{ item.form.days_before_due.errors }}</div>{% else %}<div class="d-none">{{ item.form.days_before_due }}</div>{% endif %}
+      <div class="mb-2"><label class="form-label" for="{{ item.form.body.id_for_label }}">{{ item.form.body.label }}</label>{{ item.form.body }}<div class="sms-muted mt-2">{% trans "Supported placeholders" %}: {% verbatim %}<code>{{name}}</code> <code>{{student}}</code> <code>{{class}}</code> <code>{{school}}</code> <code>{{date}}</code> <code>{{invoice}}</code> <code>{{balance}}</code> <code>{{exam}}</code>{% endverbatim %}</div>{{ item.form.body.errors }}</div>
+      {% if item.form.non_field_errors %}<div class="text-danger small">{{ item.form.non_field_errors }}</div>{% endif %}
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-3"><button type="submit" name="action" value="save" class="btn btn-sl-primary">{% trans "Save rule" %}</button><button type="submit" name="action" value="queue" class="btn btn-light border" {% if not item.rule.is_enabled or not item.preview.eligible %}disabled{% endif %} onclick="return confirm('{% trans 'Queue these school notifications for review? No SMS will be sent immediately.' %}')">{% trans "Queue preview" %}</button></div>
+      <p class="sms-muted mt-3 mb-0">{% trans "After saving a rule, preview again to see the updated recipient count." %}</p>
+    </form>
+  </div></div></div>
+  {% endfor %}
+</div>
+<div class="sl-card mt-3"><div class="sl-card-body d-flex justify-content-between gap-3 flex-wrap align-items-center"><p class="sms-muted mb-0">{% trans "Every notification stays within this school. View delivery status in the SMS Center." %}</p><a class="btn btn-light border" href="{% url 'sms_home' %}">{% trans "View SMS campaigns" %}</a></div></div>
+{% endblock %}

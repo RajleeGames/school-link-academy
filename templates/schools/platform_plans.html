@@ -1,0 +1,27 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n humanize %}
+{% block title %}{% trans 'Subscription Plans' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Subscription Plans' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Configure subscription tiers, features and student limits.' %}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-4">
+  <p class="sms-muted small mb-0">{% trans 'Editing features or limits affects schools using this plan when restrictions are active; existing contract quotations never change.' %}</p>
+  <a class="btn btn-sl-primary" href="{% url 'platform_plan_create' %}">{% trans '+ New plan' %}</a>
+</div>
+{% include 'schools/_subscription_cards.html' with plans=plans can_manage_plans=True %}
+<div class="sl-card"><div class="sl-card-body">
+  <h3 class="sms-section-title mb-3">{% trans 'All plans and settings' %}</h3>
+  <div class="table-responsive"><table class="table align-middle sms-table"><thead><tr><th>{% trans 'Plan' %}</th><th>{% trans 'Monthly' %}</th><th>{% trans 'Annual' %}</th><th>{% trans 'Capacity' %}</th><th>{% trans 'Features' %}</th><th>{% trans 'Status' %}</th><th></th></tr></thead><tbody>
+  {% for plan in plans %}<tr>
+    <td><div class="sl-list-title">{{ plan.name }}</div><div class="sms-muted">{{ plan.code }} · {{ plan.description }}</div></td>
+    <td class="text-nowrap">{% if plan.requires_quote %}<span class="sms-pill">{% trans 'Request Quotation' %}</span>{% else %}TZS {{ plan.monthly_price|floatformat:0|intcomma }}{% endif %}</td>
+    <td class="text-nowrap">{% if plan.requires_quote %}{% trans 'Custom annual quotation' %}{% else %}<strong>TZS {{ plan.annual_price|floatformat:0|intcomma }}</strong><div class="sms-muted small">{% trans 'Save' %} TZS {{ plan.annual_savings|floatformat:0|intcomma }} ({{ plan.annual_discount_months }} {% trans 'months' %})</div>{% endif %}</td>
+    <td class="small">{{ plan.student_limit|default:'Unlimited' }} {% trans 'students' %} · {{ plan.staff_limit|default:'Unlimited' }} {% trans 'staff' %} · {{ plan.branch_limit|default:'Unlimited' }} {% trans 'campuses' %}</td>
+    <td class="small">{% if plan.includes_parent_sms %}{% trans 'SMS' %} · {% endif %}{% if plan.includes_advanced_reports %}{% trans 'Advanced reports' %} · {% endif %}{% if plan.includes_homework %}{% trans 'Homework' %} · {% endif %}{% if plan.includes_library %}{% trans 'Library' %} · {% endif %}{% if plan.includes_inventory %}{% trans 'Stock' %} · {% endif %}{% if plan.includes_hostel %}{% trans 'Hostel' %} · {% endif %}{% if plan.includes_transport %}{% trans 'Transport' %} · {% endif %}{% if plan.includes_discipline %}{% trans 'Discipline' %} · {% endif %}{% if plan.includes_payroll %}{% trans 'Payroll' %}{% endif %}</td>
+    <td>{% if plan.is_active %}{% trans 'Active' %}{% else %}{% trans 'Inactive' %}{% endif %}</td>
+    <td class="text-end"><a class="btn btn-light border btn-sm" href="{% url 'platform_plan_edit' plan.pk %}">{% trans 'Edit' %}</a></td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-center sms-muted py-4">{% trans 'No plans yet. Create your first plan.' %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="sms-muted small mt-2 mb-0">{% trans 'Prices are plan quotations, not payments received. Module and capacity enforcement is separately controlled during rollout.' %}</p>
+</div></div>
+{% endblock %}

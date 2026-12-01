@@ -1,173 +1,109 @@
-{% load static %}
+{% load static i18n %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>
-    Login |
-    {% if school_profile_global %}
-      {{ school_profile_global.short_name|default:school_profile_global.name }}
-    {% else %}
-      School Link
-    {% endif %}
-  </title>
-
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102B53">
+  <title>{% trans "Sign in" %} | School Link Academy</title>
+  <link rel="icon" href="{% static 'schoollink/img/school-link-academy-logo.png' %}" type="image/png">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'schoollink/css/app.css' %}">
-
+  <link rel="stylesheet" href="{% static 'schoollink/css/app.css' %}?v=phase6-20261118">
   <script>
     (function () {
       const savedTheme = localStorage.getItem("schoolLinkTheme");
-      document.documentElement.setAttribute(
-        "data-theme",
-        savedTheme === "dark" ? "dark" : "light"
-      );
+      document.documentElement.setAttribute("data-theme", savedTheme === "dark" ? "dark" : "light");
     })();
   </script>
 </head>
-
-<body>
-
-<div class="sl-auth-wrapper">
-  <div class="sl-auth-card">
-
-    <div class="sl-auth-logo">
-      {% if school_profile_global and school_profile_global.logo %}
-        <img src="{{ school_profile_global.logo.url }}" alt="{{ school_profile_global.name }}">
-      {% else %}
-        <span>
-          {% if school_profile_global and school_profile_global.short_name %}
-            {{ school_profile_global.short_name|slice:":2"|upper }}
-          {% else %}
-            SL
-          {% endif %}
-        </span>
-      {% endif %}
-    </div>
-
-    <div class="sl-auth-title">
-      Welcome Back
-    </div>
-
-    <div class="sl-auth-subtitle">
-      Login to manage
-      {% if school_profile_global %}
-        {{ school_profile_global.name }}
-      {% else %}
-        your school with School Link
-      {% endif %}.
-    </div>
-
-    {% if form.errors %}
-      <div class="alert alert-danger small text-start mt-3 mb-0">
-        Invalid username or password. Please try again.
+<body class="sl-login-page">
+  <main class="sl-login-shell">
+    <section class="sl-login-story" aria-label="{% trans 'Students learning in class' %}">
+      <img class="sl-login-classroom-image" src="{% static 'schoollink/img/classroom-students.jpg' %}" alt="{% trans 'Students learning in a classroom' %}">
+      <div class="sl-login-photo-caption">
+        <span>{% trans "Made for schools. Built for everyday work." %}</span>
       </div>
-    {% endif %}
+      <div class="sl-login-photo-credit">{% trans 'Photo: Şeyhmus Kino / Pexels' %}</div>
+    </section>
 
-    <form method="post" novalidate>
-      {% csrf_token %}
-
-      {% if next %}
-        <input type="hidden" name="next" value="{{ next }}">
-      {% endif %}
-
-      <div class="mb-3">
-        <label for="id_username" class="form-label">Username</label>
-        <input
-          type="text"
-          id="id_username"
-          name="username"
-          class="form-control"
-          placeholder="Enter username"
-          autocomplete="username"
-          required
-          autofocus
-        >
-      </div>
-
-      <div class="mb-3">
-        <label for="id_password" class="form-label">Password</label>
-
-        <div class="input-group sl-password-group">
-          <input
-            type="password"
-            id="id_password"
-            name="password"
-            class="form-control"
-            placeholder="Enter password"
-            autocomplete="current-password"
-            required
-          >
-
-          <button
-            type="button"
-            class="btn btn-outline-secondary sl-password-eye"
-            id="passwordToggleBtn"
-            aria-label="Show password"
-            title="Show password"
-          >
-            <span id="passwordToggleIcon">👁</span>
-          </button>
+    <section class="sl-login-form-panel">
+      <div class="sl-login-panel-header">
+        <div class="sl-login-brand">
+          <img src="{% static 'schoollink/img/school-link-academy-logo.png' %}" alt="School Link Academy">
+          <span>School Link Academy</span>
         </div>
+        <div class="sl-login-language">{% include 'base/_language_toggle.html' %}</div>
       </div>
+      <div class="sl-login-form-inner">
+        <h2>{% trans "Welcome back" %}</h2>
+        <p class="sl-login-intro">{% trans "Sign in to your school workspace." %}</p>
 
-      <button type="submit" class="btn btn-sl-primary w-100">
-        Login
-      </button>
-    </form>
+        {% if form.errors %}
+          <div class="alert alert-danger" role="alert">{% trans "Invalid login details. Please try again." %}</div>
+        {% endif %}
+        {% if messages %}
+          {% for message in messages %}<div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>{% endfor %}
+        {% endif %}
 
-    <div class="sl-login-help sl-login-help-danger mt-3">
-      <div class="small sl-forgot-title">
-        Forgot your password?
+        <form method="post" class="sl-login-form" novalidate>
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <div class="sl-login-field">
+            <label for="id_username">{% trans "Phone number, email or username" %}</label>
+            <input type="text" id="id_username" name="username" class="form-control"
+                   placeholder="{% trans 'e.g. 0712 345 678' %}" autocomplete="username" maxlength="150" required autofocus>
+          </div>
+          <div class="sl-login-field">
+            <label for="id_password">{% trans "Password" %}</label>
+            <div class="sl-login-password">
+              <input type="password" id="id_password" name="password" class="form-control"
+                     placeholder="{% trans 'Enter your password' %}" autocomplete="current-password" required>
+              <button type="button" id="passwordToggleBtn" aria-controls="id_password" aria-label="{% trans 'Show password' %}" aria-pressed="false">{% trans "Show" %}</button>
+            </div>
+          </div>
+          <button type="submit" class="sl-login-submit" id="schoolLinkSignIn">
+            <span class="sl-submit-spinner" aria-hidden="true"></span>
+            <span class="sl-submit-label">{% trans "Sign in" %}</span>
+          </button>
+        </form>
+
+        <p class="sl-parent-activate-entry">
+          {% trans 'New parent or guardian?' %}
+          <a href="{% url 'parent_phone_activation' %}">{% trans 'Activate your phone login' %}</a>
+        </p>
+
+        <div class="sl-login-help-box">
+          <strong>{% trans "Need help signing in?" %}</strong>
+          <p>{% trans "Contact your school administrator or ICT office to reset your password." %}</p>
+        </div>
+        {% if public_school_applications_enabled %}<p class="text-center mt-3"><a href="{% url 'public_school_apply' %}">{% trans "Register your school" %}</a></p>{% endif %}
+        <p class="sl-login-privacy">{% trans "Secure school access" %} · © 2026 School Link Academy</p>
       </div>
-      <div class="small">
-        Contact the school administrator or ICT office to reset your account.
-      </div>
-    </div>
-
-    <div class="sl-auth-footer">
-      {% if school_profile_global %}
-        {{ school_profile_global.short_name|default:school_profile_global.name }}
-      {% else %}
-        School Link
-      {% endif %}
-      · Smart School Management
-    </div>
-
-  </div>
-</div>
-
-<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const passwordInput = document.getElementById("id_password");
-    const toggleBtn = document.getElementById("passwordToggleBtn");
-    const toggleIcon = document.getElementById("passwordToggleIcon");
-
-    if (!passwordInput || !toggleBtn || !toggleIcon) {
-      return;
-    }
-
-    toggleBtn.addEventListener("click", function () {
-      const passwordIsHidden = passwordInput.type === "password";
-
-      if (passwordIsHidden) {
-        passwordInput.type = "text";
-        toggleIcon.textContent = "🙈";
-        toggleBtn.setAttribute("aria-label", "Hide password");
-        toggleBtn.setAttribute("title", "Hide password");
-      } else {
-        passwordInput.type = "password";
-        toggleIcon.textContent = "👁";
-        toggleBtn.setAttribute("aria-label", "Show password");
-        toggleBtn.setAttribute("title", "Show password");
-      }
+    </section>
+  </main>
+  <script>
+    document.getElementById("passwordToggleBtn").addEventListener("click", function () {
+      const input = document.getElementById("id_password");
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      this.textContent = show ? "{% trans 'Hide' %}" : "{% trans 'Show' %}";
+      this.setAttribute("aria-pressed", String(show));
     });
-  });
-</script>
-
+    const signInForm = document.querySelector(".sl-login-form");
+    const signInButton = document.getElementById("schoolLinkSignIn");
+    signInForm.addEventListener("submit", function () {
+      if (!document.getElementById("id_username").value.trim() || !document.getElementById("id_password").value) return;
+      signInButton.classList.add("is-loading");
+      signInButton.setAttribute("aria-busy", "true");
+      signInButton.querySelector(".sl-submit-label").textContent = "{% trans 'Signing in...' %}";
+      signInButton.disabled = true;
+    });
+    window.addEventListener("pageshow", function () {
+      signInButton.disabled = false;
+      signInButton.classList.remove("is-loading");
+      signInButton.removeAttribute("aria-busy");
+      signInButton.querySelector(".sl-submit-label").textContent = "{% trans 'Sign in' %}";
+    });
+  </script>
 </body>
 </html>

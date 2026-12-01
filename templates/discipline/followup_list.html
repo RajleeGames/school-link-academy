@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Follow Ups | School Link{% endblock %}
+{% block title %}{% trans 'Follow Ups | School Link' %}{% endblock %}
 
-{% block page_title %}Discipline Follow Ups{% endblock %}
-{% block page_subtitle %}View all follow-up actions for student discipline records.{% endblock %}
+{% block page_title %}{% trans 'Discipline Follow Ups' %}{% endblock %}
+{% block page_subtitle %}{% trans 'View all follow-up actions for student discipline records.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,22 +12,22 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Follow Ups</h5>
-        <div class="small text-muted">Track follow-up notes and next actions.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Follow Ups' %}</h5>
+        <div class="small text-muted">{% trans 'Track follow-up notes and next actions.' %}</div>
       </div>
 
       {% if "discipline.manage" in current_user_permissions %}
-        <a href="{% url 'followup_create' %}" class="btn btn-sl-primary">+ Add Follow Up</a>
+        <a href="{% url 'followup_create' %}" class="btn btn-sl-primary">{% trans '+ Add Follow Up' %}</a>
       {% endif %}
     </div>
 
     <form method="get" class="row g-2 mt-3">
       <div class="col-md-10">
-        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search student, record, note, next action">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="{% trans 'Search student, record, note, next action' %}">
       </div>
 
       <div class="col-md-2">
-        <button class="btn btn-sl-primary w-100">Search</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Search' %}</button>
       </div>
     </form>
   </div>
@@ -38,14 +39,14 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Student</th>
-            <th>Record</th>
-            <th>Date</th>
-            <th>Handled By</th>
-            <th>Note</th>
-            <th>Next Action</th>
+            <th>{% trans 'Student' %}</th>
+            <th>{% trans 'Record' %}</th>
+            <th>{% trans 'Date' %}</th>
+            <th>{% trans 'Handled By' %}</th>
+            <th>{% trans 'Note' %}</th>
+            <th>{% trans 'Next Action' %}</th>
             {% if "discipline.manage" in current_user_permissions %}
-              <th class="text-end">Action</th>
+              <th class="text-end">{% trans 'Action' %}</th>
             {% endif %}
           </tr>
         </thead>
@@ -72,10 +73,10 @@
               {% if "discipline.manage" in current_user_permissions %}
                 <td class="text-end">
                   <div class="d-inline-flex gap-1">
-                    <a href="{% url 'discipline_record_detail' followup.record.pk %}" class="btn btn-light border btn-sm">View</a>
+                    <a href="{% url 'discipline_record_detail' followup.record.pk %}" class="btn btn-light border btn-sm">{% trans 'View' %}</a>
 
                     <a href="{% url 'followup_update' followup.pk %}" class="btn btn-light border btn-sm">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     <form method="post"
@@ -83,7 +84,7 @@
                           onsubmit="return confirm('Delete this follow-up?');">
                       {% csrf_token %}
                       <button class="btn btn-outline-danger btn-sm">
-                        Delete
+                        {% trans 'Delete' %}
                       </button>
                     </form>
                   </div>
@@ -93,7 +94,7 @@
           {% empty %}
             <tr>
               <td colspan="7" class="text-center text-muted py-4">
-                No follow-ups found.
+                {% trans 'No follow-ups found.' %}
               </td>
             </tr>
           {% endfor %}

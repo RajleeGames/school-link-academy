@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Homework List | School Link{% endblock %}
+{% block title %}{% trans 'Homework List | School Link' %}{% endblock %}
 
-{% block page_title %}Homework List{% endblock %}
-{% block page_subtitle %}Search and filter homework assignments by class, stream, subject, or status.{% endblock %}
+{% block page_title %}{% trans 'Homework List' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Search and filter homework assignments by class, stream, subject, or status.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,23 +12,23 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Homework Assignments</h5>
-        <div class="small text-muted">Manage homework records and submission tracking.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Homework Assignments' %}</h5>
+        <div class="small text-muted">{% trans 'Manage homework records and submission tracking.' %}</div>
       </div>
 
       {% if "homework.manage" in current_user_permissions %}
-        <a href="{% url 'homework_create' %}" class="btn btn-sl-primary">+ Create Homework</a>
+        <a href="{% url 'homework_create' %}" class="btn btn-sl-primary">{% trans '+ Create Homework' %}</a>
       {% endif %}
     </div>
 
     <form method="get" class="row g-2 mt-3">
       <div class="col-md-3">
-        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search homework">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="{% trans 'Search homework' %}">
       </div>
 
       <div class="col-md-2">
         <select name="class" class="form-select">
-          <option value="">All classes</option>
+          <option value="">{% trans 'All classes' %}</option>
           {% for class in classes %}
             <option value="{{ class.id }}" {% if class_filter == class.id|stringformat:"s" %}selected{% endif %}>
               {{ class.name }}
@@ -38,7 +39,7 @@
 
       <div class="col-md-2">
         <select name="stream" class="form-select">
-          <option value="">All streams</option>
+          <option value="">{% trans 'All streams' %}</option>
           {% for stream in streams %}
             <option value="{{ stream.id }}" {% if stream_filter == stream.id|stringformat:"s" %}selected{% endif %}>
               {{ stream.class_level.name }} - {{ stream.name }}
@@ -49,7 +50,7 @@
 
       <div class="col-md-2">
         <select name="subject" class="form-select">
-          <option value="">All subjects</option>
+          <option value="">{% trans 'All subjects' %}</option>
           {% for subject in subjects %}
             <option value="{{ subject.id }}" {% if subject_filter == subject.id|stringformat:"s" %}selected{% endif %}>
               {{ subject.name }}
@@ -60,7 +61,7 @@
 
       <div class="col-md-2">
         <select name="status" class="form-select">
-          <option value="">All status</option>
+          <option value="">{% trans 'All status' %}</option>
           {% for value, label in status_choices %}
             <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
               {{ label }}
@@ -70,7 +71,7 @@
       </div>
 
       <div class="col-md-1">
-        <button class="btn btn-sl-primary w-100">Go</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Go' %}</button>
       </div>
     </form>
   </div>
@@ -82,14 +83,14 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Homework</th>
-            <th>Class</th>
-            <th>Subject</th>
-            <th>Teacher</th>
-            <th>Assigned</th>
-            <th>Due</th>
-            <th>Status</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Homework' %}</th>
+            <th>{% trans 'Class' %}</th>
+            <th>{% trans 'Subject' %}</th>
+            <th>{% trans 'Teacher' %}</th>
+            <th>{% trans 'Assigned' %}</th>
+            <th>{% trans 'Due' %}</th>
+            <th>{% trans 'Status' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -113,25 +114,25 @@
               <td>{{ item.due_date }}</td>
               <td>
                 {% if item.status == "published" %}
-                  <span class="badge badge-soft-success">Published</span>
+                  <span class="badge badge-soft-success">{% trans 'Published' %}</span>
                 {% elif item.status == "closed" %}
-                  <span class="badge badge-soft-warning">Closed</span>
+                  <span class="badge badge-soft-warning">{% trans 'Closed' %}</span>
                 {% elif item.status == "cancelled" %}
-                  <span class="badge badge-soft-danger">Cancelled</span>
+                  <span class="badge badge-soft-danger">{% trans 'Cancelled' %}</span>
                 {% else %}
-                  <span class="badge badge-soft-primary">Draft</span>
+                  <span class="badge badge-soft-primary">{% trans 'Draft' %}</span>
                 {% endif %}
               </td>
 
               <td class="text-end">
                 <div class="d-inline-flex flex-wrap justify-content-end gap-1">
                   <a href="{% url 'homework_detail' item.pk %}" class="btn btn-sm btn-light border">
-                    View
+                    {% trans 'View' %}
                   </a>
 
                   {% if "homework.manage" in current_user_permissions %}
                     <a href="{% url 'homework_update' item.pk %}" class="btn btn-sm btn-light border">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     <form method="post"
@@ -139,7 +140,7 @@
                           onsubmit="return confirm('Delete this homework? Only delete if it was created by mistake.');">
                       {% csrf_token %}
                       <button class="btn btn-sm btn-outline-danger">
-                        Delete
+                        {% trans 'Delete' %}
                       </button>
                     </form>
                   {% endif %}
@@ -149,7 +150,7 @@
           {% empty %}
             <tr>
               <td colspan="8" class="text-center text-muted py-4">
-                No homework found.
+                {% trans 'No homework found.' %}
               </td>
             </tr>
           {% endfor %}
@@ -158,7 +159,7 @@
     </div>
 
     <div class="alert alert-info small mt-3 mb-0">
-      Use <strong>Edit</strong> to correct homework details. Use <strong>Delete</strong> only for homework created by mistake.
+      {% trans 'Use' %} <strong>{% trans 'Edit' %}</strong> {% trans 'to correct homework details. Use' %} <strong>{% trans 'Delete' %}</strong> {% trans 'only for homework created by mistake.' %}
     </div>
   </div>
 </div>

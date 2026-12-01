@@ -1,11 +1,12 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from .models import Book, BookCategory, BorrowRecord
 
 
-class BookCategoryForm(forms.ModelForm):
+class BookCategoryForm(TenantModelForm):
     class Meta:
         model = BookCategory
         fields = [
@@ -26,7 +27,7 @@ class BookCategoryForm(forms.ModelForm):
         }
 
 
-class BookForm(forms.ModelForm):
+class BookForm(TenantModelForm):
     class Meta:
         model = Book
         fields = [
@@ -117,7 +118,7 @@ class BookForm(forms.ModelForm):
         return cleaned_data
 
 
-class BorrowRecordForm(forms.ModelForm):
+class BorrowRecordForm(TenantModelForm):
     class Meta:
         model = BorrowRecord
         fields = [
@@ -184,7 +185,7 @@ class BorrowRecordForm(forms.ModelForm):
         return cleaned_data
 
 
-class BorrowReturnForm(forms.ModelForm):
+class BorrowReturnForm(TenantModelForm):
     class Meta:
         model = BorrowRecord
         fields = [

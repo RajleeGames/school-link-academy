@@ -1,9 +1,10 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 
 from .models import DisciplineCategory, DisciplineRecord, DisciplineFollowUp
 
 
-class DisciplineCategoryForm(forms.ModelForm):
+class DisciplineCategoryForm(TenantModelForm):
     class Meta:
         model = DisciplineCategory
         fields = [
@@ -32,7 +33,7 @@ class DisciplineCategoryForm(forms.ModelForm):
         }
 
 
-class DisciplineRecordForm(forms.ModelForm):
+class DisciplineRecordForm(TenantModelForm):
     class Meta:
         model = DisciplineRecord
         fields = [
@@ -129,7 +130,7 @@ class DisciplineRecordForm(forms.ModelForm):
             self.fields["reported_by"].empty_label = "Search / select reporter"
 
 
-class DisciplineFollowUpForm(forms.ModelForm):
+class DisciplineFollowUpForm(TenantModelForm):
     class Meta:
         model = DisciplineFollowUp
         fields = [

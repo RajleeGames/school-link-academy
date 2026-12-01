@@ -1,23 +1,27 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.utils import timezone
 
 from students.models import Student
 
 
-class Hostel(models.Model):
-    name = models.CharField(max_length=120, unique=True)
+class Hostel(SchoolScopedModel):
+    name = models.CharField(max_length=120, unique=False)
     location = models.CharField(max_length=150, blank=True)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_hostel_hostel_name'),
+        ]
         ordering = ["name"]
 
     def __str__(self):
         return self.name
 
 
-class HostelRoom(models.Model):
+class HostelRoom(SchoolScopedModel):
     ROOM_TYPE_CHOICES = [
         ("boys", "Boys"),
         ("girls", "Girls"),
@@ -54,7 +58,7 @@ class HostelRoom(models.Model):
         return self.beds.filter(status="available").count()
 
 
-class HostelBed(models.Model):
+class HostelBed(SchoolScopedModel):
     STATUS_CHOICES = [
         ("available", "Available"),
         ("occupied", "Occupied"),
@@ -83,7 +87,7 @@ class HostelBed(models.Model):
         return f"{self.room} - Bed {self.bed_number}"
 
 
-class BoardingAllocation(models.Model):
+class BoardingAllocation(SchoolScopedModel):
     STATUS_CHOICES = [
         ("active", "Active"),
         ("checked_out", "Checked Out"),

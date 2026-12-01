@@ -1,0 +1,15 @@
+{% extends "base/dashboard_base.html" %}
+{% load i18n %}
+{% block title %}{% trans "SMS Templates" %} | School Link{% endblock %}
+{% block page_title %}{% trans "Message Templates" %}{% endblock %}
+{% block page_subtitle %}{% trans "Reusable school messages with safe personalized fields." %}{% endblock %}
+{% block content %}
+<div class="row g-3"><div class="col-lg-5"><div class="sl-card"><div class="sl-card-body"><h5 class="sms-section-title">{% if editing %}{% trans "Edit template" %}{% else %}{% trans "New template" %}{% endif %}</h5>
+  <form method="post">{% csrf_token %}<div class="mb-3"><label class="form-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label><input name="title" id="{{ form.title.id_for_label }}" class="form-control" value="{{ form.title.value|default:'' }}" required>{{ form.title.errors }}</div>
+  <div class="mb-3"><label class="form-label" for="{{ form.body.id_for_label }}">{{ form.body.label }}</label><textarea name="body" id="{{ form.body.id_for_label }}" class="form-control" rows="6" maxlength="480" required>{{ form.body.value|default:'' }}</textarea><div class="sms-muted mt-2">{% trans "Available fields:" %} {% verbatim %}<code>{{name}}</code> <code>{{student}}</code> <code>{{class}}</code> <code>{{school}}</code>{% endverbatim %}</div>{{ form.body.errors }}</div>
+  <div class="form-check mb-3"><input type="checkbox" name="is_active" class="form-check-input" id="template-active" {% if form.is_active.value %}checked{% endif %}><label class="form-check-label" for="template-active">{% trans "Active" %}</label></div><button type="submit" class="btn btn-sl-primary">{% trans "Save template" %}</button></form>
+</div></div></div>
+<div class="col-lg-7"><div class="sl-card"><div class="sl-card-body"><h5 class="sms-section-title">{% trans "School templates" %}</h5><div class="table-responsive"><table class="table sms-table"><thead><tr><th>{% trans "Template" %}</th><th>{% trans "Message" %}</th><th>{% trans "Action" %}</th></tr></thead><tbody>
+{% for item in templates %}<tr><td>{{ item.title }}</td><td class="sms-muted">{{ item.body|truncatechars:95 }}</td><td><a class="btn btn-light border btn-sm" href="{% url 'sms_templates' %}?edit={{ item.pk }}">{% trans "Edit" %}</a></td></tr>{% empty %}<tr><td colspan="3" class="py-4 text-center sms-muted">{% trans "No templates yet." %}</td></tr>{% endfor %}
+</tbody></table></div></div></div></div></div>
+{% endblock %}

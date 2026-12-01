@@ -1,0 +1,13 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Parent Documents' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Parent Documents' %}{% endblock %}
+{% block page_subtitle %}{% trans 'School circulars, reports and letters shared with your family.' %}{% endblock %}
+{% block content %}
+<div class="sl-family-section-heading mb-3"><div><h3>{% trans 'Available downloads' %}</h3><p>{% trans 'Only published files intended for your family are shown.' %}</p></div><a href="{% url 'parent_portal_home' %}">{% trans 'Back to parent portal' %}</a></div>
+<div class="sl-family-panel sl-family-full-feed">
+  {% for document in documents %}
+    <a class="sl-family-document-row" href="{% url 'parent_document_download' document.pk %}"><span class="sl-family-doc-icon">{% if document.document.name|slice:'-3:' == 'pdf' %}PDF{% else %}DOC{% endif %}</span><span><strong>{{ document.title }}</strong><small>{{ document.get_category_display }} · {{ document.created_at|date:'d M Y' }}{% if document.student %} · {{ document.student.full_name }}{% elif document.class_level %} · {{ document.class_level.name }}{% endif %}</small>{% if document.description %}<small>{{ document.description }}</small>{% endif %}</span><span class="sl-family-doc-download">↓</span></a>
+  {% empty %}<div class="sl-family-empty"><h4>{% trans 'No documents available' %}</h4><p>{% trans 'Your school has not published any documents for your family yet.' %}</p></div>{% endfor %}
+</div>
+{% endblock %}

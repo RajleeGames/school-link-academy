@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Hostels | School Link{% endblock %}
+{% block title %}{% trans 'Hostels | School Link' %}{% endblock %}
 
-{% block page_title %}Hostels{% endblock %}
-{% block page_subtitle %}Manage hostel blocks, boarding houses, and their locations.{% endblock %}
+{% block page_title %}{% trans 'Hostels' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage hostel blocks, boarding houses, and their locations.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,13 +13,13 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Hostel Records</h5>
-        <div class="small text-muted">All boarding houses and hostel blocks.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Hostel Records' %}</h5>
+        <div class="small text-muted">{% trans 'All boarding houses and hostel blocks.' %}</div>
       </div>
 
       {% if "hostel.manage" in current_user_permissions %}
         <a href="{% url 'hostel_create' %}" class="btn btn-sl-primary btn-sm">
-          + Add Hostel
+          {% trans '+ Add Hostel' %}
         </a>
       {% endif %}
     </div>
@@ -33,12 +34,12 @@
                name="search"
                value="{{ search }}"
                class="form-control form-control-sm"
-               placeholder="Search hostel name or location...">
+               placeholder="{% trans 'Search hostel name or location...' %}">
       </div>
 
       <div class="col-md-2">
         <button type="submit" class="btn btn-dark btn-sm w-100">
-          Search
+          {% trans 'Search' %}
         </button>
       </div>
     </form>
@@ -51,13 +52,13 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Hostel</th>
-            <th>Location</th>
-            <th>Rooms</th>
-            <th>Beds</th>
-            <th>Status</th>
+            <th>{% trans 'Hostel' %}</th>
+            <th>{% trans 'Location' %}</th>
+            <th>{% trans 'Rooms' %}</th>
+            <th>{% trans 'Beds' %}</th>
+            <th>{% trans 'Status' %}</th>
             {% if "hostel.manage" in current_user_permissions %}
-              <th class="text-end">Action</th>
+              <th class="text-end">{% trans 'Action' %}</th>
             {% endif %}
           </tr>
         </thead>
@@ -72,11 +73,11 @@
               <td>
                 {% if hostel.is_active %}
                   <span class="badge bg-success-subtle text-success border border-success-subtle">
-                    Active
+                    {% trans 'Active' %}
                   </span>
                 {% else %}
                   <span class="badge bg-secondary-subtle text-secondary border">
-                    Inactive
+                    {% trans 'Inactive' %}
                   </span>
                 {% endif %}
               </td>
@@ -85,7 +86,7 @@
                 <td class="text-end">
                   <div class="d-inline-flex gap-1">
                     <a href="{% url 'hostel_update' hostel.pk %}" class="btn btn-light border btn-sm">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     {% if hostel.room_count == 0 %}
@@ -94,7 +95,7 @@
                             onsubmit="return confirm('Delete this hostel? Only delete if created by mistake.');">
                         {% csrf_token %}
                         <button class="btn btn-outline-danger btn-sm">
-                          Delete
+                          {% trans 'Delete' %}
                         </button>
                       </form>
                     {% endif %}
@@ -105,7 +106,7 @@
           {% empty %}
             <tr>
               <td colspan="6" class="text-center text-muted py-4">
-                No hostels found.
+                {% trans 'No hostels found.' %}
               </td>
             </tr>
           {% endfor %}
@@ -114,7 +115,7 @@
     </div>
 
     <div class="alert alert-info small mt-3 mb-0">
-      Delete appears only when a hostel has no rooms. If used, mark it inactive instead.
+      {% trans 'Delete appears only when a hostel has no rooms. If used, mark it inactive instead.' %}
     </div>
   </div>
 </div>

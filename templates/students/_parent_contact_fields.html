@@ -1,0 +1,57 @@
+{% load i18n %}
+<div class="row g-3">
+  <div class="col-md-7">
+    <label for="{{ form.full_name.id_for_label }}" class="form-label">{% trans 'Parent / guardian full name' %} <span class="text-danger">*</span></label>
+    {{ form.full_name }}
+  </div>
+  <div class="col-md-5">
+    <label for="{{ form.relationship.id_for_label }}" class="form-label">{% trans 'Relationship' %}</label>
+    {{ form.relationship }}
+  </div>
+  <div class="col-md-6">
+    <label for="{{ form.phone.id_for_label }}" class="form-label">{% trans 'Phone number' %} <span class="text-danger">*</span></label>
+    {{ form.phone }}
+  </div>
+  <div class="col-md-6">
+    <label for="{{ form.alternative_phone.id_for_label }}" class="form-label">{% trans 'Alternative Phone' %}</label>
+    {{ form.alternative_phone }}
+  </div>
+  <div class="col-md-6">
+    <label for="{{ form.email.id_for_label }}" class="form-label">{% trans 'Email' %}</label>
+    {{ form.email }}
+  </div>
+  <div class="col-md-6">
+    <label for="{{ form.occupation.id_for_label }}" class="form-label">{% trans 'Occupation' %}</label>
+    {{ form.occupation }}
+  </div>
+  <div class="col-12"><div class="sl-parent-fields-heading">{% trans 'Identity and residence' %} <span>{% trans 'Optional' %}</span></div></div>
+  <div class="col-md-6">
+    <label for="{{ form.nida_number.id_for_label }}" class="form-label">{% trans 'NIDA number (optional)' %}</label>
+    {{ form.nida_number }}
+    <div class="form-text">{% trans '20 digits if available. Leave blank otherwise.' %}</div>
+  </div>
+  <div class="col-md-6">
+    <label for="{{ form.residential_area.id_for_label }}" class="form-label">{% trans 'Residential area / where they live' %}</label>
+    {{ form.residential_area }}
+  </div>
+  <div class="col-12">
+    <label for="{{ form.address.id_for_label }}" class="form-label">{% trans 'Address (optional)' %}</label>
+    {{ form.address }}
+  </div>
+  <div class="col-12"><div class="sl-parent-fields-heading">{% trans 'Emergency contact / relative' %} <span>{% trans 'Optional' %}</span></div></div>
+  <div class="col-md-5">
+    <label for="{{ form.emergency_contact_name.id_for_label }}" class="form-label">{% trans 'Relative / contact name' %}</label>
+    {{ form.emergency_contact_name }}
+  </div>
+  <div class="col-md-3">
+    <label for="{{ form.emergency_contact_relationship.id_for_label }}" class="form-label">{% trans 'Relationship to family' %}</label>
+    {{ form.emergency_contact_relationship }}
+  </div>
+  <div class="col-md-4">
+    <label for="{{ form.emergency_contact_phone.id_for_label }}" class="form-label">{% trans 'Relative / contact phone' %}</label>
+    {{ form.emergency_contact_phone }}
+  </div>
+  <div class="col-12">
+    <p class="sl-parent-contact-note mb-0">{% trans 'Emergency contacts are for calling only. They do not get a parent portal login or access to student records.' %}</p>
+  </div>
+</div>

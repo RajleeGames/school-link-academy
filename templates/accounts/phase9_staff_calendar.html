@@ -1,0 +1,8 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block page_title %}{% trans 'School Calendar' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Publish events to parents of this school.' %}{% endblock %}
+{% block content %}
+<div class="sl-family-section-heading mb-3"><div><h3>{% trans 'Calendar events' %}</h3></div><a class="btn btn-sl-primary" href="{% url 'staff_calendar_create' %}">{% trans 'Add event' %}</a></div>
+<div class="sl-family-panel">{% for item in events %}<a class="sl-family-feed-row" href="{% url 'staff_calendar_edit' item.pk %}"><span class="sl-family-feed-main"><strong>{{ item.title }}</strong><small>{{ item.start_date|date:'d M Y' }} - {{ item.end_date|date:'d M Y' }} · {% if item.is_published %}{% trans 'Published' %}{% else %}{% trans 'Draft' %}{% endif %}</small></span><span>›</span></a>{% empty %}<p class="sl-family-empty-note">{% trans 'No calendar events yet.' %}</p>{% endfor %}</div>
+{% endblock %}

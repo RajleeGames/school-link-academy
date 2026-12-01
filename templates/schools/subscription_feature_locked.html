@@ -1,0 +1,18 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Plan upgrade required' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Plan upgrade required' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Your existing school data has not been changed.' %}{% endblock %}
+{% block content %}
+<div class="sl-card" style="max-width:680px;margin:0 auto"><div class="sl-card-body p-4">
+  <div class="sms-muted small mb-2">{% trans 'ERROR 403 · ACCESS RESTRICTED' %}</div>
+  <h3 class="mb-2">{% if reason == 'capacity' %}{% trans 'Plan capacity reached' %}{% elif reason == 'read_only' %}{% trans 'Subscription renewal required' %}{% else %}{% trans 'Feature unavailable on this plan' %}{% endif %}</h3>
+  <p class="sms-muted mb-3">
+    {% if reason == 'capacity' %}{% blocktrans with feature=module_name %}The {{ feature }} limit for your current subscription has been reached. Existing records remain accessible; contact School Link to increase the limit.{% endblocktrans %}
+    {% elif reason == 'read_only' %}{% trans 'Your subscription has expired. Changes are temporarily disabled, but existing school records remain available for viewing. Contact School Link to renew.' %}
+    {% else %}{% blocktrans with feature=module_name %}{{ feature }} is not included in your school's current subscription. Contact School Link to request an upgrade.{% endblocktrans %}{% endif %}
+  </p>
+  {% if 'school.profile.view' in current_user_permissions %}<a class="btn btn-sl-primary" href="{% url 'school_subscription_status' %}">{% trans 'View my subscription' %}</a>{% endif %}
+  <a class="btn btn-light border ms-2" href="{% url 'dashboard' %}">{% trans 'Dashboard' %}</a>
+</div></div>
+{% endblock %}

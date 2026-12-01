@@ -1,4 +1,5 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
@@ -20,69 +21,69 @@
 
       <div class="row g-3">
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Expense Number</label>
+          <label class="form-label small fw-bold">{% trans 'Expense Number' %}</label>
           {{ form.expense_number }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Category</label>
+          <label class="form-label small fw-bold">{% trans 'Category' %}</label>
           {{ form.category }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Expense Date</label>
+          <label class="form-label small fw-bold">{% trans 'Expense Date' %}</label>
           {{ form.expense_date }}
         </div>
 
         <div class="col-md-8">
-          <label class="form-label small fw-bold">Title</label>
+          <label class="form-label small fw-bold">{% trans 'Title' %}</label>
           {{ form.title }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Amount</label>
+          <label class="form-label small fw-bold">{% trans 'Amount' %}</label>
           {{ form.amount }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Payment Method</label>
+          <label class="form-label small fw-bold">{% trans 'Payment Method' %}</label>
           {{ form.payment_method }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Status</label>
+          <label class="form-label small fw-bold">{% trans 'Status' %}</label>
           {{ form.status }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Reference</label>
+          <label class="form-label small fw-bold">{% trans 'Reference' %}</label>
           {{ form.reference }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Paid To</label>
+          <label class="form-label small fw-bold">{% trans 'Paid To' %}</label>
           {{ form.paid_to }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Recorded By</label>
+          <label class="form-label small fw-bold">{% trans 'Recorded By' %}</label>
           {{ form.recorded_by }}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Receipt File</label>
+          <label class="form-label small fw-bold">{% trans 'Receipt File' %}</label>
           {{ form.receipt_file }}
 
           {% if is_update and expense and expense.receipt_file %}
             <div class="form-text small">
-              Current file:
-              <a href="{{ expense.receipt_file.url }}" target="_blank">View receipt</a>
+              {% trans 'Current file:' %}
+              <a href="{{ expense.receipt_file.url }}" target="_blank">{% trans 'View receipt' %}</a>
             </div>
           {% endif %}
         </div>
 
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Description</label>
+          <label class="form-label small fw-bold">{% trans 'Description' %}</label>
           {{ form.description }}
         </div>
       </div>
@@ -94,7 +95,7 @@
       {% endif %}
 
       <div class="d-flex justify-content-between mt-4">
-        <a href="{% url 'expense_list' %}" class="btn btn-light border">Cancel</a>
+        <a href="{% url 'expense_list' %}" class="btn btn-light border">{% trans 'Cancel' %}</a>
         <button class="btn btn-sl-primary">
           {{ button_text|default:"Save Expense" }}
         </button>

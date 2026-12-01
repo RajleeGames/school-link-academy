@@ -1,10 +1,11 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.utils import timezone
 
 from staff.models import StaffProfile
 
 
-class SalaryStructure(models.Model):
+class SalaryStructure(SchoolScopedModel):
     staff = models.OneToOneField(
         StaffProfile,
         on_delete=models.CASCADE,
@@ -55,7 +56,7 @@ class SalaryStructure(models.Model):
         return self.basic_salary + self.total_allowances - self.total_deductions
 
 
-class PayrollRecord(models.Model):
+class PayrollRecord(SchoolScopedModel):
     STATUS_CHOICES = [
         ("draft", "Draft"),
         ("approved", "Approved"),

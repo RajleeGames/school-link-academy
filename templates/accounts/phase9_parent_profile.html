@@ -1,0 +1,12 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block page_title %}{% trans 'My Profile' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Ask the school to update your contact details.' %}{% endblock %}
+{% block content %}
+<div class="sl-family-bottom-grid">
+<section class="sl-family-panel"><h3>{% trans 'Request an update' %}</h3><p class="sl-family-help-text">{% trans 'Changes need school approval. Updating a phone number requires renewed SMS consent.' %}</p>
+<form method="post" novalidate>{% csrf_token %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+<button class="btn btn-sl-primary" type="submit" {% if pending %}disabled{% endif %}>{% trans 'Submit request' %}</button></form></section>
+<section class="sl-family-panel"><h3>{% trans 'Previous requests' %}</h3>{% for item in requests %}<div class="sl-family-feed-row"><span class="sl-family-feed-main"><strong>{{ item.get_status_display }}</strong><small>{{ item.phone }} · {{ item.email }}{% if item.review_note %} · {{ item.review_note }}{% endif %}</small></span><time>{{ item.submitted_at|date:'d M Y' }}</time></div>{% empty %}<p class="sl-family-empty-note">{% trans 'No requests yet.' %}</p>{% endfor %}</section>
+</div>
+{% endblock %}

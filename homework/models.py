@@ -1,3 +1,4 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.utils import timezone
 
@@ -6,7 +7,7 @@ from staff.models import StaffProfile
 from students.models import Student
 
 
-class Homework(models.Model):
+class Homework(SchoolScopedModel):
     STATUS_CHOICES = [
         ("draft", "Draft"),
         ("published", "Published"),
@@ -75,7 +76,7 @@ class Homework(models.Model):
         return f"{self.title} - {self.class_level.name}"
 
 
-class HomeworkSubmission(models.Model):
+class HomeworkSubmission(SchoolScopedModel):
     STATUS_CHOICES = [
         ("not_submitted", "Not Submitted"),
         ("submitted", "Submitted"),

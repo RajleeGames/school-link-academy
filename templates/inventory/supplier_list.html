@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Suppliers | School Link{% endblock %}
+{% block title %}{% trans 'Suppliers | School Link' %}{% endblock %}
 
-{% block page_title %}Suppliers{% endblock %}
-{% block page_subtitle %}Manage supplier contacts used for school inventory purchases.{% endblock %}
+{% block page_title %}{% trans 'Suppliers' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage supplier contacts used for school inventory purchases.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,13 +12,13 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Supplier Records</h5>
-        <div class="small text-muted">Inventory supplier contacts.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Supplier Records' %}</h5>
+        <div class="small text-muted">{% trans 'Inventory supplier contacts.' %}</div>
       </div>
 
       {% if "inventory.manage" in current_user_permissions %}
         <a href="{% url 'supplier_create' %}" class="btn btn-sl-primary btn-sm">
-          + Add Supplier
+          {% trans '+ Add Supplier' %}
         </a>
       {% endif %}
     </div>
@@ -29,12 +30,12 @@
     <form method="get" class="row g-2">
       <div class="col-md-10">
         <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm"
-               placeholder="Search supplier, phone, email, or contact person...">
+               placeholder="{% trans 'Search supplier, phone, email, or contact person...' %}">
       </div>
 
       <div class="col-md-2">
         <button type="submit" class="btn btn-dark btn-sm w-100">
-          Search
+          {% trans 'Search' %}
         </button>
       </div>
     </form>
@@ -47,13 +48,13 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Supplier</th>
-            <th>Phone</th>
-            <th>Email</th>
-            <th>Contact Person</th>
-            <th>Status</th>
+            <th>{% trans 'Supplier' %}</th>
+            <th>{% trans 'Phone' %}</th>
+            <th>{% trans 'Email' %}</th>
+            <th>{% trans 'Contact Person' %}</th>
+            <th>{% trans 'Status' %}</th>
             {% if "inventory.manage" in current_user_permissions %}
-              <th class="text-end">Action</th>
+              <th class="text-end">{% trans 'Action' %}</th>
             {% endif %}
           </tr>
         </thead>
@@ -67,9 +68,9 @@
               <td>{{ supplier.contact_person|default:"-" }}</td>
               <td>
                 {% if supplier.is_active %}
-                  <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">{% trans 'Active' %}</span>
                 {% else %}
-                  <span class="badge bg-secondary-subtle text-secondary border">Inactive</span>
+                  <span class="badge bg-secondary-subtle text-secondary border">{% trans 'Inactive' %}</span>
                 {% endif %}
               </td>
 
@@ -77,7 +78,7 @@
                 <td class="text-end">
                   <div class="d-inline-flex gap-1">
                     <a href="{% url 'supplier_update' supplier.pk %}" class="btn btn-light border btn-sm">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     <form method="post"
@@ -85,7 +86,7 @@
                           onsubmit="return confirm('Delete this supplier? Only delete if it is not used.');">
                       {% csrf_token %}
                       <button class="btn btn-outline-danger btn-sm">
-                        Delete
+                        {% trans 'Delete' %}
                       </button>
                     </form>
                   </div>
@@ -95,7 +96,7 @@
           {% empty %}
             <tr>
               <td colspan="6" class="text-center text-muted py-4">
-                No suppliers found.
+                {% trans 'No suppliers found.' %}
               </td>
             </tr>
           {% endfor %}
@@ -104,7 +105,7 @@
     </div>
 
     <div class="alert alert-info small mt-3 mb-0">
-      Delete is blocked if the supplier is used in items or stock-in records. Use inactive status instead.
+      {% trans 'Delete is blocked if the supplier is used in items or stock-in records. Use inactive status instead.' %}
     </div>
   </div>
 </div>

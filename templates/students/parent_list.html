@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Parents | School Link{% endblock %}
+{% block title %}{% trans 'Parents | School Link' %}{% endblock %}
 
-{% block page_title %}Parents / Guardians{% endblock %}
-{% block page_subtitle %}Manage parent and guardian contacts, linked students, and parent login access.{% endblock %}
+{% block page_title %}{% trans 'Parents / Guardians' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage parent and guardian contacts, linked students, and parent login access.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,13 +12,13 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="mb-1 fw-bold">Parent / Guardian Records</h5>
-        <div class="small text-muted">Search parent names, phone numbers, emails, and create parent portal logins.</div>
+        <h5 class="mb-1 fw-bold">{% trans 'Parent / Guardian Records' %}</h5>
+        <div class="small text-muted">{% trans 'Search parent names, phone numbers, emails, and create parent portal logins.' %}</div>
       </div>
 
       {% if "parents.manage" in current_user_permissions %}
         <a href="{% url 'parent_create' %}" class="btn btn-sl-primary">
-          + Add Parent
+          {% trans '+ Add Parent' %}
         </a>
       {% endif %}
     </div>
@@ -25,11 +26,11 @@
     <form method="get" class="row g-2 mt-3">
       <div class="col-md-10">
         <input type="text" name="q" value="{{ query }}" class="form-control"
-               placeholder="Search parent, phone, email">
+               placeholder="{% trans 'Search parent, phone, email' %}">
       </div>
 
       <div class="col-md-2">
-        <button class="btn btn-sl-primary w-100">Search</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Search' %}</button>
       </div>
     </form>
   </div>
@@ -41,14 +42,14 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Parent / Guardian</th>
-            <th>Relationship</th>
-            <th>Phone</th>
-            <th>Alternative Phone</th>
-            <th>Email</th>
-            <th>Students</th>
-            <th>Login Access</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Parent / Guardian' %}</th>
+            <th>{% trans 'Relationship' %}</th>
+            <th>{% trans 'Phone' %}</th>
+            <th>{% trans 'Alternative Phone' %}</th>
+            <th>{% trans 'Email' %}</th>
+            <th>{% trans 'Students' %}</th>
+            <th>{% trans 'Login Access' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -70,13 +71,15 @@
 
               <td>
                 {% if parent.user %}
-                  <span class="badge bg-success-subtle text-success border border-success-subtle">
-                    Login Created
-                  </span>
-                  <div class="small text-muted mt-1">{{ parent.user.username }}</div>
+                  {% if parent.user.has_usable_password %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">{% trans 'Login active' %}</span>
+                  {% else %}
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">{% trans 'Waiting for phone activation' %}</span>
+                  {% endif %}
+                  <div class="small text-muted mt-1">{{ parent.phone }}</div>
                 {% else %}
                   <span class="badge bg-secondary-subtle text-secondary border">
-                    No Login
+                    {% trans 'No Login' %}
                   </span>
                 {% endif %}
               </td>
@@ -86,15 +89,19 @@
                   {% if "parents.manage" in current_user_permissions %}
                     <a href="{% url 'parent_update' parent.pk %}"
                        class="btn btn-light border btn-sm">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
+                  {% endif %}
+
+                  {% if "parents.manage" in current_user_permissions and "students.manage" in current_user_permissions %}
+                    <a href="{% url 'parent_students_manage' parent.pk %}" class="btn btn-light border btn-sm">{% trans 'Linked students' %}</a>
                   {% endif %}
 
                   {% if "parents.login.manage" in current_user_permissions %}
                     {% if not parent.user %}
                       <a href="{% url 'create_parent_login' parent.pk %}"
                          class="btn btn-sl-primary btn-sm">
-                        Create Login
+                        {% trans 'Create Login' %}
                       </a>
                     {% endif %}
                   {% endif %}
@@ -104,13 +111,22 @@
           {% empty %}
             <tr>
               <td colspan="8" class="text-center text-muted py-4">
-                No parents found. Click <strong>Add Parent</strong> to create one.
+                {% trans 'No parents found. Click' %} <strong>{% trans 'Add Parent' %}</strong> {% trans 'to create one.' %}
               </td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
+    {% if parents.paginator.num_pages > 1 %}
+      <nav class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" aria-label="{% trans 'Parent pages' %}">
+        <span class="small text-muted">{{ parents.paginator.count }} {% trans 'parents' %} · {% trans 'Page' %} {{ parents.number }} / {{ parents.paginator.num_pages }}</span>
+        <div class="d-flex gap-2">
+          {% if parents.has_previous %}<a class="btn btn-light border btn-sm" href="?q={{ query|urlencode }}&amp;page={{ parents.previous_page_number }}">← {% trans 'Previous' %}</a>{% endif %}
+          {% if parents.has_next %}<a class="btn btn-light border btn-sm" href="?q={{ query|urlencode }}&amp;page={{ parents.next_page_number }}">{% trans 'Next' %} →</a>{% endif %}
+        </div>
+      </nav>
+    {% endif %}
   </div>
 </div>
 

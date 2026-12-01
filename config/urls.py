@@ -1,10 +1,17 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from schools.media_views import serve_school_media
+from schools.views import public_school_apply
+from schools.website_intake import website_school_application
+from schools.invitations import SchoolAdminInviteView
 
 
 urlpatterns = [
+    path("integrations/website/applications/", website_school_application, name="website_school_application"),
+    path("school-invite/<uidb64>/<token>/", SchoolAdminInviteView.as_view(), name="school_admin_invite"),
+    path("apply/", public_school_apply, name="public_school_apply"),
+    path("media/<path:asset_path>", serve_school_media, name="school_media"),
+    path("platform/", include("schools.platform_urls")),
     
     path("i18n/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
@@ -31,8 +38,5 @@ urlpatterns = [
     path("transport/", include("transport.urls")),
     path("inventory/", include("inventory.urls")),
     path("payroll/", include("payroll.urls")),
+    path("communications/", include("communications.urls")),
 ]
-
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

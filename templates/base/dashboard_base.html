@@ -17,303 +17,9 @@
   <title>{% block title %}{% if school_profile_global %}{{ school_profile_global.name }}{% else %}School Link{% endif %}{% endblock %}</title>
 
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'schoollink/css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'schoollink/css/app.css' %}?v=phase23-sms-clarity-20261119">
+  <link rel="icon" href="{% static 'schoollink/img/school-link-academy-logo.png' %}" type="image/png">
    
-  <style>
-    .sl-brand-logo {
-      width: 42px !important;
-      height: 42px !important;
-      min-width: 42px !important;
-      max-width: 42px !important;
-      min-height: 42px !important;
-      max-height: 42px !important;
-      overflow: hidden !important;
-      display: grid !important;
-      place-items: center !important;
-      border-radius: 7px !important;
-      position: relative !important;
-      flex: 0 0 42px !important;
-    }
-
-    .sl-brand-logo img {
-      width: 100% !important;
-      height: 100% !important;
-      max-width: 100% !important;
-      max-height: 100% !important;
-      object-fit: contain !important;
-      display: block !important;
-      position: static !important;
-      transform: none !important;
-      inset: auto !important;
-      padding: 3px !important;
-      background: #fff !important;
-      border-radius: 5px !important;
-    }
-
-    .sl-footer-avatar {
-      width: 34px !important;
-      height: 34px !important;
-      min-width: 34px !important;
-      max-width: 34px !important;
-      min-height: 34px !important;
-      max-height: 34px !important;
-      overflow: hidden !important;
-      display: grid !important;
-      place-items: center !important;
-      border-radius: 50% !important;
-      background: var(--sl-gold) !important;
-      color: var(--sl-header-dark) !important;
-      font-weight: 900 !important;
-      flex: 0 0 34px !important;
-    }
-
-    .sl-sidebar img {
-      max-width: 100% !important;
-    }
-
-    .sl-sidebar-brand,
-    .sl-sidebar-menu,
-    .sl-sidebar-footer {
-      position: relative !important;
-      z-index: 2 !important;
-    }
-
-    .sl-sidebar-menu {
-      background: var(--sl-sidebar-bg) !important;
-    }
-
-    .sl-welcome-user {
-      max-width: 240px;
-      color: rgba(255, 255, 255, 0.92);
-      font-size: 0.8rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sl-welcome-user strong {
-      color: var(--sl-gold);
-      font-weight: 800;
-    }
-
-    .sl-topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .sl-language-form {
-      margin: 0;
-      padding: 0;
-      position: relative;
-    }
-
-    .sl-language-select {
-      height: 32px;
-      min-width: 120px;
-      max-width: 145px;
-      border-radius: 999px;
-      padding: 0 30px 0 12px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background-color: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      font-size: 0.76rem;
-      font-weight: 700;
-      outline: none;
-      cursor: pointer;
-      appearance: none;
-      -webkit-appearance: none;
-      background-image:
-        linear-gradient(45deg, transparent 50%, #ffffff 50%),
-        linear-gradient(135deg, #ffffff 50%, transparent 50%);
-      background-position:
-        calc(100% - 16px) 13px,
-        calc(100% - 11px) 13px;
-      background-size: 5px 5px, 5px 5px;
-      background-repeat: no-repeat;
-      transition: 0.16s ease;
-    }
-
-    .sl-language-select:hover,
-    .sl-language-select:focus {
-      background-color: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.58);
-      color: #ffffff;
-    }
-
-    .sl-language-select option {
-      color: #111827;
-      background: #ffffff;
-      font-weight: 600;
-    }
-
-    .sl-theme-toggle {
-      height: 32px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 999px;
-      padding: 5px 10px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .sl-theme-toggle:hover {
-      background: rgba(255, 255, 255, 0.22);
-      color: var(--sl-gold);
-    }
-
-    .sl-theme-icon {
-      line-height: 1;
-    }
-
-    .sl-submenu-link {
-      font-size: 0.76rem !important;
-      padding-top: 7px !important;
-      padding-bottom: 7px !important;
-    }
-
-    html[data-theme="dark"] .sl-language-select {
-      background-color: rgba(255, 255, 255, 0.11) !important;
-      color: #ffffff !important;
-      border-color: rgba(255, 255, 255, 0.32) !important;
-    }
-
-    html[data-theme="dark"] .sl-language-select:hover,
-    html[data-theme="dark"] .sl-language-select:focus {
-      background-color: rgba(255, 255, 255, 0.18) !important;
-      border-color: rgba(255, 255, 255, 0.52) !important;
-    }
-
-    @media (max-width: 767.98px) {
-      .sl-welcome-user {
-        max-width: 100px;
-        font-size: 0.68rem;
-      }
-
-      .sl-topbar-actions {
-        gap: 6px;
-      }
-
-      .sl-language-select {
-        min-width: 86px;
-        max-width: 86px;
-        height: 34px;
-        font-size: 0.68rem;
-        padding-left: 8px;
-        padding-right: 22px;
-        background-position:
-          calc(100% - 13px) 14px,
-          calc(100% - 8px) 14px;
-      }
-
-      .sl-theme-toggle {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        justify-content: center;
-      }
-
-      .sl-theme-text {
-        display: none !important;
-      }
-    }
-
-    @media (max-width: 430px) {
-      .sl-welcome-user {
-        display: none !important;
-      }
-
-      .sl-language-select {
-        min-width: 82px;
-        max-width: 82px;
-      }
-    }
-
-    /* =========================================================
-   MAIN CONTENT FOOTER COPYRIGHT
-========================================================= */
-
-.sl-main-footer {
-  margin: 18px 0 0;
-  padding: 12px 14px;
-  border-top: 1px solid var(--sl-border);
-  color: var(--sl-muted);
-  font-size: 0.74rem;
-}
-
-.sl-main-footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--sl-border);
-  border-radius: 12px;
-  background: var(--sl-card);
-  box-shadow: 0 7px 20px rgba(15, 23, 42, 0.035);
-}
-
-.sl-main-footer-brand {
-  color: var(--sl-text);
-  font-weight: 650;
-}
-
-.sl-main-footer-dev {
-  color: var(--sl-header-dark);
-  font-weight: 650;
-}
-
-.sl-main-footer-dot {
-  color: var(--sl-muted);
-  margin: 0 6px;
-}
-
-html[data-theme="dark"] .sl-main-footer {
-  border-top-color: var(--sl-border);
-  color: var(--sl-muted);
-}
-
-html[data-theme="dark"] .sl-main-footer-inner {
-  background: #121f27 !important;
-  border-color: var(--sl-border) !important;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-}
-
-html[data-theme="dark"] .sl-main-footer-brand {
-  color: #ffffff !important;
-}
-
-html[data-theme="dark"] .sl-main-footer-dev {
-  color: #93c5fd !important;
-}
-
-@media (max-width: 575.98px) {
-  .sl-main-footer {
-    margin-top: 14px;
-    padding: 10px 0 0;
-    font-size: 0.68rem;
-  }
-
-  .sl-main-footer-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-    padding: 10px;
-    border-radius: 10px;
-  }
-
-  .sl-main-footer-dot {
-    display: none;
-  }
-}
-  </style>
 
   {% block extra_css %}{% endblock %}
 </head>
@@ -328,43 +34,35 @@ html[data-theme="dark"] .sl-main-footer-dev {
 
     <div class="sl-sidebar-brand">
       <div class="sl-brand-logo">
-        {% if school_profile_global and school_profile_global.logo %}
-          <img src="{{ school_profile_global.logo.url }}" alt="{{ school_profile_global.name }}">
-        {% else %}
-          <span>
-            {% if school_profile_global and school_profile_global.short_name %}
-              {{ school_profile_global.short_name|slice:":2"|upper }}
-            {% else %}
-              SL
-            {% endif %}
-          </span>
-        {% endif %}
+        <img src="{% static 'schoollink/img/school-link-academy-logo.png' %}" alt="School Link Academy">
       </div>
 
       <div class="sl-brand-info">
         <div class="sl-brand-title">
-          {% if school_profile_global %}
-            {{ school_profile_global.short_name|default:school_profile_global.name }}
-          {% else %}
-            School Link
-          {% endif %}
+          School Link Academy
         </div>
 
         <div class="sl-brand-subtitle">
-          {% if school_profile_global and school_profile_global.motto %}
-            {{ school_profile_global.motto }}
-          {% else %}
-            {% trans "School management system" %}
-          {% endif %}
+          {% if school_profile_global %}{{ school_profile_global.short_name|default:school_profile_global.name }}{% else %}{% trans "School management system" %}{% endif %}
         </div>
       </div>
 
-      <button class="sl-sidebar-close d-lg-none" data-sidebar-close type="button" aria-label="Close sidebar">
+      <button class="sl-sidebar-close d-lg-none" data-sidebar-close type="button" aria-label="{% trans 'Close sidebar' %}">
         ×
       </button>
     </div>
 
     <nav class="sl-sidebar-menu">
+
+      {% if request.user.is_superuser %}
+        <div class="sl-menu-section-title">School Link</div>
+        <a href="{% url 'platform_dashboard' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'platform_dashboard' or request.resolver_match.url_name == 'platform_school_detail' %}active{% endif %}"><span class="sl-menu-icon sl-icon-school"></span><span class="sl-menu-text">{% trans "Control Center" %}</span></a>
+        <a href="{% url 'platform_plans' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'platform_plans' or request.resolver_match.url_name == 'platform_plan_create' or request.resolver_match.url_name == 'platform_plan_edit' %}active{% endif %}"><span class="sl-menu-icon sl-icon-fees"></span><span class="sl-menu-text">{% trans "Subscription Plans" %}</span></a>
+        <a href="{% url 'platform_applications' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'platform_applications' or request.resolver_match.url_name == 'platform_application_review' %}active{% endif %}"><span class="sl-menu-icon sl-icon-people"></span><span class="sl-menu-text">{% trans "School Applications" %}</span></a>
+        <a href="{% url 'platform_notifications' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'platform_notifications' %}active{% endif %}"><span class="sl-menu-icon sl-icon-people"></span><span class="sl-menu-text">{% trans 'Notification Delivery' %}</span></a>
+        <a href="{% url 'platform_sms_balances' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'platform_sms_balances' or request.resolver_match.url_name == 'platform_sms_school_detail' %}active{% endif %}"><span class="sl-menu-icon sl-icon-people"></span><span class="sl-menu-text">{% trans 'School SMS Credits' %}</span></a>
+        <a href="{% url 'platform_support_inbox' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'platform_support_inbox' or request.resolver_match.url_name == 'platform_support_detail' or request.resolver_match.url_name == 'platform_support_settings' %}active{% endif %}"><span class="sl-menu-icon sl-icon-people"></span><span class="sl-menu-text">{% trans 'School Support Inbox' %}</span></a>
+      {% endif %}
 
       <div class="sl-menu-section-title">{% trans "Main" %}</div>
 
@@ -376,16 +74,64 @@ html[data-theme="dark"] .sl-main-footer-dev {
         </a>
       {% endif %}
 
-      {% if "parent.portal.view" in current_user_permissions %}
+      {% if "parents.manage" in current_user_permissions %}
+        <a href="{% url 'staff_parent_inbox' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'staff_parent_inbox' or request.resolver_match.url_name == 'staff_parent_thread' %}active{% endif %}">
+          <span class="sl-menu-icon sl-icon-people"></span>
+          <span class="sl-menu-text">{% trans 'Parent Inbox' %}</span>
+        </a>
+        <a href="{% url 'staff_parent_requests' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'staff_parent_requests' or request.resolver_match.url_name == 'staff_review_profile_request' or request.resolver_match.url_name == 'staff_review_leave_request' %}active{% endif %}">
+          <span class="sl-menu-icon sl-icon-attendance"></span>
+          <span class="sl-menu-text">{% trans 'Parent Requests' %}</span>
+        </a>
+        <a href="{% url 'staff_calendar' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'staff_calendar' or request.resolver_match.url_name == 'staff_calendar_create' or request.resolver_match.url_name == 'staff_calendar_edit' %}active{% endif %}">
+          <span class="sl-menu-icon sl-icon-attendance"></span>
+          <span class="sl-menu-text">{% trans 'School Calendar' %}</span>
+        </a>
+      {% endif %}
+
+      {% if has_linked_parent_profile and "parent.portal.view" in current_user_permissions %}
         <a href="{% url 'parent_portal_home' %}"
            class="sl-menu-link {% if request.resolver_match.url_name == 'parent_portal_home' %}active{% endif %}">
           <span class="sl-menu-icon sl-icon-people"></span>
           <span class="sl-menu-text">{% trans "Parent Portal" %}</span>
         </a>
+        <a href="{% url 'parent_notifications' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'parent_notifications' %}active{% endif %}">
+          <span class="sl-menu-icon sl-icon-attendance"></span>
+          <span class="sl-menu-text">{% trans 'Notifications' %}</span>
+        </a>
+        <a href="{% url 'parent_documents' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'parent_documents' or request.resolver_match.url_name == 'parent_document_download' %}active{% endif %}">
+          <span class="sl-menu-icon sl-icon-reports"></span>
+          <span class="sl-menu-text">{% trans 'Parent Documents' %}</span>
+        </a>
+        <a href="{% url 'parent_conversations' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'parent_conversations' or request.resolver_match.url_name == 'parent_conversation_detail' or request.resolver_match.url_name == 'parent_conversation_create' %}active{% endif %}"><span class="sl-menu-icon sl-icon-people"></span><span class="sl-menu-text">{% trans 'Messages' %}</span></a>
+        {% if school_plan_features.homework %}<a href="{% url 'parent_homework' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'parent_homework' %}active{% endif %}"><span class="sl-menu-icon sl-icon-academic"></span><span class="sl-menu-text">{% trans 'Homework' %}</span></a>{% endif %}
+        <a href="{% url 'parent_calendar' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'parent_calendar' %}active{% endif %}"><span class="sl-menu-icon sl-icon-attendance"></span><span class="sl-menu-text">{% trans 'School Calendar' %}</span></a>
+        <a href="{% url 'parent_leave_requests' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'parent_leave_requests' %}active{% endif %}"><span class="sl-menu-icon sl-icon-attendance"></span><span class="sl-menu-text">{% trans 'Leave Requests' %}</span></a>
+        <a href="{% url 'parent_profile_requests' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'parent_profile_requests' %}active{% endif %}"><span class="sl-menu-icon sl-icon-people"></span><span class="sl-menu-text">{% trans 'My Profile' %}</span></a>
+      {% endif %}
+
+      {% if "sms.view" in current_user_permissions and school_plan_features.sms %}
+        <div class="sl-menu-group {% if request.resolver_match.url_name == 'sms_home' or request.resolver_match.url_name == 'sms_compose' or request.resolver_match.url_name == 'sms_campaign_detail' or request.resolver_match.url_name == 'sms_templates' or request.resolver_match.url_name == 'sms_contacts' or request.resolver_match.url_name == 'sms_settings' or request.resolver_match.url_name == 'sms_automations' %}open{% endif %}">
+          <button class="sl-menu-link sl-menu-toggle" type="button">
+            <span class="sl-menu-icon sl-icon-people"></span>
+            <span class="sl-menu-text">{% trans "Parent SMS" %}</span>
+            <span class="sl-menu-arrow"></span>
+          </button>
+          <div class="sl-submenu">
+            <a href="{% url 'sms_home' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'sms_home' or request.resolver_match.url_name == 'sms_campaign_detail' %}active{% endif %}">{% trans "SMS Center" %}</a>
+            {% if "sms.manage" in current_user_permissions %}
+              <a href="{% url 'sms_compose' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'sms_compose' %}active{% endif %}">{% trans "New Campaign" %}</a>
+              <a href="{% url 'sms_contacts' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'sms_contacts' %}active{% endif %}">{% trans "Parent Consent" %}</a>
+              <a href="{% url 'sms_templates' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'sms_templates' %}active{% endif %}">{% trans "Message Templates" %}</a>
+              <a href="{% url 'sms_automations' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'sms_automations' %}active{% endif %}">{% trans "Automatic Notifications" %}</a>
+              <a href="{% url 'sms_settings' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'sms_settings' %}active{% endif %}">{% trans "Sender Settings" %}</a>
+            {% endif %}
+          </div>
+        </div>
       {% endif %}
 
       {% if "school.profile.view" in current_user_permissions or "school.branches.view" in current_user_permissions or "school.settings.manage" in current_user_permissions or "users.roles.view" in current_user_permissions %}
-        <div class="sl-menu-group {% if request.resolver_match.url_name == 'school_profile' or request.resolver_match.url_name == 'school_branch_list' or request.resolver_match.url_name == 'school_branch_create' or request.resolver_match.url_name == 'school_branch_update' or request.resolver_match.url_name == 'system_settings' or request.resolver_match.url_name == 'user_permissions' or request.resolver_match.url_name == 'user_permission_update' or request.resolver_match.url_name == 'user_role_list' or request.resolver_match.url_name == 'user_role_update' %}open{% endif %}">
+        <div class="sl-menu-group {% if request.resolver_match.url_name == 'school_getting_started' or request.resolver_match.url_name == 'school_profile' or request.resolver_match.url_name == 'school_subscription_status' or request.resolver_match.url_name == 'school_branch_list' or request.resolver_match.url_name == 'school_branch_create' or request.resolver_match.url_name == 'school_branch_update' or request.resolver_match.url_name == 'system_settings' or request.resolver_match.url_name == 'user_permissions' or request.resolver_match.url_name == 'user_permission_update' or request.resolver_match.url_name == 'user_role_list' or request.resolver_match.url_name == 'user_role_update' %}open{% endif %}">
           <button class="sl-menu-link sl-menu-toggle" type="button">
             <span class="sl-menu-icon sl-icon-school"></span>
             <span class="sl-menu-text">{% trans "School Setup" %}</span>
@@ -394,10 +140,12 @@ html[data-theme="dark"] .sl-main-footer-dev {
 
           <div class="sl-submenu">
             {% if "school.profile.view" in current_user_permissions %}
+              <a href="{% url 'school_getting_started' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'school_getting_started' %}active{% endif %}">{% trans 'Getting Started' %}</a>
               <a href="{% url 'school_profile' %}"
                  class="sl-submenu-link {% if request.resolver_match.url_name == 'school_profile' %}active{% endif %}">
                 {% trans "School Profile" %}
               </a>
+              <a href="{% url 'school_subscription_status' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'school_subscription_status' %}active{% endif %}">{% trans "My Subscription" %}</a>
             {% endif %}
 
             {% if "school.branches.view" in current_user_permissions %}
@@ -450,6 +198,9 @@ html[data-theme="dark"] .sl-main-footer-dev {
                  class="sl-submenu-link {% if request.resolver_match.url_name == 'parent_list' or request.resolver_match.url_name == 'parent_create' or request.resolver_match.url_name == 'parent_update' or request.resolver_match.url_name == 'create_parent_login' %}active{% endif %}">
                 {% trans "Parents / Guardians" %}
               </a>
+            {% endif %}
+            {% if "parents.manage" in current_user_permissions %}
+              <a href="{% url 'parent_materials_manage' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'parent_materials_manage' or request.resolver_match.url_name == 'parent_notice_create' or request.resolver_match.url_name == 'parent_document_create' or request.resolver_match.url_name == 'parent_notice_edit' or request.resolver_match.url_name == 'parent_document_edit' %}active{% endif %}">{% trans 'Parent Notices & Documents' %}</a>
             {% endif %}
 
             {% if "staff.view" in current_user_permissions %}
@@ -577,7 +328,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
         <div class="sl-menu-section-title">{% trans "Finance" %}</div>
 
         {% if "fees.view" in current_user_permissions or "invoices.view" in current_user_permissions or "payments.view" in current_user_permissions %}
-          <div class="sl-menu-group {% if request.resolver_match.url_name == 'fees_home' or request.resolver_match.url_name == 'fee_category_list' or request.resolver_match.url_name == 'fee_category_update' or request.resolver_match.url_name == 'fee_structure_list' or request.resolver_match.url_name == 'fee_structure_update' or request.resolver_match.url_name == 'invoice_list' or request.resolver_match.url_name == 'invoice_create' or request.resolver_match.url_name == 'invoice_update' or request.resolver_match.url_name == 'invoice_detail' or request.resolver_match.url_name == 'payment_list' or request.resolver_match.url_name == 'payment_create' or request.resolver_match.url_name == 'payment_update' or request.resolver_match.url_name == 'receipt_detail' or request.resolver_match.url_name == 'fees_report' %}open{% endif %}">
+          <div class="sl-menu-group {% if request.resolver_match.url_name == 'invoice_batch_create' or request.resolver_match.url_name == 'fees_home' or request.resolver_match.url_name == 'fee_category_list' or request.resolver_match.url_name == 'fee_category_update' or request.resolver_match.url_name == 'fee_structure_list' or request.resolver_match.url_name == 'fee_structure_update' or request.resolver_match.url_name == 'invoice_list' or request.resolver_match.url_name == 'invoice_create' or request.resolver_match.url_name == 'invoice_update' or request.resolver_match.url_name == 'invoice_detail' or request.resolver_match.url_name == 'payment_list' or request.resolver_match.url_name == 'payment_create' or request.resolver_match.url_name == 'payment_update' or request.resolver_match.url_name == 'receipt_detail' or request.resolver_match.url_name == 'fees_report' %}open{% endif %}">
             <button class="sl-menu-link sl-menu-toggle" type="button">
               <span class="sl-menu-icon sl-icon-fees"></span>
               <span class="sl-menu-text">{% trans "Fees & Payments" %}</span>
@@ -598,6 +349,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
                 <a href="{% url 'invoice_list' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'invoice_list' or request.resolver_match.url_name == 'invoice_create' or request.resolver_match.url_name == 'invoice_update' or request.resolver_match.url_name == 'invoice_detail' %}active{% endif %}">{% trans "Student Invoices" %}</a>
                 <a href="{% url 'invoice_list' %}?status=unpaid" class="sl-submenu-link">{% trans "Debtors" %}</a>
               {% endif %}
+              {% if "invoices.manage" in current_user_permissions %}<a href="{% url 'invoice_batch_create' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'invoice_batch_create' %}active{% endif %}">{% trans 'Class Billing' %}</a>{% endif %}
 
               {% if "payments.manage" in current_user_permissions %}
                 <a href="{% url 'payment_create' %}" class="sl-submenu-link {% if request.resolver_match.url_name == 'payment_create' %}active{% endif %}">{% trans "Record Payment" %}</a>
@@ -659,7 +411,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
           </div>
         {% endif %}
 
-        {% if "homework.view" in current_user_permissions %}
+        {% if "homework.view" in current_user_permissions and school_plan_features.homework %}
           <div class="sl-menu-group {% if request.resolver_match.url_name == 'homework_home' or request.resolver_match.url_name == 'homework_list' or request.resolver_match.url_name == 'homework_create' or request.resolver_match.url_name == 'homework_update' or request.resolver_match.url_name == 'homework_detail' or request.resolver_match.url_name == 'auto_create_homework_submissions' or request.resolver_match.url_name == 'submission_list' or request.resolver_match.url_name == 'submission_create' or request.resolver_match.url_name == 'submission_update' %}open{% endif %}">
             <button class="sl-menu-link sl-menu-toggle" type="button">
               <span class="sl-menu-icon sl-icon-modules"></span>
@@ -681,7 +433,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
           </div>
         {% endif %}
 
-        {% if "discipline.view" in current_user_permissions %}
+        {% if "discipline.view" in current_user_permissions and school_plan_features.discipline %}
           <div class="sl-menu-group {% if request.resolver_match.url_name == 'discipline_home' or request.resolver_match.url_name == 'discipline_category_list' or request.resolver_match.url_name == 'discipline_category_update' or request.resolver_match.url_name == 'discipline_record_list' or request.resolver_match.url_name == 'discipline_record_create' or request.resolver_match.url_name == 'discipline_record_update' or request.resolver_match.url_name == 'discipline_record_detail' or request.resolver_match.url_name == 'followup_list' or request.resolver_match.url_name == 'followup_create' or request.resolver_match.url_name == 'followup_update' %}open{% endif %}">
             <button class="sl-menu-link sl-menu-toggle" type="button">
               <span class="sl-menu-icon sl-icon-modules"></span>
@@ -708,7 +460,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
           </div>
         {% endif %}
 
-        {% if "library.view" in current_user_permissions %}
+        {% if "library.view" in current_user_permissions and school_plan_features.library %}
           <div class="sl-menu-group {% if request.resolver_match.url_name == 'library_home' or request.resolver_match.url_name == 'book_list' or request.resolver_match.url_name == 'book_create' or request.resolver_match.url_name == 'book_update' or request.resolver_match.url_name == 'book_category_list' or request.resolver_match.url_name == 'book_category_create' or request.resolver_match.url_name == 'book_category_update' or request.resolver_match.url_name == 'borrow_list' or request.resolver_match.url_name == 'borrow_create' or request.resolver_match.url_name == 'borrow_detail' or request.resolver_match.url_name == 'borrow_return' %}open{% endif %}">
             <button class="sl-menu-link sl-menu-toggle" type="button">
               <span class="sl-menu-icon sl-icon-modules"></span>
@@ -731,7 +483,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
           </div>
         {% endif %}
 
-        {% if "hostel.view" in current_user_permissions %}
+        {% if "hostel.view" in current_user_permissions and school_plan_features.hostel %}
           <div class="sl-menu-group {% if request.resolver_match.url_name == 'hostel_home' or request.resolver_match.url_name == 'hostel_list' or request.resolver_match.url_name == 'hostel_create' or request.resolver_match.url_name == 'hostel_update' or request.resolver_match.url_name == 'hostel_room_list' or request.resolver_match.url_name == 'hostel_room_create' or request.resolver_match.url_name == 'hostel_room_update' or request.resolver_match.url_name == 'hostel_bed_list' or request.resolver_match.url_name == 'hostel_bed_create' or request.resolver_match.url_name == 'hostel_bed_update' or request.resolver_match.url_name == 'boarding_allocation_list' or request.resolver_match.url_name == 'boarding_allocation_create' or request.resolver_match.url_name == 'boarding_allocation_detail' or request.resolver_match.url_name == 'boarding_allocation_checkout' %}open{% endif %}">
             <button class="sl-menu-link sl-menu-toggle" type="button">
               <span class="sl-menu-icon sl-icon-modules"></span>
@@ -754,7 +506,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
           </div>
         {% endif %}
 
-        {% if "transport.view" in current_user_permissions %}
+        {% if "transport.view" in current_user_permissions and school_plan_features.transport %}
           <div class="sl-menu-group {% if request.resolver_match.url_name == 'transport_home' or request.resolver_match.url_name == 'vehicle_list' or request.resolver_match.url_name == 'vehicle_create' or request.resolver_match.url_name == 'vehicle_update' or request.resolver_match.url_name == 'driver_list' or request.resolver_match.url_name == 'driver_create' or request.resolver_match.url_name == 'driver_update' or request.resolver_match.url_name == 'transport_route_list' or request.resolver_match.url_name == 'transport_route_create' or request.resolver_match.url_name == 'transport_route_update' or request.resolver_match.url_name == 'transport_assignment_list' or request.resolver_match.url_name == 'transport_assignment_create' or request.resolver_match.url_name == 'transport_assignment_update' or request.resolver_match.url_name == 'trip_log_list' or request.resolver_match.url_name == 'trip_log_create' or request.resolver_match.url_name == 'trip_log_update' %}open{% endif %}">
             <button class="sl-menu-link sl-menu-toggle" type="button">
               <span class="sl-menu-icon sl-icon-modules"></span>
@@ -778,7 +530,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
           </div>
         {% endif %}
 
-        {% if "inventory.view" in current_user_permissions %}
+        {% if "inventory.view" in current_user_permissions and school_plan_features.inventory %}
           <div class="sl-menu-group {% if request.resolver_match.url_name == 'inventory_home' or request.resolver_match.url_name == 'inventory_item_list' or request.resolver_match.url_name == 'inventory_item_create' or request.resolver_match.url_name == 'inventory_item_update' or request.resolver_match.url_name == 'inventory_category_list' or request.resolver_match.url_name == 'inventory_category_create' or request.resolver_match.url_name == 'inventory_category_update' or request.resolver_match.url_name == 'supplier_list' or request.resolver_match.url_name == 'supplier_create' or request.resolver_match.url_name == 'supplier_update' or request.resolver_match.url_name == 'stock_in_list' or request.resolver_match.url_name == 'stock_in_create' or request.resolver_match.url_name == 'stock_in_update' or request.resolver_match.url_name == 'stock_out_list' or request.resolver_match.url_name == 'stock_out_create' or request.resolver_match.url_name == 'stock_out_update' %}open{% endif %}">
             <button class="sl-menu-link sl-menu-toggle" type="button">
               <span class="sl-menu-icon sl-icon-modules"></span>
@@ -803,7 +555,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
           </div>
         {% endif %}
 
-        {% if "payroll.view" in current_user_permissions %}
+        {% if "payroll.view" in current_user_permissions and school_plan_features.payroll %}
           <div class="sl-menu-group {% if request.resolver_match.url_name == 'payroll_home' or request.resolver_match.url_name == 'salary_structure_list' or request.resolver_match.url_name == 'salary_structure_create' or request.resolver_match.url_name == 'salary_structure_update' or request.resolver_match.url_name == 'payroll_record_list' or request.resolver_match.url_name == 'payroll_record_create' or request.resolver_match.url_name == 'payroll_record_update' or request.resolver_match.url_name == 'payroll_record_detail' or request.resolver_match.url_name == 'payroll_generate' %}open{% endif %}">
             <button class="sl-menu-link sl-menu-toggle" type="button">
               <span class="sl-menu-icon sl-icon-modules"></span>
@@ -870,6 +622,12 @@ html[data-theme="dark"] .sl-main-footer-dev {
 
       <div class="sl-menu-section-title">{% trans "Account" %}</div>
 
+      <a href="{% url 'account_security' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'account_security' %}active{% endif %}"><span class="sl-menu-icon sl-icon-people"></span><span class="sl-menu-text">{% trans 'Account Security' %}</span></a>
+
+      {% if school_support_visible %}
+        <a href="{% url 'school_help_center' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'school_help_center' or request.resolver_match.url_name == 'school_help_new' or request.resolver_match.url_name == 'school_help_detail' %}active{% endif %}"><span class="sl-menu-icon sl-icon-people"></span><span class="sl-menu-text">{% trans 'Help Center' %}</span></a>
+      {% endif %}
+
       <form method="post" action="{% url 'logout' %}" class="sl-logout-form">
         {% csrf_token %}
         <button type="submit" class="sl-menu-link sl-logout-link">
@@ -882,11 +640,11 @@ html[data-theme="dark"] .sl-main-footer-dev {
 
     <div class="sl-sidebar-footer">
       <div class="sl-footer-avatar">
-        {{ request.user.username|slice:":1"|upper }}
+        {{ sidebar_display_name|slice:":1"|upper }}
       </div>
 
       <div class="sl-footer-user">
-        <div class="sl-footer-name">{{ request.user.username }}</div>
+        <div class="sl-footer-name">{{ sidebar_display_name }}</div>
         <div class="sl-footer-role">
           {% if request.user.is_superuser %}
             {% trans "System Administrator" %}
@@ -904,7 +662,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
   <main class="sl-main">
     <header class="sl-topbar">
       <div class="sl-topbar-left">
-        <button class="sl-sidebar-toggle-btn" data-sidebar-toggle type="button" title="Toggle sidebar">
+        <button class="sl-sidebar-toggle-btn" data-sidebar-toggle type="button" title="{% trans 'Toggle sidebar' %}">
           <span></span>
           <span></span>
           <span></span>
@@ -916,35 +674,53 @@ html[data-theme="dark"] .sl-main-footer-dev {
         </div>
       </div>
 
+      {% if school_subscription_banner %}
+      <div class="sl-topbar-subscription">
+          {% if school_support_visible %}
+          <a href="{% url 'school_subscription_status' %}" class="sl-plan-indicator sl-plan-indicator-{{ school_subscription_banner.urgency }}" data-sl-subscription-countdown data-expiry="{{ school_subscription_banner.expiry|date:'Y-m-d' }}" data-grace-days="{{ school_subscription_banner.grace_days }}" data-subscription-status="{{ school_subscription_banner.status }}" data-language="{{ LANGUAGE_CODE }}" title="{% trans 'Subscription ends on' %} {{ school_subscription_banner.expiry|date:'d M Y'|default:'—' }}">
+          {% else %}
+          <div class="sl-plan-indicator sl-plan-indicator-{{ school_subscription_banner.urgency }}" data-sl-subscription-countdown data-expiry="{{ school_subscription_banner.expiry|date:'Y-m-d' }}" data-grace-days="{{ school_subscription_banner.grace_days }}" data-subscription-status="{{ school_subscription_banner.status }}" data-language="{{ LANGUAGE_CODE }}" title="{% trans 'Subscription ends on' %} {{ school_subscription_banner.expiry|date:'d M Y'|default:'—' }}">
+          {% endif %}
+            <span class="sl-plan-name">{{ school_subscription_banner.plan_name }}</span>
+            <span class="sl-plan-divider" aria-hidden="true"></span>
+            <span class="sl-plan-clock" aria-label="{% trans 'Time remaining' %}">
+              {% if school_subscription_banner.urgency == 'expired' %}
+                <span aria-hidden="true">⚠</span> {% if school_subscription_banner.days_since %}{% blocktrans count days=school_subscription_banner.days_since %}Expired {{ days }} day ago{% plural %}Expired {{ days }} days ago{% endblocktrans %}{% else %}{% trans 'Access restricted' %}{% endif %}
+              {% elif school_subscription_banner.urgency == 'grace' %}
+                <span aria-hidden="true">⚠</span> {% blocktrans count days=school_subscription_banner.days_since %}Ended {{ days }} day ago{% plural %}Ended {{ days }} days ago{% endblocktrans %}
+              {% elif school_subscription_banner.urgency == 'today' %}
+                <span aria-hidden="true">⚠</span> {% trans 'Expires today' %}
+              {% elif school_subscription_banner.urgency == 'warning' %}
+                <span aria-hidden="true">⚠</span> {% blocktrans count days=school_subscription_banner.days_remaining %}{{ days }} day left{% plural %}{{ days }} days left{% endblocktrans %}
+              {% elif school_subscription_banner.urgency == 'no_date' %}
+                {% trans 'No expiry date' %}
+              {% else %}
+                {% blocktrans count days=school_subscription_banner.days_remaining %}{{ days }} day left{% plural %}{{ days }} days left{% endblocktrans %}
+              {% endif %}
+            </span>
+            <span class="sl-plan-clock-compact" aria-hidden="true">{% if school_subscription_banner.urgency == 'expired' or school_subscription_banner.urgency == 'grace' %}⚠ +{{ school_subscription_banner.days_since }}d{% elif school_subscription_banner.urgency == 'today' %}⚠ 0d{% elif school_subscription_banner.urgency == 'warning' %}⚠ {{ school_subscription_banner.days_remaining }}d{% elif school_subscription_banner.urgency == 'no_date' %}—{% else %}{{ school_subscription_banner.days_remaining }}d{% endif %}</span>
+          {% if school_support_visible %}</a>{% else %}</div>{% endif %}
+      </div>
+      {% endif %}
+
       <div class="sl-topbar-right">
         <div class="sl-welcome-user">
-          {% trans "Welcome" %}, <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+          {% trans "Welcome" %}, <strong>{{ sidebar_display_name }}</strong>
         </div>
 
         <div class="sl-topbar-actions">
-          <form action="{% url 'set_language' %}" method="post" class="sl-language-form">
-            {% csrf_token %}
-            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+          {% if request.user.is_superuser %}
+            <a href="{% url 'platform_dashboard' %}" class="sl-topbar-school-link"><span class="sl-wl-desktop-label">School Link</span><span class="sl-wl-mobile-label" aria-hidden="true">SL</span></a>
+          {% endif %}
+          {% if school_support_visible %}
+            <a href="{% url 'school_help_center' %}" class="sl-topbar-school-link sl-help-topbar-link" title="{% trans 'Contact School Link support' %}">{% trans 'Help' %}</a>
+          {% endif %}
+          <a href="{% url 'school_select' %}" class="sl-topbar-school-link" title="{% trans 'Switch school' %}" aria-label="{% trans 'Switch school' %}"><span class="sl-switch-school-full">{% trans 'Schools' %}</span><span class="sl-menu-icon sl-icon-school sl-switch-school-mini" aria-hidden="true"></span></a>
+          {% include 'base/_language_toggle.html' %}
 
-            <select name="language" class="sl-language-select" onchange="this.form.submit()" aria-label="Choose language">
-              {% get_current_language as CURRENT_LANGUAGE %}
-              {% get_available_languages as AVAILABLE_LANGUAGES %}
-
-              {% for code, name in AVAILABLE_LANGUAGES %}
-                <option value="{{ code }}" {% if code == CURRENT_LANGUAGE %}selected{% endif %}>
-                  {% if code == "sw" %}
-                    Kiswahili
-                  {% else %}
-                    English
-                  {% endif %}
-                </option>
-              {% endfor %}
-            </select>
-          </form>
-
-          <button type="button" class="sl-theme-toggle" data-theme-toggle title="Switch dark mode">
-            <span class="sl-theme-icon">🌙</span>
-            <span class="sl-theme-text d-none d-md-inline">{% trans "Dark" %}</span>
+          <button type="button" class="sl-theme-toggle" data-theme-toggle role="switch" aria-checked="false" aria-label="{% trans 'Switch appearance' %}" title="{% trans 'Switch appearance' %}">
+            <span class="sl-theme-track" aria-hidden="true"><span class="sl-theme-knob"></span></span>
+            <span class="sl-theme-text">{% trans "Dark mode" %}</span>
           </button>
         </div>
       </div>
@@ -978,7 +754,7 @@ html[data-theme="dark"] .sl-main-footer-dev {
 
     <div>
       {% trans "Powered by" %}
-      <span class="sl-main-footer-dev">WorldLink Security Systems</span>
+      <span class="sl-main-footer-dev">School Link</span>
     </div>
   </div>
 </footer>
@@ -988,42 +764,12 @@ html[data-theme="dark"] .sl-main-footer-dev {
 </div>
 
 <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'schoollink/js/app.js' %}"></script>
+<script src="{% static 'schoollink/js/app.js' %}?v=phase15-mobile-20261118"></script>
+<script src="{% static 'schoollink/js/money_inputs.js' %}?v=phase8-20261118"></script>
+<script src="{% static 'schoollink/js/sw_terms.js' %}?v=phase1-20261117-2"></script>
+<script src="{% static 'schoollink/js/form_i18n.js' %}?v=phase1-20261117-2"></script>
 <script src="{% static 'vendor/tomselect/tom-select.complete.min.js' %}"></script>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    if (typeof TomSelect === "undefined") {
-      return;
-    }
-
-    document.querySelectorAll("select.sl-search-select").forEach(function (selectEl) {
-      if (selectEl.tomselect) {
-        return;
-      }
-
-      new TomSelect(selectEl, {
-        create: false,
-        allowEmptyOption: true,
-        maxOptions: 500,
-        sortField: {
-          field: "text",
-          direction: "asc"
-        },
-        plugins: {
-          clear_button: {
-            title: "Clear"
-          }
-        },
-        render: {
-          no_results: function (data, escape) {
-            return '<div class="no-results">No result found for "' + escape(data.input) + '"</div>';
-          }
-        }
-      });
-    });
-  });
-</script>
+<script src="{% static 'schoollink/js/searchable_selects.js' %}?v=phase5-20261118"></script>
 
 {% block extra_js %}{% endblock %}
 </body>

@@ -1,4 +1,5 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
@@ -61,7 +62,7 @@
 
           <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
             <a href="{% url 'borrow_list' %}" class="btn btn-light border btn-sm">
-              Cancel
+              {% trans 'Cancel' %}
             </a>
             <button type="submit" class="btn btn-sl-primary btn-sm">
               {{ button_text }}

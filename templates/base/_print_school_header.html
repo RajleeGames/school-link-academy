@@ -1,0 +1,17 @@
+{% load i18n static %}
+<div class="sl-print-school-header">
+  {% if school_profile_global and school_profile_global.logo %}
+    <img src="{{ school_profile_global.logo.url }}" alt="{{ school_profile_global.name }}" class="sl-print-school-logo">
+  {% else %}
+    <img src="{% static 'schoollink/img/school-link-academy-logo.png' %}" alt="School Link Academy" class="sl-print-school-logo">
+  {% endif %}
+  <div>
+    <div class="sl-print-school-name">{% if school_profile_global %}{{ school_profile_global.name }}{% else %}School Link Academy{% endif %}</div>
+    {% if school_profile_global and school_profile_global.motto %}
+      <div class="sl-print-school-subtitle">{{ school_profile_global.motto }}</div>
+    {% endif %}
+    {% if school_profile_global and school_profile_global.address %}
+      <div class="sl-print-school-subtitle">{{ school_profile_global.address|linebreaksbr }}</div>
+    {% endif %}
+  </div>
+</div>

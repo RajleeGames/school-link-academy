@@ -1,0 +1,44 @@
+{% extends "base/dashboard_base.html" %}
+{% load i18n humanize %}
+{% block title %}{% trans "New SMS Campaign" %} | School Link{% endblock %}
+{% block page_title %}{% trans "New SMS Campaign" %}{% endblock %}
+{% block page_subtitle %}{% trans 'Write your message, check the parents, then confirm real sending.' %}{% endblock %}
+{% block content %}
+<div class="sl-sms-compose-heading"><span class="sl-queue-eyebrow">{% trans 'PARENT SMS' %}</span><h2>{% trans 'Send a message to parents' %}</h2><p>{% trans 'Choose who should receive it and write your message. You will confirm on the next screen before any real SMS is sent.' %}</p></div>
+{% if development_mode %}
+<div class="sms-notice mb-3"><span class="sms-status-dot"></span><div><strong>{% trans "Development preview: all school parents" %}</strong><div class="sms-muted">{% trans "Consent is not required to prepare a test list while running locally. These campaigns are permanently preview-only and cannot be sent through Beem." %}</div></div></div>
+{% endif %}
+<div class="row g-3"><div class="col-xl-8"><div class="sl-card"><div class="sl-card-body">
+  <form method="post" id="sms-compose-form" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-12"><label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>{{ form.name }}<div class="text-danger small">{{ form.name.errors }}</div></div>
+      <div class="col-md-6"><label class="form-label" for="{{ form.audience.id_for_label }}">{{ form.audience.label }}</label>{{ form.audience }}<div class="text-danger small">{{ form.audience.errors }}</div></div>
+      <div class="col-md-6"><label class="form-label" for="{{ form.class_level.id_for_label }}">{{ form.class_level.label }}</label>{{ form.class_level }}<div class="text-danger small">{{ form.class_level.errors }}</div></div>
+      <div class="col-12"><label class="form-label" for="sms-template-choice">{% trans "Saved template (optional)" %}</label><select id="sms-template-choice" class="form-select"><option value="">{% trans "Write a new message" %}</option>{% for template in templates %}<option value="{{ template.pk }}" data-body="{{ template.body }}">{{ template.title }}</option>{% endfor %}</select></div>
+      <div class="col-12"><label class="form-label" for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+        <div class="sms-notice mb-2 py-2 px-3"><span class="sms-status-dot"></span><div><strong>{{ school_name }}</strong><div class="sms-muted small">{% trans 'Your school name is added automatically as the first line of every SMS.' %}</div></div></div>
+        {{ form.body }}<div class="d-flex justify-content-between sms-muted mt-2"><span>{% trans "Personalize with" %} {% verbatim %}<code>{{name}}</code>, <code>{{student}}</code>, <code>{{class}}</code>, <code>{{school}}</code>{% endverbatim %}</span><span id="sms-length">0 / 480</span></div><div class="text-danger small">{{ form.body.errors }}</div></div>
+    </div>
+    <div class="sl-sms-compose-actions"><button class="btn btn-light border" type="submit" name="action" value="preview">{% trans 'Check recipients' %}</button><button class="btn btn-sl-primary" type="submit" name="action" value="queue">{% if development_mode %}{% trans "Save test campaign" %}{% else %}{% trans 'Continue to send' %}{% endif %}</button><a class="btn btn-link" href="{% url 'sms_home' %}">{% trans "Cancel" %}</a></div>
+  </form>
+</div></div></div>
+<div class="col-xl-4"><div class="sl-card"><div class="sl-card-body">
+  <h5 class="sms-section-title">{% trans "Recipient preview" %}</h5>
+  {% if preview %}<div class="sms-preview-count">{{ preview.eligible|intcomma }}</div><div class="sms-muted mb-3">{% if development_mode %}{% trans "Unique school parent numbers for testing" %}{% else %}{% trans "Unique, consenting parent numbers" %}{% endif %}</div>
+  <div class="sms-divider"></div><dl class="sms-metrics"><div><dt>{% if development_mode %}{% trans "Included without consent (test only)" %}{% else %}{% trans "Without consent" %}{% endif %}</dt><dd>{% if development_mode %}{{ preview.unconsented_included|intcomma }}{% else %}{{ preview.no_consent|intcomma }}{% endif %}</dd></div><div><dt>{% trans "Invalid numbers" %}</dt><dd>{{ preview.invalid|intcomma }}</dd></div><div><dt>{% trans "Message too long" %}</dt><dd>{{ preview.too_long|intcomma }}</dd></div><div><dt>{% trans "Duplicate numbers removed" %}</dt><dd>{{ preview.duplicates|intcomma }}</dd></div></dl>
+  <div class="sms-muted">{% if development_mode %}{% trans "This is a development list only. Nothing will be sent even if live sending is later enabled." %}{% else %}{% trans 'No SMS is sent on this screen. The next page lets you confirm and send using school credits.' %}{% endif %}</div>
+  {% if preview.recipients %}<div class="sms-divider"></div><h6 class="sms-section-title">{% trans "Sample SMS as parents will see it" %}</h6><div class="sl-card-body border rounded mb-3"><p class="sms-message mb-0">{{ preview.recipients.0.body|linebreaksbr }}</p></div><h6 class="sms-section-title">{% trans "Sample recipients" %}</h6><ul class="sms-preview-list">{% for item in preview.recipients|slice:':5' %}<li><span>{{ item.parent.full_name }}</span><span class="sms-muted">{{ item.phone }}</span></li>{% endfor %}</ul>{% endif %}
+  {% else %}<p class="sms-muted mb-3">{% trans "Use Preview audience to count parents without sending messages." %}</p>{% endif %}
+  <a class="small" href="{% url 'sms_contacts' %}">{% trans "View all parent contacts" %}</a>
+</div></div></div></div>
+<script>
+(function(){
+  const message=document.getElementById('{{ form.body.id_for_label }}'), counter=document.getElementById('sms-length'), templates=document.getElementById('sms-template-choice');
+  const schoolName='{{ school_name|escapejs }}';
+  function count(){const body=message.value.trim(), firstLine=body.split(/\r?\n/)[0].trim();const prefixed=body && firstLine.toLocaleLowerCase()!==schoolName.toLocaleLowerCase()?schoolName+'\n'+body:body;counter.textContent=prefixed.length+' / 480';}
+  message.addEventListener('input',count);count();
+  templates.addEventListener('change',function(){const option=this.selectedOptions[0];if(option && option.dataset.body){message.value=option.dataset.body;count();}});
+})();
+</script>
+{% endblock %}

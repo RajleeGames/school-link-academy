@@ -1,0 +1,19 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'New support request' %} | School Link Academy{% endblock %}
+{% block page_title %}{% trans 'New support request' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Describe the problem so the School Link team can assist your school.' %}{% endblock %}
+{% block content %}
+<div class="sl-help-form-wrap">
+  <a class="sl-help-back" href="{% url 'school_help_center' %}">← {% trans 'Back to Help Center' %}</a>
+  <div class="sl-card sl-help-form-card">
+    <h2>{% trans 'What happened?' %}</h2>
+    <p class="sl-help-small-note">{% trans 'The request is saved privately inside School Link and appears in the School Link support inbox. No external message is sent automatically.' %}</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+      <div class="sl-help-form-actions"><a href="{% url 'school_help_center' %}" class="btn btn-light border">{% trans 'Cancel' %}</a><button type="submit" class="btn btn-sl-primary">{% trans 'Send request' %}</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

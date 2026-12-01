@@ -1,0 +1,35 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Class Billing' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Class Invoice Generator' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Issue invoices to students by class, academic year, and term.' %}{% endblock %}
+{% block content %}
+<div class="sl-phase17-step-grid sl-phase17-billing-grid">
+  <section class="sl-card"><div class="sl-card-body">
+    <span class="sl-phase17-kicker">{% trans 'CLASS BILLING' %}</span>
+    <h2 class="h5 mb-2">{% trans 'Generate student invoices' %}</h2>
+    <p class="text-muted small">{% trans 'Only active students in the selected class are billed. The system skips students who already have an invoice for the same year and term, keeping existing payments and discounts untouched.' %}</p>
+    <form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+      {% for field in form %}
+        {% if field.name == 'confirm' %}
+          <div class="form-check mb-3">{{ field }}<label class="form-check-label small" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field.errors }}</div>
+        {% else %}
+          <div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+        {% endif %}
+      {% endfor %}
+      <button type="submit" class="btn btn-sl-primary">{% trans 'Generate missing invoices' %}</button>
+      <a href="{% url 'invoice_list' %}" class="btn btn-light border">{% trans 'View invoices' %}</a>
+    </form>
+  </div></section>
+  <aside class="sl-card"><div class="sl-card-body">
+    <h2 class="h6 mb-2">{% trans 'How billing works' %}</h2>
+    <ol class="small text-muted ps-3 mb-3">
+      <li class="mb-2">{% trans 'Create fee categories and fee structures for the class and academic year.' %}</li>
+      <li class="mb-2">{% trans 'Choose the period and due date. Term-specific fees take precedence over yearly defaults of the same category.' %}</li>
+      <li class="mb-2">{% blocktrans with limit=batch_limit %}Up to {{ limit }} new invoices are generated per run. Repeat if more remain.{% endblocktrans %}</li>
+      <li>{% trans 'Existing invoices are never reset or overwritten. Payments are recorded separately.' %}</li>
+    </ol>
+    <a class="btn btn-light border w-100" href="{% url 'fee_structure_list' %}">{% trans 'Review fee structures' %}</a>
+  </div></aside>
+</div>
+{% endblock %}

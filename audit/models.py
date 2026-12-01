@@ -1,9 +1,13 @@
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from schools.tenancy import SchoolScopedManager
 
 
 class AuditLog(models.Model):
+    school = models.ForeignKey("schools.SchoolProfile", on_delete=models.PROTECT, null=True, blank=True, editable=False, related_name="audit_events")
+    objects = SchoolScopedManager()
+    all_objects = models.Manager()
     ACTION_CHOICES = [
         ("create", "Create"),
         ("update", "Update"),

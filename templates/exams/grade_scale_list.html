@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Grading System | School Link{% endblock %}
+{% block title %}{% trans 'Grading System | School Link' %}{% endblock %}
 
-{% block page_title %}Grading System{% endblock %}
-{% block page_subtitle %}Configure score ranges, grades, points, and remarks.{% endblock %}
+{% block page_title %}{% trans 'Grading System' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Configure score ranges, grades, points, and remarks.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,41 +13,41 @@
     <div class="col-lg-4">
       <div class="sl-card">
         <div class="sl-card-body">
-          <h5 class="fw-bold mb-3">Add Grade</h5>
+          <h5 class="fw-bold mb-3">{% trans 'Add Grade' %}</h5>
 
           <form method="post">
             {% csrf_token %}
 
             <div class="row g-2">
               <div class="col-md-6">
-                <label class="form-label small fw-bold">Grade</label>
+                <label class="form-label small fw-bold">{% trans 'Grade' %}</label>
                 {{ form.grade }}
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-bold">Points</label>
+                <label class="form-label small fw-bold">{% trans 'Points' %}</label>
                 {{ form.points }}
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-bold">Min Score</label>
+                <label class="form-label small fw-bold">{% trans 'Min Score' %}</label>
                 {{ form.min_score }}
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-bold">Max Score</label>
+                <label class="form-label small fw-bold">{% trans 'Max Score' %}</label>
                 {{ form.max_score }}
               </div>
 
               <div class="col-12">
-                <label class="form-label small fw-bold">Remark</label>
+                <label class="form-label small fw-bold">{% trans 'Remark' %}</label>
                 {{ form.remark }}
               </div>
 
               <div class="col-12">
                 <div class="form-check mb-3">
                   {{ form.is_active }}
-                  <label class="form-check-label small fw-bold">Active</label>
+                  <label class="form-check-label small fw-bold">{% trans 'Active' %}</label>
                 </div>
               </div>
             </div>
@@ -55,7 +56,7 @@
               <div class="alert alert-danger small">{{ form.errors }}</div>
             {% endif %}
 
-            <button class="btn btn-sl-primary w-100">Save Grade</button>
+            <button class="btn btn-sl-primary w-100">{% trans 'Save Grade' %}</button>
           </form>
         </div>
       </div>
@@ -65,20 +66,20 @@
   <div class="{% if 'exams.manage' in current_user_permissions %}col-lg-8{% else %}col-12{% endif %}">
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Grade Scale</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Grade Scale' %}</h5>
 
         <div class="table-responsive">
           <table class="table align-middle">
             <thead>
               <tr>
-                <th>Grade</th>
-                <th>Min</th>
-                <th>Max</th>
-                <th>Points</th>
-                <th>Remark</th>
-                <th>Status</th>
+                <th>{% trans 'Grade' %}</th>
+                <th>{% trans 'Min' %}</th>
+                <th>{% trans 'Max' %}</th>
+                <th>{% trans 'Points' %}</th>
+                <th>{% trans 'Remark' %}</th>
+                <th>{% trans 'Status' %}</th>
                 {% if "exams.manage" in current_user_permissions %}
-                  <th class="text-end">Action</th>
+                  <th class="text-end">{% trans 'Action' %}</th>
                 {% endif %}
               </tr>
             </thead>
@@ -93,9 +94,9 @@
                   <td>{{ grade.remark|default:"-" }}</td>
                   <td>
                     {% if grade.is_active %}
-                      <span class="badge badge-soft-success">Active</span>
+                      <span class="badge badge-soft-success">{% trans 'Active' %}</span>
                     {% else %}
-                      <span class="badge badge-soft-danger">Inactive</span>
+                      <span class="badge badge-soft-danger">{% trans 'Inactive' %}</span>
                     {% endif %}
                   </td>
 
@@ -103,7 +104,7 @@
                     <td class="text-end">
                       <div class="d-inline-flex gap-1">
                         <a href="{% url 'grade_scale_update' grade.pk %}" class="btn btn-light border btn-sm">
-                          Edit
+                          {% trans 'Edit' %}
                         </a>
 
                         <form method="post"
@@ -111,7 +112,7 @@
                               onsubmit="return confirm('Delete this grade scale? Only delete if it was created by mistake.');">
                           {% csrf_token %}
                           <button class="btn btn-outline-danger btn-sm">
-                            Delete
+                            {% trans 'Delete' %}
                           </button>
                         </form>
                       </div>
@@ -121,7 +122,7 @@
               {% empty %}
                 <tr>
                   <td colspan="7" class="text-center text-muted py-4">
-                    No grades created yet.
+                    {% trans 'No grades created yet.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -130,7 +131,7 @@
         </div>
 
         <div class="alert alert-info small mt-3 mb-0">
-          Example Tanzania style: A = 75-100, B = 65-74, C = 45-64, D = 30-44, F = 0-29.
+          {% trans 'Example Tanzania style: A = 75-100, B = 65-74, C = 45-64, D = 30-44, F = 0-29.' %}
         </div>
       </div>
     </div>

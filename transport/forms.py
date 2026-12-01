@@ -1,4 +1,5 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 
 from .models import (
     Driver,
@@ -9,7 +10,7 @@ from .models import (
 )
 
 
-class VehicleForm(forms.ModelForm):
+class VehicleForm(TenantModelForm):
     class Meta:
         model = Vehicle
         fields = [
@@ -48,7 +49,7 @@ class VehicleForm(forms.ModelForm):
         }
 
 
-class DriverForm(forms.ModelForm):
+class DriverForm(TenantModelForm):
     class Meta:
         model = Driver
         fields = [
@@ -82,7 +83,7 @@ class DriverForm(forms.ModelForm):
         }
 
 
-class TransportRouteForm(forms.ModelForm):
+class TransportRouteForm(TenantModelForm):
     class Meta:
         model = TransportRoute
         fields = [
@@ -144,7 +145,7 @@ class TransportRouteForm(forms.ModelForm):
             self.fields["driver"].empty_label = "Search / select driver"
 
 
-class StudentTransportAssignmentForm(forms.ModelForm):
+class StudentTransportAssignmentForm(TenantModelForm):
     class Meta:
         model = StudentTransportAssignment
         fields = [
@@ -206,7 +207,7 @@ class StudentTransportAssignmentForm(forms.ModelForm):
             self.fields["route"].empty_label = "Search / select route"
 
 
-class TripLogForm(forms.ModelForm):
+class TripLogForm(TenantModelForm):
     class Meta:
         model = TripLog
         fields = [

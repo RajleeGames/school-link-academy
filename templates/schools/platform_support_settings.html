@@ -1,0 +1,6 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'School Link Support Contacts' %}{% endblock %}
+{% block page_title %}{% trans 'School Link Support Contacts' %}{% endblock %}
+{% block page_subtitle %}{% trans 'These are shown only to authorized school administrators and head teachers.' %}{% endblock %}
+{% block content %}<div class="sl-help-form-wrap"><a href="{% url 'platform_support_inbox' %}" class="sl-help-back">← {% trans 'Back to support inbox' %}</a><div class="sl-card sl-help-form-card"><h2>{% trans 'Contact details' %}</h2><p class="sl-help-small-note">{% trans 'Enter your official School Link phone, WhatsApp, and email. Leave unavailable channels empty. Saving changes only the directory; it does not send messages.' %}</p><form method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}</div>{% endfor %}<div class="sl-help-form-actions"><button type="submit" class="btn btn-sl-primary">{% trans 'Save support details' %}</button></div></form></div></div>{% endblock %}

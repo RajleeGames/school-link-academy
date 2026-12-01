@@ -1,13 +1,17 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.utils import timezone
 
 
-class ExpenseCategory(models.Model):
-    name = models.CharField(max_length=120, unique=True)
+class ExpenseCategory(SchoolScopedModel):
+    name = models.CharField(max_length=120, unique=False)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_expens_expenseca_name'),
+        ]
         ordering = ["name"]
         verbose_name_plural = "Expense Categories"
 
@@ -15,7 +19,7 @@ class ExpenseCategory(models.Model):
         return self.name
 
 
-class Expense(models.Model):
+class Expense(SchoolScopedModel):
     PAYMENT_METHOD_CHOICES = [
         ("cash", "Cash"),
         ("bank", "Bank"),
@@ -35,7 +39,7 @@ class Expense(models.Model):
         on_delete=models.PROTECT,
         related_name="expenses"
     )
-    expense_number = models.CharField(max_length=50, unique=True)
+    expense_number = models.CharField(max_length=50, unique=False)
     title = models.CharField(max_length=180)
     description = models.TextField(blank=True)
 
@@ -67,6 +71,9 @@ class Expense(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'expense_number'], name='sl_uq_expens_expense_expense_'),
+        ]
         ordering = ["-expense_date", "-id"]
 
     def __str__(self):

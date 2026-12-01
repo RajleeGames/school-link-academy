@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
 {% block page_title %}{{ title }}{% endblock %}
-{% block page_subtitle %}Fill the branch details and save changes.{% endblock %}
+{% block page_subtitle %}{% trans 'Fill the branch details and save changes.' %}{% endblock %}
 
 {% block content %}
 
@@ -50,7 +51,7 @@
           {% endif %}
 
           <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
-            <a href="{% url 'school_branch_list' %}" class="btn btn-light border btn-sm">Cancel</a>
+            <a href="{% url 'school_branch_list' %}" class="btn btn-light border btn-sm">{% trans 'Cancel' %}</a>
             <button type="submit" class="btn btn-sl-primary btn-sm">{{ button_text }}</button>
           </div>
         </form>

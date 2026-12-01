@@ -1,4 +1,6 @@
 from django import forms
+from academics.models import AcademicYear, ClassLevel, Term
+from schools.form_mixins import TenantModelForm
 from .models import StudentInvoiceItem
 from .models import (
     FeeCategory,
@@ -9,7 +11,7 @@ from .models import (
 )
 
 
-class FeeCategoryForm(forms.ModelForm):
+class FeeCategoryForm(TenantModelForm):
     class Meta:
         model = FeeCategory
         fields = ["name", "description", "is_active"]
@@ -29,7 +31,37 @@ class FeeCategoryForm(forms.ModelForm):
         }
 
 
-class FeeStructureForm(forms.ModelForm):
+class InvoiceBatchForm(forms.Form):
+    """Explicit school-scoped selection for safe class-wide fee invoicing."""
+
+    class_level = forms.ModelChoiceField(queryset=ClassLevel.objects.none(),
+        widget=forms.Select(attrs={"class": "form-select sl-search-select"}), label="Class")
+    academic_year = forms.ModelChoiceField(queryset=AcademicYear.objects.none(),
+        widget=forms.Select(attrs={"class": "form-select"}), label="Academic year")
+    term = forms.ModelChoiceField(queryset=Term.objects.none(), required=False,
+        widget=forms.Select(attrs={"class": "form-select"}), label="Term / semester")
+    due_date = forms.DateField(required=True, label="Payment due date",
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}))
+    confirm = forms.BooleanField(label="Generate invoices only for students without a bill for this year and term",
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
+
+    def __init__(self, *args, school=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if school is None:
+            return
+        self.fields["class_level"].queryset = ClassLevel.objects.filter(school=school, is_active=True)
+        self.fields["academic_year"].queryset = AcademicYear.objects.filter(school=school)
+        self.fields["term"].queryset = Term.objects.filter(school=school).select_related("academic_year")
+
+    def clean(self):
+        values = super().clean()
+        year, term = values.get("academic_year"), values.get("term")
+        if term and year and term.academic_year_id != year.pk:
+            self.add_error("term", "This term does not belong to the selected academic year.")
+        return values
+
+
+class FeeStructureForm(TenantModelForm):
     class Meta:
         model = FeeStructure
         fields = [
@@ -86,8 +118,15 @@ class FeeStructureForm(forms.ModelForm):
         if "class_level" in self.fields:
             self.fields["class_level"].empty_label = "Search / select class"
 
+    def clean(self):
+        values = super().clean()
+        term, year = values.get("term"), values.get("academic_year")
+        if term and year and term.academic_year_id != year.pk:
+            self.add_error("term", "This term belongs to another academic year.")
+        return values
 
-class StudentInvoiceForm(forms.ModelForm):
+
+class StudentInvoiceForm(TenantModelForm):
     class Meta:
         model = StudentInvoice
         fields = [
@@ -153,8 +192,23 @@ class StudentInvoiceForm(forms.ModelForm):
         if "term" in self.fields:
             self.fields["term"].empty_label = "Search / select term"
 
+    def clean(self):
+        values = super().clean()
+        term, year = values.get("term"), values.get("academic_year")
+        if term and year and term.academic_year_id != year.pk:
+            self.add_error("term", "This term belongs to another academic year.")
+        if values.get("discount_amount") is not None and values["discount_amount"] < 0:
+            self.add_error("discount_amount", "Discount cannot be negative.")
+        if self.instance and self.instance.pk and self.instance.payments.exists():
+            for field in ("student", "academic_year", "term"):
+                new_value = values.get(field)
+                old_id = getattr(self.instance, f"{field}_id")
+                if field in values and (new_value.pk if new_value else None) != old_id:
+                    self.add_error(field, "Cannot change this field after a payment was recorded.")
+        return values
 
-class StudentInvoiceItemForm(forms.ModelForm):
+
+class StudentInvoiceItemForm(TenantModelForm):
     class Meta:
         model = StudentInvoiceItem
         fields = ["category", "description", "amount"]
@@ -180,7 +234,7 @@ class StudentInvoiceItemForm(forms.ModelForm):
             self.fields["category"].empty_label = "Search / select fee category"
 
 
-class FeePaymentForm(forms.ModelForm):
+class FeePaymentForm(TenantModelForm):
     class Meta:
         model = FeePayment
         fields = [
@@ -262,10 +316,43 @@ class FeePaymentForm(forms.ModelForm):
 
         invoice = cleaned_data.get("invoice")
         fee_item = cleaned_data.get("fee_item")
+        amount = cleaned_data.get("amount")
+        status = cleaned_data.get("status")
 
         if invoice and fee_item and fee_item.invoice_id != invoice.id:
             raise forms.ValidationError(
                 "Selected fee item does not belong to the selected invoice."
             )
+
+        if invoice and invoice.status == "cancelled" and status != "cancelled":
+            self.add_error("invoice", "Cancelled invoices cannot receive payments.")
+
+        if amount is not None and amount <= 0:
+            self.add_error("amount", "Payment must be greater than zero.")
+
+        if invoice and amount is not None and amount > 0 and status != "cancelled":
+            # Include the current confirmed payment when editing it so users
+            # may correct it without receiving a false overpayment error.
+            available = invoice.balance
+            old = self.instance if self.instance and self.instance.pk else None
+            if old and old.invoice_id == invoice.pk and old.status == "confirmed":
+                available += old.amount
+            if amount > available:
+                self.add_error("amount", f"Amount exceeds the invoice's available balance (TZS {available:,.0f}).")
+            if fee_item:
+                from .utils import get_fee_item_balance
+                item_available = get_fee_item_balance(
+                    fee_item, exclude_payment=old if old and old.fee_item_id == fee_item.pk else None,
+                )
+                if amount > item_available:
+                    self.add_error("amount", f"Amount exceeds the fee item's available balance (TZS {item_available:,.0f}).")
+
+        receipt = cleaned_data.get("receipt_number")
+        if receipt:
+            duplicate = FeePayment.objects.filter(receipt_number__iexact=receipt)
+            if self.instance and self.instance.pk:
+                duplicate = duplicate.exclude(pk=self.instance.pk)
+            if duplicate.exists():
+                self.add_error("receipt_number", "This receipt number already exists for this school.")
 
         return cleaned_data

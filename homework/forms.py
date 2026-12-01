@@ -1,8 +1,9 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 from .models import Homework, HomeworkSubmission
 
 
-class HomeworkForm(forms.ModelForm):
+class HomeworkForm(TenantModelForm):
     class Meta:
         model = Homework
         fields = [
@@ -51,7 +52,7 @@ class HomeworkForm(forms.ModelForm):
         }
 
 
-class HomeworkSubmissionForm(forms.ModelForm):
+class HomeworkSubmissionForm(TenantModelForm):
     class Meta:
         model = HomeworkSubmission
         fields = [

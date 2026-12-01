@@ -1,0 +1,33 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Get Started' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'School Setup Checklist' %}{% endblock %}
+{% block page_subtitle %}{% trans 'A practical guide to preparing your school for its first day.' %}{% endblock %}
+{% block content %}
+<section class="sl-card mb-3"><div class="sl-card-body">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><span class="sl-phase17-kicker">{% trans 'SCHOOL LAUNCH' %}</span>
+      <h2 class="h4 mb-1">{{ request.school.name }}</h2>
+      <p class="text-muted mb-0">{% trans 'Complete each step in order. Your existing data is always preserved.' %}</p>
+    </div>
+    <div class="sl-phase17-progress"><strong>{{ completed }} / {{ total }}</strong><small>{% trans 'steps complete' %}</small></div>
+  </div>
+  <div class="progress mt-3" style="height:8px"><div class="progress-bar bg-success" role="progressbar" style="width:{% widthratio completed total 100 %}%" aria-valuenow="{{ completed }}" aria-valuemin="0" aria-valuemax="{{ total }}"></div></div>
+</div></section>
+<div class="sl-phase17-step-grid">
+  {% for step in steps %}
+  <article class="sl-card sl-phase17-step"><div class="sl-card-body">
+    <div class="d-flex gap-3 align-items-start">
+      <span class="sl-phase17-step-number {% if step.done %}is-done{% endif %}">{% if step.done %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+      <div class="flex-grow-1" style="min-width:0">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1"><h3 class="h6 mb-0">{% trans step.title %}</h3><span class="badge {% if step.done %}bg-success-subtle text-success{% else %}bg-warning-subtle text-dark{% endif %}">{% if step.done %}{% trans 'Ready' %}{% else %}{% trans 'To do' %}{% endif %}</span></div>
+        <p class="text-muted small mb-2">{% trans step.description %}</p>
+        <div class="small mb-2">{{ step.count }} {% trans 'records' %}</div>
+        <a href="{% url step.url %}" class="btn btn-sm btn-light border">{% trans 'Open' %} →</a>
+      </div>
+    </div>
+  </div></article>
+  {% endfor %}
+</div>
+{% if students_without_parent_login %}<div class="alert alert-warning mt-3">{{ students_without_parent_login }} {% trans 'student(s) have a guardian without portal login. You can create their accounts from Parents / Guardians.' %} <a href="{% url 'parent_list' %}" class="alert-link">{% trans 'View parents' %}</a></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Account Security' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Account Security' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Verify the contacts you can use to sign in and protect any changes.' %}{% endblock %}
+{% block content %}
+<div class="sl-phase19-security">
+  <header class="sl-queue-intro"><div><span class="sl-queue-eyebrow">{% trans 'PERSONAL SECURITY' %}</span><h2>{% trans 'Your verified login contacts' %}</h2><p>{% trans 'A phone number or email is accepted for login only after you verify ownership. Your existing username and password still work.' %}</p></div></header>
+  <div class="sl-phase19-security-grid">
+    <section class="sl-queue-panel">
+      <h3>{% trans 'Mobile phone' %}</h3>
+      <p>{% if phone_identity %}+{{ phone_identity.value }} <span class="sl-queue-status is-open">{% trans 'Verified' %}</span>{% else %}{% trans 'Not yet verified' %}{% endif %}</p>
+      <form method="post" class="sl-phase19-security-form">
+        {% csrf_token %}<input type="hidden" name="action" value="request"><input type="hidden" name="kind" value="phone">
+        <label for="phone-destination">{% trans 'New / current mobile number' %}</label>
+        <input class="form-control" id="phone-destination" name="destination" placeholder="0712 345 678" autocomplete="tel" required>
+        <label for="phone-password">{% trans 'Confirm your current password' %}</label>
+        <input class="form-control" id="phone-password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-sl-primary">{% trans 'Send mobile verification code' %}</button>
+      </form>
+    </section>
+    <section class="sl-queue-panel">
+      <h3>{% trans 'Email address' %}</h3>
+      <p>{% if email_identity %}{{ email_identity.value }} <span class="sl-queue-status is-open">{% trans 'Verified' %}</span>{% else %}{% trans 'Not yet verified' %}{% endif %}</p>
+      <form method="post" class="sl-phase19-security-form">
+        {% csrf_token %}<input type="hidden" name="action" value="request"><input type="hidden" name="kind" value="email">
+        <label for="email-destination">{% trans 'New / current email address' %}</label>
+        <input class="form-control" id="email-destination" name="destination" type="email" autocomplete="email" required>
+        <label for="email-password">{% trans 'Confirm your current password' %}</label>
+        <input class="form-control" id="email-password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-sl-primary">{% trans 'Send email verification code' %}</button>
+      </form>
+    </section>
+  </div>
+  <section class="sl-queue-panel">
+    <h3>{% trans 'Enter your verification code' %}</h3>
+    <p>{% trans 'Use the six-digit code delivered to your requested contact. Codes expire after five minutes and have a limited number of attempts.' %}</p>
+    <form method="post" class="sl-phase19-security-form sl-phase19-verify-form">
+      {% csrf_token %}<input type="hidden" name="action" value="verify">
+      <label for="challenge-kind">{% trans 'Contact type' %}</label>
+      <select class="form-control" id="challenge-kind" name="kind"><option value="phone">{% trans 'Mobile phone' %}</option><option value="email">{% trans 'Email address' %}</option></select>
+      <label for="challenge-code">{% trans 'Six-digit code' %}</label>
+      <input class="form-control" id="challenge-code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      <button class="btn btn-sl-primary" type="submit">{% trans 'Verify contact' %}</button>
+    </form>
+  </section>
+  <p class="sl-phase19-security-note">{% trans 'Lost your previous number or concerned about unauthorized changes? Contact your school administrator or School Link support. Never share a verification code.' %}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n humanize %}
+{% block title %}{{ heading }} | School Link{% endblock %}
+{% block page_title %}{{ heading }}{% endblock %}
+{% block page_subtitle %}{{ description }}{% endblock %}
+{% block content %}
+<div class="sl-card" style="max-width:860px;margin:0 auto"><div class="sl-card-body">
+  {% if show_plan_prices %}
+  <div class="alert alert-info small">
+    <strong>{% trans 'Monthly and annual quotations' %}</strong>
+    <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>{% trans 'Plan' %}</th><th>{% trans 'Monthly' %}</th><th>{% trans 'Annual (discounted)' %}</th></tr></thead><tbody>
+    {% for plan in available_plans %}<tr><td>{{ plan.name }}</td><td>{% if plan.requires_quote %}{% trans 'Request Quotation' %}{% else %}TZS {{ plan.monthly_price|floatformat:0|intcomma }}{% endif %}</td><td>{% if plan.requires_quote %}{% trans 'Custom annual quotation' %}{% else %}TZS {{ plan.annual_price|floatformat:0|intcomma }}{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% trans 'Leave the expiry date blank to calculate the chosen term. All receipts remain manually verified.' %}
+    <div class="mt-2 fw-semibold">{% trans 'Assigning this subscription will activate its module restrictions for this school immediately. Locked pages and direct links will return a clear access error.' %}</div>
+  </div>
+  {% endif %}
+  <form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">{% for field in form %}<div class="{% if field.field.widget.input_type == 'checkbox' %}col-12{% else %}col-md-6{% endif %}">
+      {% if field.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>{% else %}<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+    </div>{% endfor %}</div>
+    <div class="d-flex gap-2 mt-4"><button type="submit" class="btn btn-sl-primary">{% trans 'Save' %}</button><a class="btn btn-light border" href="{% if school_pk %}{% url cancel_url school_pk %}{% else %}{% url cancel_url %}{% endif %}">{% trans 'Cancel' %}</a></div>
+  </form>
+</div></div>
+{% endblock %}

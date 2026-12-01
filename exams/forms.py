@@ -1,9 +1,10 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 
 from .models import ExamType, Exam, GradeScale, ExamResult
 
 
-class ExamTypeForm(forms.ModelForm):
+class ExamTypeForm(TenantModelForm):
     class Meta:
         model = ExamType
         fields = ["name", "description", "is_active"]
@@ -24,7 +25,7 @@ class ExamTypeForm(forms.ModelForm):
         }
 
 
-class ExamForm(forms.ModelForm):
+class ExamForm(TenantModelForm):
     class Meta:
         model = Exam
         fields = [
@@ -88,7 +89,7 @@ class ExamForm(forms.ModelForm):
             self.fields["class_level"].empty_label = "Select class"
 
 
-class GradeScaleForm(forms.ModelForm):
+class GradeScaleForm(TenantModelForm):
     class Meta:
         model = GradeScale
         fields = [
@@ -132,7 +133,7 @@ class GradeScaleForm(forms.ModelForm):
         }
 
 
-class ExamResultForm(forms.ModelForm):
+class ExamResultForm(TenantModelForm):
     class Meta:
         model = ExamResult
         fields = [

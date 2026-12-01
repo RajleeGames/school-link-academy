@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Student Report | School Link{% endblock %}
+{% block title %}{% trans 'Student Report | School Link' %}{% endblock %}
 
-{% block page_title %}Student Report{% endblock %}
-{% block page_subtitle %}Printable student list by class, status, or search keyword.{% endblock %}
+{% block page_title %}{% trans 'Student Report' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Printable student list by class, status, or search keyword.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,12 +12,12 @@
   <div class="sl-card-body">
     <form method="get" class="row g-2">
       <div class="col-md-5">
-        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search student, admission no, parent, phone">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="{% trans 'Search student, admission no, parent, phone' %}">
       </div>
 
       <div class="col-md-3">
         <select name="class" class="form-select">
-          <option value="">All classes</option>
+          <option value="">{% trans 'All classes' %}</option>
           {% for class in classes %}
             <option value="{{ class.id }}" {% if class_filter == class.id|stringformat:"s" %}selected{% endif %}>
               {{ class.name }}
@@ -27,23 +28,23 @@
 
       <div class="col-md-2">
         <select name="status" class="form-select">
-          <option value="">All status</option>
-          <option value="active" {% if status_filter == "active" %}selected{% endif %}>Active</option>
-          <option value="inactive" {% if status_filter == "inactive" %}selected{% endif %}>Inactive</option>
-          <option value="graduated" {% if status_filter == "graduated" %}selected{% endif %}>Graduated</option>
-          <option value="transferred" {% if status_filter == "transferred" %}selected{% endif %}>Transferred</option>
-          <option value="suspended" {% if status_filter == "suspended" %}selected{% endif %}>Suspended</option>
+          <option value="">{% trans 'All status' %}</option>
+          <option value="active" {% if status_filter == "active" %}selected{% endif %}>{% trans 'Active' %}</option>
+          <option value="inactive" {% if status_filter == "inactive" %}selected{% endif %}>{% trans 'Inactive' %}</option>
+          <option value="graduated" {% if status_filter == "graduated" %}selected{% endif %}>{% trans 'Graduated' %}</option>
+          <option value="transferred" {% if status_filter == "transferred" %}selected{% endif %}>{% trans 'Transferred' %}</option>
+          <option value="suspended" {% if status_filter == "suspended" %}selected{% endif %}>{% trans 'Suspended' %}</option>
         </select>
       </div>
 
       <div class="col-md-2 d-flex gap-2">
-        <button class="btn btn-sl-primary w-100">Filter</button>
-        <button type="button" onclick="window.print()" class="btn btn-light border">Print</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Filter' %}</button>
+        <button type="button" onclick="window.print()" class="btn btn-light border">{% trans 'Print' %}</button>
 
-<a href="{% url 'export_student_report_excel' %}?q={{ query }}&class={{ class_filter }}&status={{ status_filter }}"
+{% if school_plan_features.advanced_reports %}<a href="{% url 'export_student_report_excel' %}?q={{ query }}&class={{ class_filter }}&status={{ status_filter }}"
    class="btn btn-light border">
-  Excel
-</a>
+  {% trans 'Excel' %}
+</a>{% endif %}
       </div>
     </form>
   </div>
@@ -51,9 +52,10 @@
 
 <div class="sl-card">
   <div class="sl-card-body">
+    {% include 'base/_print_school_header.html' %}
     <div class="report-print-head mb-3">
-      <h4 class="fw-bold mb-1">Student Report</h4>
-      <div class="small text-muted">School Link Management System</div>
+      <h4 class="fw-bold mb-1">{% trans 'Student Report' %}</h4>
+      <div class="small text-muted">{% trans 'School Link Management System' %}</div>
     </div>
 
     <div class="table-responsive">
@@ -61,13 +63,13 @@
         <thead>
           <tr>
             <th>#</th>
-            <th>Admission No</th>
-            <th>Student</th>
-            <th>Gender</th>
-            <th>Class</th>
-            <th>Parent</th>
-            <th>Phone</th>
-            <th>Status</th>
+            <th>{% trans 'Admission No' %}</th>
+            <th>{% trans 'Student' %}</th>
+            <th>{% trans 'Gender' %}</th>
+            <th>{% trans 'Class' %}</th>
+            <th>{% trans 'Parent' %}</th>
+            <th>{% trans 'Phone' %}</th>
+            <th>{% trans 'Status' %}</th>
           </tr>
         </thead>
 
@@ -90,7 +92,7 @@
             </tr>
           {% empty %}
             <tr>
-              <td colspan="8" class="text-center text-muted py-4">No students found.</td>
+              <td colspan="8" class="text-center text-muted py-4">{% trans 'No students found.' %}</td>
             </tr>
           {% endfor %}
         </tbody>

@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Bulk Marks Entry | School Link{% endblock %}
+{% block title %}{% trans 'Bulk Marks Entry | School Link' %}{% endblock %}
 
-{% block page_title %}Bulk Marks Entry{% endblock %}
-{% block page_subtitle %}Choose exam and subject, then enter or update marks for all students in that exam class.{% endblock %}
+{% block page_title %}{% trans 'Bulk Marks Entry' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Choose exam and subject, then enter or update marks for all students in that exam class.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,9 +12,9 @@
   <div class="sl-card-body">
     <form method="get" class="row g-2">
       <div class="col-md-5">
-        <label class="form-label small fw-bold">Exam</label>
+        <label class="form-label small fw-bold">{% trans 'Exam' %}</label>
         <select name="exam" class="form-select" required>
-          <option value="">Choose exam</option>
+          <option value="">{% trans 'Choose exam' %}</option>
           {% for exam in exams %}
             <option value="{{ exam.id }}" {% if selected_exam_id == exam.id|stringformat:"s" %}selected{% endif %}>
               {{ exam.name }} - {{ exam.class_level.name }}
@@ -23,9 +24,9 @@
       </div>
 
       <div class="col-md-5">
-        <label class="form-label small fw-bold">Subject</label>
+        <label class="form-label small fw-bold">{% trans 'Subject' %}</label>
         <select name="subject" class="form-select" required>
-          <option value="">Choose subject</option>
+          <option value="">{% trans 'Choose subject' %}</option>
           {% for subject in subjects %}
             <option value="{{ subject.id }}" {% if selected_subject_id == subject.id|stringformat:"s" %}selected{% endif %}>
               {{ subject.name }}{% if subject.code %} - {{ subject.code }}{% endif %}
@@ -35,7 +36,7 @@
       </div>
 
       <div class="col-md-2 d-flex align-items-end">
-        <button class="btn btn-sl-primary w-100">Load</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Load' %}</button>
       </div>
     </form>
   </div>
@@ -59,7 +60,7 @@
           </div>
 
           <button class="btn btn-sl-primary btn-sm" type="submit">
-            Save Marks
+            {% trans 'Save Marks' %}
           </button>
         </div>
 
@@ -68,12 +69,12 @@
             <thead>
               <tr>
                 <th style="width: 45px;">#</th>
-                <th>Student</th>
-                <th>Admission No</th>
-                <th>Class</th>
-                <th style="width: 150px;">Marks</th>
-                <th>Grade</th>
-                <th>Remark</th>
+                <th>{% trans 'Student' %}</th>
+                <th>{% trans 'Admission No' %}</th>
+                <th>{% trans 'Class' %}</th>
+                <th style="width: 150px;">{% trans 'Marks' %}</th>
+                <th>{% trans 'Grade' %}</th>
+                <th>{% trans 'Remark' %}</th>
               </tr>
             </thead>
 
@@ -121,7 +122,7 @@
               {% empty %}
                 <tr>
                   <td colspan="7" class="text-center text-muted py-4">
-                    No active students found for this exam class.
+                    {% trans 'No active students found for this exam class.' %}
                   </td>
                 </tr>
               {% endfor %}
@@ -131,7 +132,7 @@
 
         {% if student_rows %}
           <div class="d-flex justify-content-end mt-3">
-            <button class="btn btn-sl-primary">Save Marks</button>
+            <button class="btn btn-sl-primary">{% trans 'Save Marks' %}</button>
           </div>
         {% endif %}
       </div>

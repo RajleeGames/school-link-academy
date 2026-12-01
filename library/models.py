@@ -1,14 +1,18 @@
+from schools.tenancy import SchoolScopedModel
 from django.db import models
 from django.utils import timezone
 
 from students.models import Student
 
 
-class BookCategory(models.Model):
-    name = models.CharField(max_length=120, unique=True)
+class BookCategory(SchoolScopedModel):
+    name = models.CharField(max_length=120, unique=False)
     description = models.TextField(blank=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_librar_bookcateg_name'),
+        ]
         ordering = ["name"]
         verbose_name_plural = "Book Categories"
 
@@ -16,7 +20,7 @@ class BookCategory(models.Model):
         return self.name
 
 
-class Book(models.Model):
+class Book(SchoolScopedModel):
     STATUS_CHOICES = [
         ("available", "Available"),
         ("unavailable", "Unavailable"),
@@ -38,7 +42,7 @@ class Book(models.Model):
     publisher = models.CharField(max_length=150, blank=True)
     isbn = models.CharField(max_length=80, blank=True)
 
-    book_code = models.CharField(max_length=80, unique=True)
+    book_code = models.CharField(max_length=80, unique=False)
     shelf_location = models.CharField(max_length=100, blank=True)
 
     total_copies = models.PositiveIntegerField(default=1)
@@ -61,6 +65,9 @@ class Book(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'book_code'], name='sl_uq_librar_book_book_cod'),
+        ]
         ordering = ["title"]
 
     def __str__(self):
@@ -71,7 +78,7 @@ class Book(models.Model):
         return self.status == "available" and self.available_copies > 0
 
 
-class BorrowRecord(models.Model):
+class BorrowRecord(SchoolScopedModel):
     STATUS_CHOICES = [
         ("borrowed", "Borrowed"),
         ("returned", "Returned"),

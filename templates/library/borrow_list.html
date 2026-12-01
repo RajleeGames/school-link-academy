@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Borrow Records | School Link{% endblock %}
+{% block title %}{% trans 'Borrow Records | School Link' %}{% endblock %}
 
-{% block page_title %}Borrow Records{% endblock %}
-{% block page_subtitle %}Track issued books, due dates, returns, overdue books, and fines.{% endblock %}
+{% block page_title %}{% trans 'Borrow Records' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Track issued books, due dates, returns, overdue books, and fines.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,13 +13,13 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Borrow Records</h5>
-        <div class="small text-muted">All issued books and their return status.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Borrow Records' %}</h5>
+        <div class="small text-muted">{% trans 'All issued books and their return status.' %}</div>
       </div>
 
       {% if "library.manage" in current_user_permissions %}
         <a href="{% url 'borrow_create' %}" class="btn btn-sl-primary btn-sm">
-          + Borrow Book
+          {% trans '+ Borrow Book' %}
         </a>
       {% endif %}
     </div>
@@ -33,23 +34,23 @@
                name="search"
                value="{{ search }}"
                class="form-control form-control-sm"
-               placeholder="Search book, book code, student name, or admission number...">
+               placeholder="{% trans 'Search book, book code, student name, or admission number...' %}">
       </div>
 
       <div class="col-md-2">
         <select name="status" class="form-select form-select-sm">
-          <option value="">All Status</option>
-          <option value="borrowed" {% if selected_status == "borrowed" %}selected{% endif %}>Borrowed</option>
-          <option value="returned" {% if selected_status == "returned" %}selected{% endif %}>Returned</option>
-          <option value="overdue" {% if selected_status == "overdue" %}selected{% endif %}>Overdue</option>
-          <option value="lost" {% if selected_status == "lost" %}selected{% endif %}>Lost</option>
-          <option value="damaged" {% if selected_status == "damaged" %}selected{% endif %}>Damaged</option>
+          <option value="">{% trans 'All Status' %}</option>
+          <option value="borrowed" {% if selected_status == "borrowed" %}selected{% endif %}>{% trans 'Borrowed' %}</option>
+          <option value="returned" {% if selected_status == "returned" %}selected{% endif %}>{% trans 'Returned' %}</option>
+          <option value="overdue" {% if selected_status == "overdue" %}selected{% endif %}>{% trans 'Overdue' %}</option>
+          <option value="lost" {% if selected_status == "lost" %}selected{% endif %}>{% trans 'Lost' %}</option>
+          <option value="damaged" {% if selected_status == "damaged" %}selected{% endif %}>{% trans 'Damaged' %}</option>
         </select>
       </div>
 
       <div class="col-md-2">
         <button type="submit" class="btn btn-dark btn-sm w-100">
-          Filter
+          {% trans 'Filter' %}
         </button>
       </div>
     </form>
@@ -62,13 +63,13 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Book</th>
-            <th>Student</th>
-            <th>Borrowed</th>
-            <th>Due Date</th>
-            <th>Status</th>
-            <th>Fine</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Book' %}</th>
+            <th>{% trans 'Student' %}</th>
+            <th>{% trans 'Borrowed' %}</th>
+            <th>{% trans 'Due Date' %}</th>
+            <th>{% trans 'Status' %}</th>
+            <th>{% trans 'Fine' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -85,7 +86,7 @@
                   <div class="fw-semibold">{{ record.student.full_name }}</div>
                   <div class="small text-muted">{{ record.student.admission_number }}</div>
                 {% else %}
-                  <span class="text-muted">Unknown Student</span>
+                  <span class="text-muted">{% trans 'Unknown Student' %}</span>
                 {% endif %}
               </td>
 
@@ -95,7 +96,7 @@
                 {{ record.due_date }}
                 {% if record.is_overdue %}
                   <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">
-                    Late
+                    {% trans 'Late' %}
                   </span>
                 {% endif %}
               </td>
@@ -103,11 +104,11 @@
               <td>
                 {% if record.status == "returned" %}
                   <span class="badge bg-success-subtle text-success border border-success-subtle">
-                    Returned
+                    {% trans 'Returned' %}
                   </span>
                 {% elif record.is_overdue %}
                   <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                    Overdue
+                    {% trans 'Overdue' %}
                   </span>
                 {% else %}
                   <span class="badge bg-light text-dark border">
@@ -121,12 +122,12 @@
               <td class="text-end">
                 <div class="d-inline-flex gap-1">
                   <a href="{% url 'borrow_detail' record.pk %}" class="btn btn-light border btn-sm">
-                    View
+                    {% trans 'View' %}
                   </a>
 
                   {% if "library.manage" in current_user_permissions %}
                     <a href="{% url 'borrow_return' record.pk %}" class="btn btn-light border btn-sm">
-                      Update
+                      {% trans 'Update' %}
                     </a>
 
                     <form method="post"
@@ -134,7 +135,7 @@
                           onsubmit="return confirm('Delete this borrow record? If still borrowed, the copy will be restored.');">
                       {% csrf_token %}
                       <button class="btn btn-outline-danger btn-sm">
-                        Delete
+                        {% trans 'Delete' %}
                       </button>
                     </form>
                   {% endif %}
@@ -144,7 +145,7 @@
           {% empty %}
             <tr>
               <td colspan="7" class="text-center text-muted py-4">
-                No borrow records found.
+                {% trans 'No borrow records found.' %}
               </td>
             </tr>
           {% endfor %}
@@ -153,7 +154,7 @@
     </div>
 
     <div class="alert alert-info small mt-3 mb-0">
-      If you delete a record that is still borrowed, the available book copy is restored automatically.
+      {% trans 'If you delete a record that is still borrowed, the available book copy is restored automatically.' %}
     </div>
   </div>
 </div>

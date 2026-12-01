@@ -1,0 +1,35 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'School Applications' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'School Applications' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Review requests before creating any administrator account.' %}{% endblock %}
+{% block content %}
+<div class="sl-queue-intro"><div><span class="sl-queue-eyebrow">{% trans 'SCHOOL LINK ONBOARDING' %}</span><h2>{% trans 'School Applications' %}</h2><p>{% trans 'Review school and contact details. Every approval requires independent verification.' %}</p></div></div>
+<div class="sl-queue-metrics sl-queue-metrics-four">
+  <div class="sl-queue-metric"><span>{% trans 'All applications' %}</span><strong>{{ applications_total }}</strong></div>
+  <div class="sl-queue-metric sl-queue-metric-attention"><span>{% trans 'Awaiting review' %}</span><strong>{{ applications_pending }}</strong></div>
+  <div class="sl-queue-metric"><span>{% trans 'Approved' %}</span><strong>{{ applications_approved }}</strong></div>
+  <div class="sl-queue-metric"><span>{% trans 'Declined' %}</span><strong>{{ applications_declined }}</strong></div>
+</div>
+<section class="sl-queue-panel">
+  <div class="sl-queue-panel-heading"><div><h3>{% trans 'Applications' %}</h3><p>{% trans 'Search by school, contact person, email, phone or requested username.' %}</p></div><span class="sl-queue-results">{{ applications.paginator.count }} {% trans 'results' %}</span></div>
+  <form method="get" class="sl-queue-search" role="search"><input type="hidden" name="status" value="{{ status }}"><label class="visually-hidden" for="applications-search">{% trans 'Search school applications' %}</label><input type="search" class="form-control" id="applications-search" name="q" maxlength="100" value="{{ query }}" placeholder="{% trans 'School, applicant, email or phone' %}"><button type="submit" class="btn btn-sl-primary">{% trans 'Search' %}</button>{% if query %}<a href="?status={{ status }}" class="sl-queue-clear">{% trans 'Clear' %}</a>{% endif %}</form>
+  <nav class="sl-queue-filters" aria-label="{% trans 'Application status' %}">
+    <a class="{% if status == 'pending' %}is-active{% endif %}" href="?status=pending&q={{ query|urlencode }}">{% trans 'Pending' %} <span>{{ applications_pending }}</span></a>
+    <a class="{% if status == 'approved' %}is-active{% endif %}" href="?status=approved&q={{ query|urlencode }}">{% trans 'Approved' %} <span>{{ applications_approved }}</span></a>
+    <a class="{% if status == 'declined' %}is-active{% endif %}" href="?status=declined&q={{ query|urlencode }}">{% trans 'Declined' %} <span>{{ applications_declined }}</span></a>
+    <a class="{% if status == 'all' %}is-active{% endif %}" href="?status=all&q={{ query|urlencode }}">{% trans 'All' %} <span>{{ applications_total }}</span></a>
+  </nav>
+  <div class="sl-queue-list">
+    {% for app in applications %}
+    <article class="sl-queue-application">
+      <span class="sl-queue-avatar sl-queue-avatar-school" aria-hidden="true">{{ app.school_name|first|upper }}</span>
+      <div class="sl-queue-application-main"><strong>{{ app.school_name }}</strong><span>{{ app.school_email }}</span><small>{{ app.contact_name }} · {{ app.contact_phone }} · {{ app.contact_email }}</small></div>
+      <div class="sl-queue-application-meta"><span class="sl-queue-status {% if app.status == 'pending' %}is-pending{% elif app.status == 'approved' %}is-open{% else %}is-closed{% endif %}">{{ app.get_status_display }}</span><time>{{ app.created_at|date:'d M Y H:i' }}</time></div>
+      <a class="sl-queue-review-link" href="{% url 'platform_application_review' app.pk %}">{% if app.status == 'pending' %}{% trans 'Review' %}{% else %}{% trans 'View' %}{% endif %} →</a>
+    </article>
+    {% empty %}<div class="sl-queue-empty"><strong>{% if status == 'pending' and not query %}{% trans 'No pending applications' %}{% else %}{% trans 'No matching applications' %}{% endif %}</strong><p>{% trans 'New school requests will appear here. You can also search or view other statuses.' %}</p></div>{% endfor %}
+  </div>
+  {% if applications.paginator.num_pages > 1 %}<nav class="sl-queue-pagination" aria-label="{% trans 'Pages' %}"><span>{% blocktrans with first=applications.start_index last=applications.end_index count=applications.paginator.count %}Showing {{ first }}–{{ last }} of {{ count }}{% endblocktrans %}</span><div>{% if applications.has_previous %}<a href="?status={{ status }}&q={{ query|urlencode }}&page={{ applications.previous_page_number }}">← {% trans 'Previous' %}</a>{% endif %}<span>{% blocktrans with current=applications.number total=applications.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}</span>{% if applications.has_next %}<a href="?status={{ status }}&q={{ query|urlencode }}&page={{ applications.next_page_number }}">{% trans 'Next' %} →</a>{% endif %}</div></nav>{% endif %}
+</section>
+{% endblock %}

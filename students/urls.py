@@ -11,5 +11,7 @@ urlpatterns = [
 
     path("parents/", views.parent_list, name="parent_list"),
     path("parents/add/", views.parent_create, name="parent_create"),
+    path("parents/quick-add/", views.parent_create_inline, name="parent_create_inline"),
     path("parents/<int:pk>/edit/", views.parent_update, name="parent_update"),
+    path("parents/<int:pk>/students/", views.parent_students_manage, name="parent_students_manage"),
 ]

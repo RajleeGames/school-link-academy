@@ -1,0 +1,38 @@
+{% extends "base/dashboard_base.html" %}
+{% load i18n humanize %}
+{% block title %}{{ campaign.name }} | School Link{% endblock %}
+{% block page_title %}{{ campaign.name }}{% endblock %}
+{% block page_subtitle %}{% trans "Campaign recipients and provider-submission status." %}{% endblock %}
+{% block content %}
+{% if campaign.development_only %}<div class="sms-notice mb-3"><span class="sms-status-dot"></span><div><strong>{% trans "Development test campaign" %}</strong><div class="sms-muted">{% trans "This campaign was built without requiring consent for a local preview. It cannot be sent live, even after the server is configured for real SMS." %}</div></div></div>{% endif %}
+{% if counts.unknown or counts.failed %}
+<div class="sl-sms-warning" role="alert"><strong>{% trans 'Some SMS need review' %}</strong>
+  <p>{% trans 'Rejected SMS were not accepted by Beem and their school credits are refunded. Uncertain SMS may have reached Beem; check its SMS reports before any retry. The recipient list below shows the reason when available.' %}</p>
+</div>
+{% endif %}
+{% if campaign.status == 'queued' and not campaign.development_only %}
+<div class="sl-sms-send-panel">
+  <div><span class="sl-queue-eyebrow">{% trans 'LIVE SMS' %}</span><h3>{% trans 'Send to parents now' %}</h3>
+    <p>{% if send_ready %}{% trans 'This will submit real SMS through the approved sender. Credits are deducted from this school only.' %}{% else %}{% trans 'Live sending is not ready. The school needs credits, sending permission and valid server settings.' %}{% endif %}</p>
+    <span class="sl-sms-send-balance">{% trans 'School credits remaining' %}: <strong>{{ available_credits|intcomma }}</strong></span>
+  </div>
+  {% if 'sms.manage' in current_user_permissions %}<form method="post" action="{% url 'sms_campaign_send_now' campaign.pk %}" class="sl-sms-send-form" data-confirm="{% trans 'Send real SMS now? School SMS credits will be used.' %}" onsubmit="return confirm(this.dataset.confirm);">
+    {% csrf_token %}<input type="hidden" name="confirm_live" value="yes">
+    <label for="sms-batch-limit">{% trans 'This batch' %}<select name="limit" id="sms-batch-limit" class="form-select"><option value="5">{% trans 'Up to 5 parents' %}</option><option value="10">{% trans 'Up to 10 parents' %}</option></select></label>
+    <button type="submit" class="btn btn-sl-primary" {% if not send_ready or not counts.queued %}disabled{% endif %}>{% trans 'Send now' %}</button>
+  </form>{% endif %}
+</div>
+{% endif %}
+<div class="sl-card mb-3"><div class="sl-card-body"><div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+  <div><span class="sms-pill">{{ campaign.get_status_display }}</span><span class="sms-muted ms-2">{{ campaign.created_at|date:'d M Y, H:i' }}</span><p class="mb-0 mt-3 sms-message">{{ campaign.body|linebreaksbr }}</p></div>
+  <div class="d-flex gap-2"><a href="{% url 'sms_home' %}" class="btn btn-light border">{% trans "All campaigns" %}</a>
+    {% if "sms.manage" in current_user_permissions %}{% if campaign.status == 'queued' or campaign.status == 'paused' %}<form method="post" action="{% url 'sms_campaign_state' campaign.pk %}">{% csrf_token %}{% if campaign.status == 'queued' %}<button name="action" value="pause" class="btn btn-light border">{% trans "Pause" %}</button>{% else %}<button name="action" value="resume" class="btn btn-sl-primary">{% trans "Resume" %}</button>{% endif %}</form>{% endif %}{% endif %}
+  </div></div></div></div>
+<div class="row g-3 mb-3"><div class="col-md-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans "Recipients" %}</div><div class="sms-stat-value">{{ total|intcomma }}</div></div></div><div class="col-md-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans 'Waiting to send' %}</div><div class="sms-stat-value">{{ counts.queued|intcomma }}</div></div></div><div class="col-md-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans 'Accepted by Beem' %}</div><div class="sms-stat-value">{{ counts.submitted|intcomma }}</div></div></div><div class="col-md-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans 'Needs review' %}</div><div class="sms-stat-value">{{ counts.unknown|add:counts.failed|intcomma }}</div></div></div></div>
+<div class="sl-card"><div class="sl-card-body">
+  <h5 class="sms-section-title">{% trans "Recipient log" %}</h5><p class="sms-muted">{% trans "Shows up to 500 records. Provider submission does not prove handset delivery." %}</p>
+  <div class="table-responsive"><table class="table align-middle sms-table"><thead><tr><th>{% trans "Parent" %}</th><th>{% trans "Phone" %}</th><th>{% trans "Status" %}</th><th>{% trans "Attempts" %}</th><th>{% trans "Notes" %}</th></tr></thead><tbody>
+    {% for item in recipients %}<tr><td>{{ item.parent.full_name }}</td><td>{{ item.phone }}</td><td><span class="sms-pill">{{ item.get_status_display }}</span></td><td>{{ item.attempts }}</td><td class="sms-muted">{{ item.error|default:'—' }}</td></tr>{% empty %}<tr><td colspan="5" class="sms-muted py-4 text-center">{% trans "No recipients in this campaign." %}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div></div>
+{% endblock %}

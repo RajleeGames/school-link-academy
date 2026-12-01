@@ -1,0 +1,36 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n humanize %}
+{% block title %}{{ school.name }} | School Link{% endblock %}
+{% block page_title %}{{ school.name }}{% endblock %}
+{% block page_subtitle %}{% trans 'School Link school account overview; private school records remain restricted.' %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3"><a class="btn btn-light border btn-sm" href="{% url 'platform_dashboard' %}">{% trans 'All schools' %}</a><a class="btn btn-sl-primary btn-sm" href="{% url 'platform_subscription_create' school.pk %}">{% trans '+ Assign / renew subscription' %}</a><a class="btn btn-light border btn-sm" href="{% url 'platform_payment_create' school.pk %}">{% trans 'Record offline payment' %}</a><a class="btn btn-light border btn-sm" href="{% url 'platform_support_inbox' %}?school={{ school.pk }}&status=all">{% trans 'View school support requests' %}</a></div>
+{% if access.subscription %}<div class="alert alert-info small mb-3">{% trans 'Current billing term' %}: <strong>{{ access.subscription.get_billing_cycle_display }}</strong> · {% trans 'Agreed quote' %}: {% if access.subscription.quoted_amount is not None %}<strong>TZS {{ access.subscription.quoted_amount|floatformat:0|intcomma }}</strong>{% else %}—{% endif %}. {% trans 'A quotation is not a confirmed receipt.' %}</div>{% endif %}
+<div class="sl-card mb-3"><div class="sl-card-body d-flex align-items-center justify-content-between gap-3 flex-wrap">
+  <div>
+    <div class="sms-muted small">{% trans 'Subscription module access' %}</div>
+    <h5 class="mb-1">{% if plan_rules_active %}{% trans 'Plan restrictions active' %}{% else %}{% trans 'Plan restrictions not active' %}{% endif %}</h5>
+    <p class="sms-muted small mb-0">{% trans 'When active, only modules included in this school’s plan can be opened, including by direct URL. Existing data is never deleted.' %}</p>
+  </div>
+  {% if access.subscription %}
+    {% if plan_rules_global %}
+      <span class="sms-pill">{% trans 'Globally enforced in server settings' %}</span>
+    {% else %}
+      <form method="post" action="{% url 'platform_subscription_enforcement' school.pk %}">{% csrf_token %}
+        {% if access.subscription.enforce_plan_features %}
+          <button class="btn btn-light border" type="submit" name="action" value="disable">{% trans 'Pause plan restrictions' %}</button>
+        {% else %}
+          <button class="btn btn-sl-primary" type="submit" name="action" value="enable">{% trans 'Activate plan restrictions' %}</button>
+        {% endif %}
+      </form>
+    {% endif %}
+  {% else %}
+    <a class="btn btn-sl-primary" href="{% url 'platform_subscription_create' school.pk %}">{% trans 'Assign a plan' %}</a>
+  {% endif %}
+</div></div>
+<div class="row g-3 mb-3"><div class="col-sm-6 col-xl-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans 'School status' %}</div><div class="sms-stat-value sms-stat-text">{% if school.is_active %}{% trans 'Active' %}{% else %}{% trans 'Suspended' %}{% endif %}</div></div></div><div class="col-sm-6 col-xl-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans 'Students' %}</div><div class="sms-stat-value">{{ student_count|intcomma }}</div></div></div><div class="col-sm-6 col-xl-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans 'Subscription access' %}</div><div class="sms-stat-value sms-stat-text">{{ access.state }}</div></div></div><div class="col-sm-6 col-xl-3"><div class="sl-card sms-stat"><div class="sms-muted">{% trans 'Latest plan' %}</div><div class="sms-stat-value sms-stat-text">{% if access.subscription %}{{ access.subscription.plan.name }}{% else %}{% trans 'Not assigned' %}{% endif %}</div></div></div></div>
+<div class="row g-3"><div class="col-xl-8"><div class="sl-card mb-3"><div class="sl-card-body"><h5 class="sms-section-title mb-3">{% trans 'Subscription history' %}</h5><div class="table-responsive"><table class="table align-middle sms-table"><thead><tr><th>{% trans 'Plan' %}</th><th>{% trans 'Start' %}</th><th>{% trans 'Expires' %}</th><th>{% trans 'Grace' %}</th><th>{% trans 'Status' %}</th></tr></thead><tbody>{% for sub in subscriptions %}<tr><td>{{ sub.plan.name }}</td><td>{{ sub.starts_on|date:'d M Y' }}</td><td>{{ sub.ends_on|date:'d M Y'|default:'—' }}</td><td>{{ sub.grace_days }} {% trans 'days' %}</td><td>{{ sub.get_status_display }}</td></tr>{% empty %}<tr><td colspan="5" class="text-center sms-muted">{% trans 'No subscription assigned yet.' %}</td></tr>{% endfor %}</tbody></table></div></div></div>
+<div class="sl-card mb-3"><div class="sl-card-body"><h5 class="sms-section-title mb-3">{% trans 'Offline payment ledger' %}</h5><div class="table-responsive"><table class="table align-middle sms-table"><thead><tr><th>{% trans 'Date' %}</th><th>{% trans 'Amount' %}</th><th>{% trans 'Method' %}</th><th>{% trans 'Reference' %}</th></tr></thead><tbody>{% for payment in payments %}<tr><td>{{ payment.paid_on|date:'d M Y' }}</td><td>TZS {{ payment.amount|floatformat:0|intcomma }}</td><td>{{ payment.get_method_display }}</td><td>{{ payment.reference }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center sms-muted">{% trans 'No offline receipts recorded.' %}</td></tr>{% endfor %}</tbody></table></div><p class="sms-muted small">{% trans 'Entries are made manually after independent receipt verification. They are not online payment confirmations.' %}</p></div></div></div>
+<div class="col-xl-4"><div class="sl-card mb-3"><div class="sl-card-body"><h5 class="sms-section-title mb-3">{% trans 'School contact' %}</h5><p class="mb-1">{{ school.email|default:'—' }}</p><p class="sms-muted">{{ school.phone|default:'—' }}</p><h6 class="sms-section-title mt-3">{% trans 'School users' %}</h6><ul class="sms-preview-list">{% for member in memberships %}<li><span>{{ member.user.username }}</span><span class="sms-muted">{{ member.role }}{% if not member.is_active %} · {% trans 'Disabled' %}{% endif %}</span></li>{% empty %}<li>{% trans 'No users yet.' %}</li>{% endfor %}</ul></div></div>
+<div class="sl-card"><div class="sl-card-body"><h5 class="sms-section-title">{% trans 'Account status' %}</h5><p class="sms-muted">{% trans 'Suspending blocks new school logins and access, but never removes school data.' %}</p><form method="post" action="{% url 'platform_school_status' school.pk %}">{% csrf_token %}<label class="form-label" for="confirm_name">{% trans 'Type the exact school name to confirm' %}</label><input class="form-control mb-3" id="confirm_name" name="confirm_name" autocomplete="off" required placeholder="{{ school.name }}"><button class="btn {% if school.is_active %}btn-outline-danger{% else %}btn-sl-primary{% endif %}" name="action" value="{% if school.is_active %}suspend{% else %}activate{% endif %}" type="submit">{% if school.is_active %}{% trans 'Suspend school' %}{% else %}{% trans 'Reactivate school' %}{% endif %}</button></form></div></div></div></div>
+{% endblock %}

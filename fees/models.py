@@ -1,3 +1,4 @@
+from schools.tenancy import SchoolScopedModel
 from decimal import Decimal
 
 from django.db import models
@@ -7,12 +8,15 @@ from academics.models import AcademicYear, ClassLevel, Term
 from students.models import Student
 
 
-class FeeCategory(models.Model):
-    name = models.CharField(max_length=120, unique=True)
+class FeeCategory(SchoolScopedModel):
+    name = models.CharField(max_length=120, unique=False)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'name'], name='sl_uq_fees_feecatego_name'),
+        ]
         ordering = ["name"]
         verbose_name_plural = "Fee Categories"
 
@@ -20,7 +24,7 @@ class FeeCategory(models.Model):
         return self.name
 
 
-class FeeStructure(models.Model):
+class FeeStructure(SchoolScopedModel):
     category = models.ForeignKey(
         FeeCategory,
         on_delete=models.PROTECT,
@@ -57,7 +61,7 @@ class FeeStructure(models.Model):
         return f"{self.class_level.name} - {self.category.name} - {self.amount}"
 
 
-class StudentInvoice(models.Model):
+class StudentInvoice(SchoolScopedModel):
     STATUS_CHOICES = [
         ("unpaid", "Unpaid"),
         ("partial", "Partial"),
@@ -82,7 +86,7 @@ class StudentInvoice(models.Model):
         null=True,
         blank=True
     )
-    invoice_number = models.CharField(max_length=50, unique=True)
+    invoice_number = models.CharField(max_length=50, unique=False)
     total_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="unpaid")
@@ -94,6 +98,9 @@ class StudentInvoice(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'invoice_number'], name='sl_uq_fees_studentin_invoice_'),
+        ]
         ordering = ["-invoice_date", "-id"]
 
     def __str__(self):
@@ -128,7 +135,7 @@ class StudentInvoice(models.Model):
         self.save(update_fields=["status"])
 
 
-class StudentInvoiceItem(models.Model):
+class StudentInvoiceItem(SchoolScopedModel):
     invoice = models.ForeignKey(
         StudentInvoice,
         on_delete=models.CASCADE,
@@ -149,7 +156,7 @@ class StudentInvoiceItem(models.Model):
         return f"{self.invoice.invoice_number} - {self.category.name}"
 
 
-class FeePayment(models.Model):
+class FeePayment(SchoolScopedModel):
     METHOD_CHOICES = [
         ("cash", "Cash"),
         ("bank", "Bank"),
@@ -180,7 +187,7 @@ class FeePayment(models.Model):
         help_text="Optional. Select the fee item this payment is paying for."
     )
 
-    receipt_number = models.CharField(max_length=50, unique=True)
+    receipt_number = models.CharField(max_length=50, unique=False)
     payment_date = models.DateField(default=timezone.now)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     method = models.CharField(max_length=30, choices=METHOD_CHOICES, default="cash")
@@ -192,6 +199,9 @@ class FeePayment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['school', 'receipt_number'], name='sl_uq_fees_feepaymen_receipt_'),
+        ]
         ordering = ["-payment_date", "-id"]
 
     def __str__(self):

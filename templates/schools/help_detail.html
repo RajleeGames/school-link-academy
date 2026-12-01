@@ -1,0 +1,17 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}#{{ ticket.pk }} · {{ ticket.subject }}{% endblock %}
+{% block page_title %}{% trans 'Support conversation' %} #{{ ticket.pk }}{% endblock %}
+{% block page_subtitle %}{{ ticket.subject }}{% endblock %}
+{% block content %}
+<div class="sl-help-form-wrap sl-help-conversation-wrap">
+  {% if platform_mode %}<a href="{% url 'platform_support_inbox' %}" class="sl-help-back">← {% trans 'Back to School Link inbox' %}</a>{% else %}<a href="{% url 'school_help_center' %}" class="sl-help-back">← {% trans 'Back to Help Center' %}</a>{% endif %}
+  <div class="sl-card sl-help-surface mb-3">
+    <div class="sl-help-thread-head"><div><span class="sl-help-eyebrow">{% if platform_mode %}{{ ticket.school.name }} · {% endif %}{{ ticket.get_category_display }}</span><h2>{{ ticket.subject }}</h2><p>{% trans 'Opened' %} {{ ticket.created_at|date:'d M Y, H:i' }} · {{ ticket.created_by.username|default:'—' }}</p></div><span class="sl-help-state sl-help-state-{{ ticket.status }}">{{ ticket.get_status_display }}</span></div>
+    {% if platform_mode %}<form method="post" class="sl-help-status-form">{% csrf_token %}<input type="hidden" name="action" value="status"><label for="ticket_status">{% trans 'Update request status' %}</label><select class="form-select" id="ticket_status" name="status"><option value="open" {% if ticket.status == 'open' %}selected{% endif %}>{% trans 'Open' %}</option><option value="in_progress" {% if ticket.status == 'in_progress' %}selected{% endif %}>{% trans 'In progress' %}</option><option value="resolved" {% if ticket.status == 'resolved' %}selected{% endif %}>{% trans 'Resolved' %}</option><option value="closed" {% if ticket.status == 'closed' %}selected{% endif %}>{% trans 'Closed' %}</option></select><button class="btn btn-light border btn-sm" type="submit">{% trans 'Update' %}</button></form>{% endif %}
+    <div class="sl-help-thread-message"><div class="sl-help-message-meta">{{ ticket.created_by.username|default:'—' }} <time>{{ ticket.created_at|date:'d M Y, H:i' }}</time></div><div>{{ ticket.description|linebreaksbr }}</div></div>
+    {% for reply in replies %}<div class="sl-help-thread-message {% if reply.from_worldlink %}sl-help-thread-worldlink{% endif %}"><div class="sl-help-message-meta">{% if reply.from_worldlink %}{% trans 'School Link Support' %}{% else %}{{ reply.author.username|default:'—' }}{% endif %}<time>{{ reply.created_at|date:'d M Y, H:i' }}</time></div><div>{{ reply.message|linebreaksbr }}</div></div>{% endfor %}
+  </div>
+  <div class="sl-card sl-help-form-card"><h3>{% trans 'Write a reply' %}</h3><form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="reply"><label for="{{ form.message.id_for_label }}" class="form-label">{{ form.message.label }}</label>{{ form.message }}{% if form.message.errors %}<div class="text-danger small mt-1">{{ form.message.errors }}</div>{% endif %}<div class="sl-help-form-actions"><button class="btn btn-sl-primary" type="submit">{% trans 'Send reply' %}</button></div></form></div>
+</div>
+{% endblock %}

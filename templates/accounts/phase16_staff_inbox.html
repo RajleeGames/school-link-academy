@@ -1,0 +1,34 @@
+{% load i18n %}
+<div class="sl-queue-intro"><div><span class="sl-queue-eyebrow">{% trans 'FAMILY COMMUNICATION' %}</span><h2>{% trans 'Parent Inbox' %}</h2><p>{% trans 'Find a family, open their conversation, reply or close the thread.' %}</p></div></div>
+<div class="sl-queue-metrics sl-queue-metrics-four">
+  <div class="sl-queue-metric"><span>{% trans 'All conversations' %}</span><strong>{{ inbox_total }}</strong></div>
+  <div class="sl-queue-metric sl-queue-metric-attention"><span>{% trans 'Needs a reply' %}</span><strong>{{ inbox_needs_reply }}</strong></div>
+  <div class="sl-queue-metric"><span>{% trans 'Open' %}</span><strong>{{ inbox_open }}</strong></div>
+  <div class="sl-queue-metric"><span>{% trans 'Closed' %}</span><strong>{{ inbox_closed }}</strong></div>
+</div>
+<section class="sl-queue-panel">
+  <div class="sl-queue-panel-heading"><div><h3>{% trans 'Conversations' %}</h3><p>{% trans 'Messages from parents awaiting a school reply are highlighted.' %}</p></div><span class="sl-queue-results">{{ conversations.paginator.count }} {% trans 'results' %}</span></div>
+  <form method="get" class="sl-queue-search" role="search">
+    <input type="hidden" name="status" value="{{ status }}">
+    <label class="visually-hidden" for="inbox-search">{% trans 'Search conversations' %}</label>
+    <input id="inbox-search" class="form-control" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="{% trans 'Search parent, child, phone or subject' %}">
+    <button class="btn btn-sl-primary" type="submit">{% trans 'Search' %}</button>
+    {% if query %}<a class="sl-queue-clear" href="?status={{ status|urlencode }}">{% trans 'Clear' %}</a>{% endif %}
+  </form>
+  <nav class="sl-queue-filters" aria-label="{% trans 'Conversation status' %}">
+    <a class="{% if status == 'all' %}is-active{% endif %}" href="?status=all&q={{ query|urlencode }}">{% trans 'All' %} <span>{{ inbox_total }}</span></a>
+    <a class="{% if status == 'needs_reply' %}is-active{% endif %}" href="?status=needs_reply&q={{ query|urlencode }}">{% trans 'Needs reply' %} <span>{{ inbox_needs_reply }}</span></a>
+    <a class="{% if status == 'open' %}is-active{% endif %}" href="?status=open&q={{ query|urlencode }}">{% trans 'Open' %} <span>{{ inbox_open }}</span></a>
+    <a class="{% if status == 'closed' %}is-active{% endif %}" href="?status=closed&q={{ query|urlencode }}">{% trans 'Closed' %} <span>{{ inbox_closed }}</span></a>
+  </nav>
+  <div class="sl-queue-list">
+    {% for thread in conversations %}
+    <a class="sl-queue-thread {% if not thread.is_closed and thread.latest_sender_role == 'parent' %}sl-queue-thread-attention{% endif %}" href="{% url 'staff_parent_thread' thread.pk %}?back={{ request.get_full_path|urlencode }}">
+      <span class="sl-queue-avatar" aria-hidden="true">{{ thread.parent.full_name|first|upper }}</span>
+      <span class="sl-queue-thread-main"><strong>{{ thread.subject }}</strong><span>{{ thread.parent.full_name }}{% if thread.student %} <span class="sl-queue-separator">·</span> {{ thread.student.full_name }} <span class="sl-queue-separator">·</span> {% trans 'Class' %} {{ thread.student.class_level.name }}{% if thread.student.stream %}/{{ thread.student.stream.name }}{% endif %}{% endif %}</span><small>{% if thread.latest_body %}{{ thread.latest_body|truncatechars:125 }}{% else %}{% trans 'No messages yet' %}{% endif %}</small></span>
+      <span class="sl-queue-thread-side"><time>{{ thread.updated_at|date:'d M Y H:i' }}</time>{% if thread.is_closed %}<span class="sl-queue-status is-closed">{% trans 'Closed' %}</span>{% elif thread.latest_sender_role == 'parent' %}<span class="sl-queue-status is-pending">{% trans 'Needs reply' %}</span>{% else %}<span class="sl-queue-status is-open">{% trans 'Replied' %}</span>{% endif %}<span class="sl-queue-open">{% trans 'Open thread' %} →</span></span>
+    </a>
+    {% empty %}<div class="sl-queue-empty"><strong>{% trans 'No matching conversations' %}</strong><p>{% trans 'Try another search or filter. All conversations remain saved.' %}</p></div>{% endfor %}
+  </div>
+  {% if conversations.paginator.num_pages > 1 %}<nav class="sl-queue-pagination" aria-label="{% trans 'Pages' %}"><span>{% blocktrans with first=conversations.start_index last=conversations.end_index count=conversations.paginator.count %}Showing {{ first }}–{{ last }} of {{ count }}{% endblocktrans %}</span><div>{% if conversations.has_previous %}<a href="?status={{ status|urlencode }}&q={{ query|urlencode }}&page={{ conversations.previous_page_number }}">← {% trans 'Previous' %}</a>{% endif %}<span>{% blocktrans with current=conversations.number total=conversations.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}</span>{% if conversations.has_next %}<a href="?status={{ status|urlencode }}&q={{ query|urlencode }}&page={{ conversations.next_page_number }}">{% trans 'Next' %} →</a>{% endif %}</div></nav>{% endif %}
+</section>

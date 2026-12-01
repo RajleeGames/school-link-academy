@@ -1,0 +1,27 @@
+{% extends "base/dashboard_base.html" %}
+{% load i18n %}
+{% block title %}{% trans "SMS Sender Settings" %} | School Link{% endblock %}
+{% block page_title %}{% trans "Sender Settings" %}{% endblock %}
+{% block page_subtitle %}{% if shared_sender_mode %}{% trans 'School Link manages SMS delivery; your school has its own credits.' %}{% else %}{% trans 'Request an individual sender name for your school.' %}{% endif %}{% endblock %}
+{% block content %}
+<div class="sl-sms-settings">
+<div class="row g-3"><div class="col-lg-7"><div class="sl-card h-100"><div class="sl-card-body">
+  <span class="sl-queue-eyebrow">SCHOOL LINK SMS</span>
+  <h5 class="sms-section-title">{% if shared_sender_mode %}{% trans 'Shared School Link sender' %}{% else %}{% trans "Your school sender name" %}{% endif %}</h5>
+  {% if shared_sender_mode %}
+  <p class="sms-muted">{% trans 'School Link manages the approved SMS provider connection centrally. Your school never needs provider credentials.' %}</p>
+  <div class="sl-sms-settings-sender"><span>{% trans 'Provider sender ID' %}</span><strong>{% trans 'Managed centrally' %}</strong></div>
+  <p class="sms-muted">{% trans 'Your school name is automatically included at the start of every parent SMS.' %}</p>
+  <div class="sl-sms-settings-credit"><div><span>{% trans 'Remaining school credits' %}</span><strong>{{ config.available_credits }}</strong></div><a href="{% url 'sms_home' %}">{% trans 'Open SMS Center' %}</a></div>
+  {% else %}
+  <p class="sms-muted">{% trans "Parents will see your school's approved sender name, not automatically School Link Academy. Registration with mobile operators is required." %}</p>
+  <form method="post">{% csrf_token %}<label class="form-label" for="{{ form.requested_sender.id_for_label }}">{{ form.requested_sender.label }}</label><input type="text" name="requested_sender" id="{{ form.requested_sender.id_for_label }}" class="form-control" maxlength="11" value="{{ form.requested_sender.value|default:'' }}" placeholder="{% trans 'e.g. HILLCREST' %}"><p class="sms-muted mt-2">{% trans "3–11 letters, digits or spaces. Sender names must be approved before use." %}</p><div class="small text-danger">{{ form.requested_sender.errors }}</div><button class="btn btn-sl-primary" type="submit">{% trans "Save sender request" %}</button></form>
+  {% endif %}
+</div></div></div>
+<div class="col-lg-5"><div class="sl-card h-100"><div class="sl-card-body"><h5 class="sms-section-title">{% trans "Approval status" %}</h5>
+  <dl class="sms-metrics"><div><dt>{% trans "Sender management" %}</dt><dd>{% if shared_sender_mode %}{% trans 'School Link platform' %}{% else %}{{ config.requested_sender|default:'—' }}{% endif %}</dd></div><div><dt>{% trans "Approval" %}</dt><dd>{% if config.is_sender_approved %}{% trans 'Approved' %}{% else %}{% trans 'Pending approval' %}{% endif %}</dd></div><div><dt>{% trans "Status" %}</dt><dd>{% if config.sending_enabled %}{% trans 'School enabled' %}{% else %}{% trans 'Disabled' %}{% endif %}</dd></div></dl>
+  <div class="sms-notice mt-3"><span class="sms-status-dot"></span><span>{% trans 'Only a School Link platform administrator can enable live sending. Provider approval and server configuration are also required.' %}</span></div>
+</div></div></div></div>
+<p class="sl-sms-settings-footnote">{% trans 'School credits are independent. Your school cannot view another school’s balance or any provider credentials.' %}</p>
+</div>
+{% endblock %}

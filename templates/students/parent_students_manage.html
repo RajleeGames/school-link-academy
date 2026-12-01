@@ -1,0 +1,32 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Linked Students' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Guardian and Students' %}{% endblock %}
+{% block page_subtitle %}{{ parent.full_name }} · {{ request.school.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><div class="sl-phase17-kicker">{% trans 'FAMILY ACCOUNT' %}</div><h2 class="h4 mb-1">{{ parent.full_name }}</h2>
+    <p class="text-muted mb-0">{{ parent.get_relationship_display }} · {{ parent.phone }} {% if parent.user %}{% if parent.user.has_usable_password %}· {% trans 'Login active' %}{% else %}· {% trans 'Waiting for phone activation' %}{% endif %}{% else %}· {% trans 'No portal login yet' %}{% endif %}</p></div>
+  <div class="d-flex gap-2"><a href="{% url 'parent_list' %}" class="btn btn-light border">{% trans 'All parents' %}</a>
+  {% if not parent.user and 'parents.login.manage' in current_user_permissions %}<a href="{% url 'create_parent_login' parent.pk %}" class="btn btn-sl-primary">{% trans 'Create portal login' %}</a>{% endif %}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><section class="sl-card"><div class="sl-card-body">
+    <h3 class="h5 mb-1">{% trans 'Linked students' %} ({{ students|length }})</h3>
+    <p class="small text-muted">{% trans 'These students appear in this guardian’s private parent portal when the guardian has a login.' %}</p>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>{% trans 'Student' %}</th><th>{% trans 'Admission number' %}</th><th>{% trans 'Class' %}</th><th>{% trans 'Status' %}</th></tr></thead><tbody>
+      {% for student in students %}<tr><td><a href="{% url 'student_detail' student.pk %}">{{ student.full_name }}</a></td><td>{{ student.admission_number }}</td><td>{{ student.class_level.name }}{% if student.stream %} · {{ student.stream.name }}{% endif %}</td><td>{{ student.get_status_display }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted text-center py-4">{% trans 'No students linked yet.' %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div></section></div>
+  <div class="col-lg-5"><section class="sl-card"><div class="sl-card-body">
+    <h3 class="h5 mb-2">{% trans 'Link an existing student' %}</h3>
+    <p class="small text-muted">{% trans 'A student has one primary guardian in this version. Reassignment removes the previous guardian’s parent-portal access to this student. Verify authorization before changing it.' %}</p>
+    <form method="post">{% csrf_token %}{{ form.non_field_errors }}
+      <div class="mb-3"><label for="{{ form.student.id_for_label }}" class="form-label">{{ form.student.label }}</label>{{ form.student }}{{ form.student.errors }}</div>
+      <div class="form-check mb-3">{{ form.confirm_reassignment }}<label for="{{ form.confirm_reassignment.id_for_label }}" class="form-check-label small">{{ form.confirm_reassignment.label }}</label>{{ form.confirm_reassignment.errors }}</div>
+      <button type="submit" class="btn btn-sl-primary w-100">{% trans 'Save guardian link' %}</button>
+    </form>
+  </div></section></div>
+</div>
+{% endblock %}

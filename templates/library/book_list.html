@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Books | School Link{% endblock %}
+{% block title %}{% trans 'Books | School Link' %}{% endblock %}
 
-{% block page_title %}Books{% endblock %}
-{% block page_subtitle %}Manage library books, categories, authors, copies, and availability.{% endblock %}
+{% block page_title %}{% trans 'Books' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Manage library books, categories, authors, copies, and availability.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,21 +13,21 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Library Books</h5>
-        <div class="small text-muted">Search and manage all registered books.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Library Books' %}</h5>
+        <div class="small text-muted">{% trans 'Search and manage all registered books.' %}</div>
       </div>
 
       <div class="d-flex flex-wrap gap-2">
         <a href="{% url 'book_category_list' %}" class="btn btn-light border btn-sm">
-          Categories
+          {% trans 'Categories' %}
         </a>
 
         {% if "library.manage" in current_user_permissions %}
           <a href="{% url 'book_category_create' %}" class="btn btn-light border btn-sm">
-            + Category
+            {% trans '+ Category' %}
           </a>
           <a href="{% url 'book_create' %}" class="btn btn-sl-primary btn-sm">
-            + Add Book
+            {% trans '+ Add Book' %}
           </a>
         {% endif %}
       </div>
@@ -42,12 +43,12 @@
                name="search"
                value="{{ search }}"
                class="form-control form-control-sm"
-               placeholder="Search title, code, author, or ISBN...">
+               placeholder="{% trans 'Search title, code, author, or ISBN...' %}">
       </div>
 
       <div class="col-md-3">
         <select name="category" class="form-select form-select-sm">
-          <option value="">All Categories</option>
+          <option value="">{% trans 'All Categories' %}</option>
           {% for category in categories %}
             <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
               {{ category.name }}
@@ -58,16 +59,16 @@
 
       <div class="col-md-2">
         <select name="status" class="form-select form-select-sm">
-          <option value="">All Status</option>
-          <option value="available" {% if selected_status == "available" %}selected{% endif %}>Available</option>
-          <option value="unavailable" {% if selected_status == "unavailable" %}selected{% endif %}>Unavailable</option>
-          <option value="lost" {% if selected_status == "lost" %}selected{% endif %}>Lost</option>
-          <option value="damaged" {% if selected_status == "damaged" %}selected{% endif %}>Damaged</option>
+          <option value="">{% trans 'All Status' %}</option>
+          <option value="available" {% if selected_status == "available" %}selected{% endif %}>{% trans 'Available' %}</option>
+          <option value="unavailable" {% if selected_status == "unavailable" %}selected{% endif %}>{% trans 'Unavailable' %}</option>
+          <option value="lost" {% if selected_status == "lost" %}selected{% endif %}>{% trans 'Lost' %}</option>
+          <option value="damaged" {% if selected_status == "damaged" %}selected{% endif %}>{% trans 'Damaged' %}</option>
         </select>
       </div>
 
       <div class="col-md-2">
-        <button type="submit" class="btn btn-dark btn-sm w-100">Filter</button>
+        <button type="submit" class="btn btn-dark btn-sm w-100">{% trans 'Filter' %}</button>
       </div>
     </form>
   </div>
@@ -79,12 +80,12 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Book</th>
-            <th>Category</th>
-            <th>Author</th>
-            <th>Copies</th>
-            <th>Status</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Book' %}</th>
+            <th>{% trans 'Category' %}</th>
+            <th>{% trans 'Author' %}</th>
+            <th>{% trans 'Copies' %}</th>
+            <th>{% trans 'Status' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -121,7 +122,7 @@
               <td>
                 {% if book.is_available %}
                   <span class="badge bg-success-subtle text-success border border-success-subtle">
-                    Available
+                    {% trans 'Available' %}
                   </span>
                 {% else %}
                   <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
@@ -134,7 +135,7 @@
                 <div class="d-inline-flex gap-1">
                   {% if "library.manage" in current_user_permissions %}
                     <a href="{% url 'book_update' book.pk %}" class="btn btn-light border btn-sm">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     <form method="post"
@@ -142,7 +143,7 @@
                           onsubmit="return confirm('Delete this book? Only delete if it has no borrow history.');">
                       {% csrf_token %}
                       <button class="btn btn-outline-danger btn-sm">
-                        Delete
+                        {% trans 'Delete' %}
                       </button>
                     </form>
                   {% endif %}
@@ -152,7 +153,7 @@
           {% empty %}
             <tr>
               <td colspan="6" class="text-center text-muted py-4">
-                No books found.
+                {% trans 'No books found.' %}
               </td>
             </tr>
           {% endfor %}
@@ -161,7 +162,7 @@
     </div>
 
     <div class="alert alert-info small mt-3 mb-0">
-      If a book has borrow history, delete will be blocked. Change its status instead.
+      {% trans 'If a book has borrow history, delete will be blocked. Change its status instead.' %}
     </div>
   </div>
 </div>

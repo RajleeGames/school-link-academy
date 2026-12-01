@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Trip Logs | School Link{% endblock %}
+{% block title %}{% trans 'Trip Logs | School Link' %}{% endblock %}
 
-{% block page_title %}Trip Logs{% endblock %}
-{% block page_subtitle %}Record daily school transport pickup and dropoff trips.{% endblock %}
+{% block page_title %}{% trans 'Trip Logs' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Record daily school transport pickup and dropoff trips.' %}{% endblock %}
 
 {% block content %}
 
@@ -12,13 +13,13 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Trip Log Records</h5>
-        <div class="small text-muted">Morning pickup, evening dropoff, and other transport logs.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Trip Log Records' %}</h5>
+        <div class="small text-muted">{% trans 'Morning pickup, evening dropoff, and other transport logs.' %}</div>
       </div>
 
       {% if "transport.manage" in current_user_permissions %}
         <a href="{% url 'trip_log_create' %}" class="btn btn-sl-primary btn-sm">
-          + Add Trip Log
+          {% trans '+ Add Trip Log' %}
         </a>
       {% endif %}
     </div>
@@ -30,11 +31,11 @@
     <form method="get" class="row g-2">
       <div class="col-md-10">
         <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm"
-               placeholder="Search route, vehicle plate number, or driver...">
+               placeholder="{% trans 'Search route, vehicle plate number, or driver...' %}">
       </div>
 
       <div class="col-md-2">
-        <button type="submit" class="btn btn-dark btn-sm w-100">Search</button>
+        <button type="submit" class="btn btn-dark btn-sm w-100">{% trans 'Search' %}</button>
       </div>
     </form>
   </div>
@@ -46,14 +47,14 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Route</th>
-            <th>Trip Type</th>
-            <th>Vehicle</th>
-            <th>Driver</th>
-            <th>Students</th>
+            <th>{% trans 'Date' %}</th>
+            <th>{% trans 'Route' %}</th>
+            <th>{% trans 'Trip Type' %}</th>
+            <th>{% trans 'Vehicle' %}</th>
+            <th>{% trans 'Driver' %}</th>
+            <th>{% trans 'Students' %}</th>
             {% if "transport.manage" in current_user_permissions %}
-              <th class="text-end">Action</th>
+              <th class="text-end">{% trans 'Action' %}</th>
             {% endif %}
           </tr>
         </thead>
@@ -72,7 +73,7 @@
                 <td class="text-end">
                   <div class="d-inline-flex gap-1">
                     <a href="{% url 'trip_log_update' trip.pk %}" class="btn btn-light border btn-sm">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     <form method="post"
@@ -80,7 +81,7 @@
                           onsubmit="return confirm('Delete this trip log?');">
                       {% csrf_token %}
                       <button class="btn btn-outline-danger btn-sm">
-                        Delete
+                        {% trans 'Delete' %}
                       </button>
                     </form>
                   </div>
@@ -90,7 +91,7 @@
           {% empty %}
             <tr>
               <td colspan="7" class="text-center text-muted py-4">
-                No trip logs found.
+                {% trans 'No trip logs found.' %}
               </td>
             </tr>
           {% endfor %}

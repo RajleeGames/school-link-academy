@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
-{% block title %}Exams | School Link{% endblock %}
+{% block title %}{% trans 'Exams | School Link' %}{% endblock %}
 
-{% block page_title %}Exams{% endblock %}
-{% block page_subtitle %}Search and manage exams by class, status, and exam type.{% endblock %}
+{% block page_title %}{% trans 'Exams' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Search and manage exams by class, status, and exam type.' %}{% endblock %}
 
 {% block content %}
 
@@ -11,24 +12,24 @@
   <div class="sl-card-body">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <h5 class="fw-bold mb-1">Exams</h5>
-        <div class="small text-muted">Create, open, close, publish, and review exams.</div>
+        <h5 class="fw-bold mb-1">{% trans 'Exams' %}</h5>
+        <div class="small text-muted">{% trans 'Create, open, close, publish, and review exams.' %}</div>
       </div>
 
       {% if "exams.manage" in current_user_permissions %}
-        <a href="{% url 'exam_create' %}" class="btn btn-sl-primary">+ Create Exam</a>
+        <a href="{% url 'exam_create' %}" class="btn btn-sl-primary">{% trans '+ Create Exam' %}</a>
       {% endif %}
     </div>
 
     <form method="get" class="row g-2 mt-3">
       <div class="col-md-5">
         <input type="text" name="q" value="{{ query }}" class="form-control"
-               placeholder="Search exam name or type">
+               placeholder="{% trans 'Search exam name or type' %}">
       </div>
 
       <div class="col-md-3">
         <select name="class" class="form-select">
-          <option value="">All classes</option>
+          <option value="">{% trans 'All classes' %}</option>
           {% for class in classes %}
             <option value="{{ class.id }}" {% if class_filter == class.id|stringformat:"s" %}selected{% endif %}>
               {{ class.name }}
@@ -39,7 +40,7 @@
 
       <div class="col-md-2">
         <select name="status" class="form-select">
-          <option value="">All status</option>
+          <option value="">{% trans 'All status' %}</option>
           {% for value, label in status_choices %}
             <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
               {{ label }}
@@ -49,7 +50,7 @@
       </div>
 
       <div class="col-md-2">
-        <button class="btn btn-sl-primary w-100">Filter</button>
+        <button class="btn btn-sl-primary w-100">{% trans 'Filter' %}</button>
       </div>
     </form>
   </div>
@@ -61,14 +62,14 @@
       <table class="table align-middle">
         <thead>
           <tr>
-            <th>Exam</th>
-            <th>Type</th>
-            <th>Class</th>
-            <th>Academic Year</th>
-            <th>Term</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th class="text-end">Action</th>
+            <th>{% trans 'Exam' %}</th>
+            <th>{% trans 'Type' %}</th>
+            <th>{% trans 'Class' %}</th>
+            <th>{% trans 'Academic Year' %}</th>
+            <th>{% trans 'Term' %}</th>
+            <th>{% trans 'Date' %}</th>
+            <th>{% trans 'Status' %}</th>
+            <th class="text-end">{% trans 'Action' %}</th>
           </tr>
         </thead>
 
@@ -83,25 +84,25 @@
               <td>{{ exam.start_date }}</td>
               <td>
                 {% if exam.status == "published" %}
-                  <span class="badge badge-soft-success">Published</span>
+                  <span class="badge badge-soft-success">{% trans 'Published' %}</span>
                 {% elif exam.status == "open" %}
-                  <span class="badge badge-soft-primary">Open</span>
+                  <span class="badge badge-soft-primary">{% trans 'Open' %}</span>
                 {% elif exam.status == "closed" %}
-                  <span class="badge badge-soft-warning">Closed</span>
+                  <span class="badge badge-soft-warning">{% trans 'Closed' %}</span>
                 {% else %}
-                  <span class="badge badge-soft-danger">Draft</span>
+                  <span class="badge badge-soft-danger">{% trans 'Draft' %}</span>
                 {% endif %}
               </td>
 
               <td class="text-end">
                 <div class="d-inline-flex gap-1">
                   <a href="{% url 'exam_detail' exam.pk %}" class="btn btn-sm btn-light border">
-                    View
+                    {% trans 'View' %}
                   </a>
 
                   {% if "exams.manage" in current_user_permissions %}
                     <a href="{% url 'exam_update' exam.pk %}" class="btn btn-sm btn-light border">
-                      Edit
+                      {% trans 'Edit' %}
                     </a>
 
                     <form method="post"
@@ -109,7 +110,7 @@
                           onsubmit="return confirm('Delete this exam? Only delete if it was created by mistake and has no results.');">
                       {% csrf_token %}
                       <button class="btn btn-sm btn-outline-danger">
-                        Delete
+                        {% trans 'Delete' %}
                       </button>
                     </form>
                   {% endif %}
@@ -118,7 +119,7 @@
             </tr>
           {% empty %}
             <tr>
-              <td colspan="8" class="text-center text-muted py-4">No exams found.</td>
+              <td colspan="8" class="text-center text-muted py-4">{% trans 'No exams found.' %}</td>
             </tr>
           {% endfor %}
         </tbody>

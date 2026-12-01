@@ -1,9 +1,10 @@
 from django import forms
+from schools.form_mixins import TenantModelForm
 
 from .models import StudentAttendance, StaffAttendance
 
 
-class StudentAttendanceForm(forms.ModelForm):
+class StudentAttendanceForm(TenantModelForm):
     class Meta:
         model = StudentAttendance
         fields = [
@@ -45,7 +46,7 @@ class StudentAttendanceForm(forms.ModelForm):
             self.fields["student"].empty_label = "Search / select student"
 
 
-class StaffAttendanceForm(forms.ModelForm):
+class StaffAttendanceForm(TenantModelForm):
     class Meta:
         model = StaffAttendance
         fields = [

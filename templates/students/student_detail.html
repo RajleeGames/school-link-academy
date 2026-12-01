@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ student.full_name }} | School Link{% endblock %}
 
-{% block page_title %}Student Profile{% endblock %}
-{% block page_subtitle %}Full admission details, guardian contact, class, stream, and status.{% endblock %}
+{% block page_title %}{% trans 'Student Profile' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Full admission details, guardian contact, class, stream, and status.' %}{% endblock %}
 
 {% block content %}
 
@@ -26,16 +27,16 @@
 
         <div class="mt-3">
           {% if student.status == "active" %}
-            <span class="badge badge-soft-success">Active</span>
+            <span class="badge badge-soft-success">{% trans 'Active' %}</span>
           {% elif student.status == "suspended" %}
-            <span class="badge badge-soft-danger">Suspended</span>
+            <span class="badge badge-soft-danger">{% trans 'Suspended' %}</span>
           {% else %}
             <span class="badge badge-soft-primary">{{ student.get_status_display }}</span>
           {% endif %}
         </div>
 
         <a href="{% url 'student_update' student.pk %}" class="btn btn-sl-primary mt-3 w-100">
-          Edit Student
+          {% trans 'Edit Student' %}
         </a>
       </div>
     </div>
@@ -44,36 +45,36 @@
   <div class="col-lg-8">
     <div class="sl-card mb-3">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Academic Details</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Academic Details' %}</h5>
 
         <div class="row g-3 small">
           <div class="col-md-4">
-            <div class="text-muted">Class</div>
+            <div class="text-muted">{% trans 'Class' %}</div>
             <div class="fw-bold">{{ student.class_level.name }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Stream</div>
+            <div class="text-muted">{% trans 'Stream' %}</div>
             <div class="fw-bold">{{ student.stream.name|default:"-" }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Boarding Status</div>
+            <div class="text-muted">{% trans 'Boarding Status' %}</div>
             <div class="fw-bold">{{ student.get_boarding_status_display }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Gender</div>
+            <div class="text-muted">{% trans 'Gender' %}</div>
             <div class="fw-bold">{{ student.get_gender_display }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Date of Birth</div>
+            <div class="text-muted">{% trans 'Date of Birth' %}</div>
             <div class="fw-bold">{{ student.date_of_birth|default:"-" }}</div>
           </div>
 
           <div class="col-md-4">
-            <div class="text-muted">Admission Date</div>
+            <div class="text-muted">{% trans 'Admission Date' %}</div>
             <div class="fw-bold">{{ student.admission_date|default:"-" }}</div>
           </div>
         </div>
@@ -82,26 +83,26 @@
 
     <div class="sl-card mb-3">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Parent / Guardian</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Parent / Guardian' %}</h5>
 
         <div class="row g-3 small">
           <div class="col-md-6">
-            <div class="text-muted">Name</div>
+            <div class="text-muted">{% trans 'Name' %}</div>
             <div class="fw-bold">{{ student.parent_guardian.full_name }}</div>
           </div>
 
           <div class="col-md-6">
-            <div class="text-muted">Relationship</div>
+            <div class="text-muted">{% trans 'Relationship' %}</div>
             <div class="fw-bold">{{ student.parent_guardian.get_relationship_display }}</div>
           </div>
 
           <div class="col-md-6">
-            <div class="text-muted">Phone</div>
+            <div class="text-muted">{% trans 'Phone' %}</div>
             <div class="fw-bold">{{ student.parent_guardian.phone }}</div>
           </div>
 
           <div class="col-md-6">
-            <div class="text-muted">Alternative Phone</div>
+            <div class="text-muted">{% trans 'Alternative Phone' %}</div>
             <div class="fw-bold">{{ student.parent_guardian.alternative_phone|default:"-" }}</div>
           </div>
         </div>
@@ -110,21 +111,21 @@
 
     <div class="sl-card">
       <div class="sl-card-body">
-        <h5 class="fw-bold mb-3">Other Details</h5>
+        <h5 class="fw-bold mb-3">{% trans 'Other Details' %}</h5>
 
         <div class="row g-3 small">
           <div class="col-md-6">
-            <div class="text-muted">Previous School</div>
+            <div class="text-muted">{% trans 'Previous School' %}</div>
             <div class="fw-bold">{{ student.previous_school|default:"-" }}</div>
           </div>
 
           <div class="col-md-6">
-            <div class="text-muted">Address</div>
+            <div class="text-muted">{% trans 'Address' %}</div>
             <div class="fw-bold">{{ student.address|default:"-" }}</div>
           </div>
 
           <div class="col-12">
-            <div class="text-muted">Medical Notes</div>
+            <div class="text-muted">{% trans 'Medical Notes' %}</div>
             <div class="fw-bold">{{ student.medical_notes|default:"-" }}</div>
           </div>
         </div>

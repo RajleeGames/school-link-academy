@@ -1,0 +1,27 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Choose School' %} | School Link{% endblock %}
+{% block page_title %}{% trans 'Choose School' %}{% endblock %}
+{% block page_subtitle %}{% trans 'Select the school you are authorized to manage.' %}{% endblock %}
+{% block content %}
+<div class="sl-card" style="max-width:680px;margin:30px auto;">
+  <div class="sl-card-body">
+    <h5 class="sl-panel-title">{% trans 'Your schools' %}</h5>
+    <p class="sl-panel-subtitle">{% trans 'School records are kept separate for every campus and organization.' %}</p>
+    {% for school in schools %}
+    <form method="post" class="d-flex align-items-center justify-content-between gap-3 py-3 border-bottom">
+      {% csrf_token %}
+      <input type="hidden" name="school_id" value="{{ school.pk }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <div>
+        <div class="sl-list-title">{{ school.name }}</div>
+        <div class="sl-list-subtitle">{{ school.short_name|default:school.get_school_type_display }}</div>
+      </div>
+      <button class="btn btn-sl-primary btn-sm" type="submit">{% trans 'Open school' %}</button>
+    </form>
+    {% empty %}
+    <p class="text-muted">{% trans 'You do not currently have an active school membership. Contact your administrator.' %}</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

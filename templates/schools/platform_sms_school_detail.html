@@ -1,0 +1,61 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n humanize %}
+{% block title %}{{ school.name }} | School Link SMS{% endblock %}
+{% block page_title %}{% trans 'School SMS activity' %}{% endblock %}
+{% block page_subtitle %}{{ school.name }} · {% trans 'Credits, submissions and issues' %}{% endblock %}
+{% block content %}
+<div class="sl-sms-admin">
+  <div class="sl-sms-audit-head">
+    <div><a class="sl-sms-reset" href="{% url 'platform_sms_balances' %}">← {% trans 'All school SMS accounts' %}</a>
+      <h2 class="sl-panel-title mt-3 mb-1">{{ school.name }}</h2>
+      <p class="sms-muted">{% trans 'Submission is not proof of handset delivery. Uncertain items must be reconciled with Beem before retrying.' %}</p>
+    </div>
+  </div>
+
+  <section class="sl-sms-stats" aria-label="{% trans 'School SMS summary' %}">
+    <div class="sl-sms-stat"><span>{% trans 'Credits remaining' %}</span><strong>{{ configuration.available_credits|default:0|intcomma }}</strong><small>{% trans 'School allowance' %}</small></div>
+    <div class="sl-sms-stat"><span>{% trans 'Campaign submissions' %}</span><strong>{{ campaign_submitted|intcomma }}</strong><small>{% trans 'Accepted by the sender API' %}</small></div>
+    <div class="sl-sms-stat"><span>{% trans 'Parent activation submissions' %}</span><strong>{{ activation_submitted|intcomma }}</strong><small>{% trans 'Not a delivery confirmation' %}</small></div>
+  </section>
+  {% if queued_sms %}<div class="sl-sms-alert" role="status"><span class="sl-sms-alert-icon" aria-hidden="true">!</span><p><strong>{{ queued_sms }} {% trans 'queued campaign SMS' %}.</strong> {% if not configuration.available_credits %}{% trans 'No credits remain. Messages stay queued until this school receives more credits.' %}{% else %}{% trans 'Queued messages require a separately enabled background sending worker.' %}{% endif %}</p></div>{% endif %}
+
+  <section class="sl-sms-panel mb-3">
+    <div class="sl-sms-panel-header"><div><h3>{% trans 'Identity verification SMS log' %}</h3><p>{% trans 'Parent activation and account security. No OTP codes, message bodies or full phone numbers are stored here.' %}</p></div></div>
+    <div class="table-responsive"><table class="table sms-table align-middle"><thead><tr>
+      <th>{% trans 'Date' %}</th><th>{% trans 'Type' %}</th><th>{% trans 'Phone ending' %}</th><th>{% trans 'Status' %}</th><th>{% trans 'Credits' %}</th><th>{% trans 'Issue' %}</th>
+    </tr></thead><tbody>
+      {% for event in activation_events %}<tr>
+        <td>{{ event.created_at|date:'d M Y, H:i' }}</td><td>{% if event.kind == 'account_security' %}{% trans 'Account security' %}{% else %}{% trans 'Parent activation' %}{% endif %}</td><td>••••{{ event.phone_last4 }}</td>
+        <td><span class="sms-pill">{{ event.get_status_display }}</span></td><td>{{ event.estimated_credits }}</td>
+        <td class="sms-muted">{% if event.error_code %}{{ event.error_code }} · {% endif %}{{ event.error_summary|default:'—' }}</td>
+      </tr>{% empty %}<tr><td colspan="6" class="sms-muted text-center py-4">{% trans 'No identity SMS activity yet.' %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+
+  <section class="sl-sms-panel mb-3">
+    <div class="sl-sms-panel-header"><div><h3>{% trans 'Campaign SMS issues' %}</h3><p>{% trans 'Failed, skipped and uncertain submissions requiring attention.' %}</p></div></div>
+    <div class="table-responsive"><table class="table sms-table align-middle"><thead><tr>
+      <th>{% trans 'Campaign' %}</th><th>{% trans 'Phone ending' %}</th><th>{% trans 'Status' %}</th><th>{% trans 'Attempts' %}</th><th>{% trans 'Issue' %}</th>
+    </tr></thead><tbody>
+      {% for recipient in campaign_errors %}<tr>
+        <td>{{ recipient.campaign.name }}</td><td>••••{{ recipient.phone|slice:'-4:' }}</td>
+        <td><span class="sms-pill">{{ recipient.get_status_display }}</span></td><td>{{ recipient.attempts }}</td>
+        <td class="sms-muted">{{ recipient.error|default:'—' }}</td>
+      </tr>{% empty %}<tr><td colspan="5" class="sms-muted text-center py-4">{% trans 'No campaign SMS issues recorded.' %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+
+  <section class="sl-sms-panel">
+    <div class="sl-sms-panel-header"><div><h3>{% trans 'SMS credit ledger' %}</h3><p>{% trans 'Credit allocations, reserved segments and reversals. The latest 50 records are shown.' %}</p></div></div>
+    <div class="table-responsive"><table class="table sms-table align-middle"><thead><tr>
+      <th>{% trans 'Date' %}</th><th>{% trans 'Change' %}</th><th>{% trans 'Reason' %}</th><th>{% trans 'Recorded by' %}</th>
+    </tr></thead><tbody>
+      {% for movement in movements %}<tr>
+        <td>{{ movement.created_at|date:'d M Y, H:i' }}</td>
+        <td><strong class="{% if movement.amount < 0 %}sl-sms-negative{% else %}sl-sms-positive{% endif %}">{{ movement.amount|intcomma }}</strong></td>
+        <td>{{ movement.reason }}</td><td>{{ movement.recorded_by.get_full_name|default:'System' }}</td>
+      </tr>{% empty %}<tr><td colspan="4" class="sms-muted text-center py-4">{% trans 'No SMS credit movements yet.' %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base/dashboard_base.html' %}
+{% load i18n %}
+{% block page_title %}{% if is_staff_view %}{% trans 'Parent Inbox' %}{% else %}{% trans 'Messages' %}{% endif %}{% endblock %}
+{% block page_subtitle %}{% trans 'Private conversations between families and their school.' %}{% endblock %}
+{% block content %}
+{% if is_staff_view %}
+{% include 'accounts/phase16_staff_inbox.html' %}
+{% else %}
+<div class="sl-family-section-heading mb-3">
+  <div><h3>{% trans 'Conversations' %}</h3><p>{% trans 'Messages stay within your school.' %}</p></div>
+  {% if not is_staff_view %}<a class="btn btn-sl-primary" href="{% url 'parent_conversation_create' %}">{% trans 'New message' %}</a>{% endif %}
+</div>
+<div class="sl-family-panel">
+{% for thread in conversations %}
+  <a class="sl-family-feed-row" href="{% if is_staff_view %}{% url 'staff_parent_thread' thread.pk %}{% else %}{% url 'parent_conversation_detail' thread.pk %}{% endif %}">
+    <span class="sl-family-feed-dot sl-family-feed-dot-notice"></span>
+    <span class="sl-family-feed-main"><strong>{{ thread.subject }}</strong><small>{% if is_staff_view %}{{ thread.parent.full_name }} · {% endif %}{% if thread.student %}{{ thread.student.full_name }} · {% endif %}{% if thread.is_closed %}{% trans 'Closed' %}{% else %}{% trans 'Open' %}{% endif %}</small></span>
+    <time>{{ thread.updated_at|date:'d M Y' }}</time>
+  </a>
+{% empty %}<p class="sl-family-empty-note">{% trans 'No conversations yet.' %}</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

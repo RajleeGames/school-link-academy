@@ -1,9 +1,10 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }} | School Link{% endblock %}
 
 {% block page_title %}{{ title }}{% endblock %}
-{% block page_subtitle %}Create or update an exam for a class, academic year, and term.{% endblock %}
+{% block page_subtitle %}{% trans 'Create or update an exam for a class, academic year, and term.' %}{% endblock %}
 
 {% block content %}
 
@@ -14,49 +15,49 @@
 
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label small fw-bold">Exam Name</label>
+          <label class="form-label small fw-bold">{% trans 'Exam Name' %}</label>
           {{ form.name }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Exam Type</label>
+          <label class="form-label small fw-bold">{% trans 'Exam Type' %}</label>
           {{ form.exam_type }}
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-bold">Status</label>
+          <label class="form-label small fw-bold">{% trans 'Status' %}</label>
           {{ form.status }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Academic Year</label>
+          <label class="form-label small fw-bold">{% trans 'Academic Year' %}</label>
           {{ form.academic_year }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Term</label>
+          <label class="form-label small fw-bold">{% trans 'Term' %}</label>
           {{ form.term }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Class</label>
+          <label class="form-label small fw-bold">{% trans 'Class' %}</label>
           {{ form.class_level }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Start Date</label>
+          <label class="form-label small fw-bold">{% trans 'Start Date' %}</label>
           {{ form.start_date }}
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-bold">End Date</label>
+          <label class="form-label small fw-bold">{% trans 'End Date' %}</label>
           {{ form.end_date }}
         </div>
 
         <div class="col-md-4 d-flex align-items-end">
           <div class="form-check mb-2">
             {{ form.is_active }}
-            <label class="form-check-label small fw-bold">Active</label>
+            <label class="form-check-label small fw-bold">{% trans 'Active' %}</label>
           </div>
         </div>
       </div>
@@ -68,7 +69,7 @@
       {% endif %}
 
       <div class="d-flex justify-content-between mt-4">
-        <a href="{% url 'exam_list' %}" class="btn btn-light border">Cancel</a>
+        <a href="{% url 'exam_list' %}" class="btn btn-light border">{% trans 'Cancel' %}</a>
         <button class="btn btn-sl-primary">
   {{ button_text|default:"Save Exam" }}
 </button>

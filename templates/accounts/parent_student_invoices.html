@@ -1,10 +1,11 @@
 {% extends "base/dashboard_base.html" %}
+{% load i18n %}
 {% load humanize %}
 
-{% block title %}Invoices | Parent Portal{% endblock %}
+{% block title %}{% trans 'Invoices | Parent Portal' %}{% endblock %}
 
-{% block page_title %}Student Invoices{% endblock %}
-{% block page_subtitle %}Invoices for {{ student.full_name }}.{% endblock %}
+{% block page_title %}{% trans 'Student Invoices' %}{% endblock %}
+{% block page_subtitle %}{% blocktrans with student_name=student.full_name %}Invoices for {{ student_name }}.{% endblocktrans %}{% endblock %}
 
 {% block content %}
 
@@ -28,10 +29,11 @@
   </div>
 
   <a href="{% url 'parent_portal_home' %}" class="btn btn-light border btn-sm">
-    Back to Children
+    {% trans 'Back to Children' %}
   </a>
 </div>
 
+{% include 'accounts/_parent_student_tabs.html' %}
 {% for invoice in invoices %}
   <div class="sl-parent-invoice-card mb-3">
 
@@ -66,46 +68,46 @@
 
       <div>
         {% if invoice.parent_status == "paid" %}
-          <span class="sl-parent-fee-status sl-parent-fee-paid">Paid</span>
+          <span class="sl-parent-fee-status sl-parent-fee-paid">{% trans 'Paid' %}</span>
         {% elif invoice.parent_status == "partial" %}
-          <span class="sl-parent-fee-status sl-parent-fee-partial">Partial</span>
+          <span class="sl-parent-fee-status sl-parent-fee-partial">{% trans 'Partial' %}</span>
         {% else %}
-          <span class="sl-parent-fee-status sl-parent-fee-unpaid">Unpaid</span>
+          <span class="sl-parent-fee-status sl-parent-fee-unpaid">{% trans 'Unpaid' %}</span>
         {% endif %}
       </div>
     </div>
 
     <div class="sl-parent-invoice-summary">
       <div class="sl-parent-invoice-stat">
-        <span>Total Required</span>
+        <span>{% trans 'Total Required' %}</span>
         <strong>TZS {{ invoice.parent_total|floatformat:0|intcomma }}</strong>
       </div>
 
       <div class="sl-parent-invoice-stat">
-        <span>Amount Paid</span>
+        <span>{% trans 'Amount Paid' %}</span>
         <strong class="sl-parent-money-good">TZS {{ invoice.parent_paid_total|floatformat:0|intcomma }}</strong>
       </div>
 
       <div class="sl-parent-invoice-stat">
-        <span>Remaining Balance</span>
+        <span>{% trans 'Remaining Balance' %}</span>
         <strong class="sl-parent-money-danger">TZS {{ invoice.parent_balance|floatformat:0|intcomma }}</strong>
       </div>
     </div>
 
     <div class="sl-parent-fee-breakdown">
       <div class="sl-parent-fee-breakdown-title">
-        Fee Breakdown
+        {% trans 'Fee Breakdown' %}
       </div>
 
       <div class="table-responsive">
         <table class="table align-middle sl-parent-fee-table">
           <thead>
             <tr>
-              <th>Fee Item</th>
-              <th class="text-end">Required</th>
-              <th class="text-end">Paid</th>
-              <th class="text-end">Balance</th>
-              <th>Status</th>
+              <th>{% trans 'Fee Item' %}</th>
+              <th class="text-end">{% trans 'Required' %}</th>
+              <th class="text-end">{% trans 'Paid' %}</th>
+              <th class="text-end">{% trans 'Balance' %}</th>
+              <th>{% trans 'Status' %}</th>
             </tr>
           </thead>
 
@@ -133,18 +135,18 @@
 
                 <td>
                   {% if item.status == "paid" %}
-                    <span class="sl-parent-fee-status sl-parent-fee-paid">Paid</span>
+                    <span class="sl-parent-fee-status sl-parent-fee-paid">{% trans 'Paid' %}</span>
                   {% elif item.status == "partial" %}
-                    <span class="sl-parent-fee-status sl-parent-fee-partial">Partial</span>
+                    <span class="sl-parent-fee-status sl-parent-fee-partial">{% trans 'Partial' %}</span>
                   {% else %}
-                    <span class="sl-parent-fee-status sl-parent-fee-unpaid">Unpaid</span>
+                    <span class="sl-parent-fee-status sl-parent-fee-unpaid">{% trans 'Unpaid' %}</span>
                   {% endif %}
                 </td>
               </tr>
             {% empty %}
               <tr>
                 <td colspan="5" class="text-center text-muted py-4">
-                  No fee items found for this invoice.
+                  {% trans 'No fee items found for this invoice.' %}
                 </td>
               </tr>
             {% endfor %}
@@ -158,8 +160,8 @@
   <div class="sl-parent-results-card">
     <div class="sl-parent-results-card-head">
       <div>
-        <h5>No Invoices</h5>
-        <p>No invoices found for this student.</p>
+        <h5>{% trans 'No Invoices' %}</h5>
+        <p>{% trans 'No invoices found for this student.' %}</p>
       </div>
     </div>
   </div>

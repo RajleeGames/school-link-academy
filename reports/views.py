@@ -15,6 +15,8 @@ from attendance.models import StudentAttendance, StaffAttendance
 from expenses.models import Expense
 from fees.models import FeePayment, StudentInvoice
 from students.models import Student
+from schools.models import SchoolProfile
+from schools.tenancy import current_school_id
 
 from audit.utils import log_audit
 
@@ -26,7 +28,8 @@ from audit.utils import log_audit
 def style_excel_sheet(ws, title):
     ws.freeze_panes = "A4"
 
-    ws["A1"] = "School Link"
+    school = SchoolProfile.objects.filter(pk=current_school_id()).first()
+    ws["A1"] = school.name if school else "School Link Academy"
     ws["A1"].font = Font(size=16, bold=True, color="FFFFFF")
     ws["A1"].fill = PatternFill("solid", fgColor="417690")
     ws["A1"].alignment = Alignment(horizontal="left")
