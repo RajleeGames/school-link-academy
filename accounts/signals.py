@@ -20,17 +20,21 @@ def create_user_profile(sender, instance, created, **kwargs):
         )
 
 
-@receiver(post_save, sender=User)
-def save_user_profile(sender, instance, **kwargs):
-    if hasattr(instance, "account_profile"):
-        instance.account_profile.save()
+# A User save (last_login, password, verified email, etc.) must not resave
+# the legacy global profile and overwrite a school-specific membership.
 
 
 @receiver(post_save, sender=UserProfile)
 def sync_legacy_single_school_membership(sender, instance, **kwargs):
     """New accounts belong to the selected school; legacy single-school still works."""
+    updated_fields = kwargs.get("update_fields")
+    if updated_fields is not None and not {"role", "is_active_profile"}.intersection(updated_fields):
+        return
     selected = current_school_id()
     if selected is not None:
+        # Shared users use the membership-specific permission form instead.
+        if SchoolMembership.objects.filter(user=instance.user).exclude(school_id=selected).exists():
+            return
         SchoolMembership.objects.update_or_create(
             school_id=selected, user=instance.user,
             defaults={"role": instance.role, "is_active": instance.is_active_profile},

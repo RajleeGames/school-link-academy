@@ -5,7 +5,7 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
 from django.db.models import Q
 from django.db import transaction
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
@@ -21,7 +21,7 @@ from fees.models import FeePayment, StudentInvoice
 from students.models import ParentGuardian
 from django.db.models import Count, Q, Sum
 from accounts.decorators import permission_required
-from accounts.permissions import get_user_role, user_has_permission
+from accounts.permissions import get_user_role, user_has_permission, get_role_permissions
 from decimal import Decimal
 from audit.utils import log_audit, model_to_dict_safe
 from fees.utils import build_invoice_fee_breakdown
@@ -315,6 +315,12 @@ def user_role_update(request, pk):
         pk=pk
     )
 
+    # A global profile must not be edited by one school for a shared identity.
+    if user_obj.school_memberships.exclude(school=request.school).exists():
+        if request.method != "GET":
+            raise PermissionDenied("Use school-specific permissions for shared accounts.")
+        return redirect("user_permission_update", pk=user_obj.pk)
+
     if not hasattr(user_obj, "account_profile"):
         UserProfile.objects.create(user=user_obj)
 
@@ -351,15 +357,22 @@ def user_role_update(request, pk):
 
 
 @permission_required("users.password.reset")
+@sensitive_post_parameters("new_password", "confirm_password")
 def user_reset_password(request, pk):
     user_obj = get_object_or_404(
         User.objects.filter(school_memberships__school=request.school, is_superuser=False).select_related("account_profile"),
         pk=pk
     )
 
-    if user_obj.is_superuser and not request.user.is_superuser:
-        messages.error(request, "Only a superuser can reset another superuser password.")
-        return redirect("user_role_list")
+    # Passwords are global identities, not school-local credentials.
+    # Never let one tenant take over an account with another membership.
+    target = get_object_or_404(SchoolMembership, school=request.school,
+                               user=user_obj, is_active=True)
+    if user_obj.school_memberships.exclude(school=request.school).exists():
+        raise PermissionDenied("Shared account password recovery must be handled by the account owner or platform support.")
+    actor_role = get_user_role(request.user)
+    if actor_role != "admin" and not set(get_role_permissions(target.role)).issubset(get_role_permissions(actor_role)):
+        raise PermissionDenied("You cannot reset the password of a more privileged account.")
 
     if request.method == "POST":
         form = AdminUserPasswordResetForm(request.POST)

@@ -155,7 +155,7 @@ def feature_enabled(school, module):
 def feature_for_path(path):
     # Exports are the advanced-report add-on; ordinary school reports stay
     # available on every plan. Check this before broad route prefixes.
-    if path.startswith("/reports/") and "/export/" in path:
+    if path.startswith(("/reports/", "/exams/")) and "/export/" in path:
         return "advanced_reports"
     for prefix, module in (
         ("/homework/", "homework"), ("/library/", "library"),
