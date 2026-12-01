@@ -163,8 +163,12 @@ class ParentExperienceTests(TestCase):
         self.assertNotContains(docs, "Unpublished PDF")
         self.assertNotContains(docs, "River PDF")
         good = self.client.get(reverse("parent_document_download", args=[own_doc.pk]))
-        self.assertEqual(good.status_code, 200)
-        self.assertIn("attachment", good["Content-Disposition"])
+        try:
+            self.assertEqual(good.status_code, 200)
+            self.assertIn("attachment", good["Content-Disposition"])
+            self.assertIn(b"Private test file", b"".join(good.streaming_content))
+        finally:
+            good.close()
         self.assertEqual(self.client.get(reverse("parent_document_download", args=[draft_doc.pk])).status_code, 404)
         self.assertEqual(self.client.get(reverse("parent_document_download", args=[other_doc.pk])).status_code, 404)
         self.client.force_login(self.staff_user)

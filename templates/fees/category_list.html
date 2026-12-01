@@ -7,6 +7,10 @@
 {% block page_subtitle %}{% trans 'Create and manage school fee categories like tuition, transport, exam, and boarding fees.' %}{% endblock %}
 
 {% block content %}
+<!-- schoollink-operational-import -->
+{% if request.school and "fees.setup" in current_user_permissions %}
+<div class="d-flex justify-content-end mb-2"><a href="{% url 'school_import_home' %}?kind=fee%20categories" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ingiza Excel{% else %}Import{% endif %}</a></div>
+{% endif %}
 
 <div class="row g-3">
   {% if "fees.setup" in current_user_permissions %}

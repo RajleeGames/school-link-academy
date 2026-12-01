@@ -2,6 +2,7 @@
 
 from io import StringIO
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core import mail
@@ -43,9 +44,11 @@ class PlatformNotificationTests(TestCase):
         self.assertFalse(config.sending_enabled)
 
     @override_settings(SCHOOLLINK_PLATFORM_EMAIL_ENABLED=True,
+                       SCHOOLLINK_PLATFORM_SMS_LIVE_ENABLED=False,
                        SCHOOLLINK_ACADEMY_PUBLIC_BASE_URL="https://academy.example",
                        DEFAULT_FROM_EMAIL="School Link <support@example.com>")
-    def test_email_worker_sends_private_invite_but_sms_stays_off(self):
+    @patch("schools.management.commands.process_platform_notifications.BeemSMSProvider")
+    def test_email_worker_sends_private_invite_but_sms_stays_off(self, sms_provider):
         self.client.force_login(self.platform)
         self.client.post(reverse("platform_application_review", args=[self.application.pk]), {
             "action": "approve_invite", "trial_days": "14",
@@ -60,6 +63,7 @@ class PlatformNotificationTests(TestCase):
         self.assertIn("Your account username", mail.outbox[0].body)
         self.assertEqual(PlatformNotification.objects.get(channel="email").status, "submitted")
         self.assertEqual(PlatformNotification.objects.get(channel="sms").status, "queued")
+        sms_provider.assert_not_called()
 
     def test_credit_topup_is_worldlink_only_and_idempotent(self):
         self.client.force_login(self.platform)
@@ -116,8 +120,11 @@ class PlatformNotificationTests(TestCase):
                 page = self.client.get(reverse("platform_sms_balances"))
                 self.assertContains(page, school.logo.url)
                 logo = self.client.get(reverse("school_media", kwargs={"asset_path": school.logo.name}))
-                self.assertEqual(logo.status_code, 200)
-                self.assertEqual(b"".join(logo.streaming_content), b"test-png-data")
+                try:
+                    self.assertEqual(logo.status_code, 200)
+                    self.assertEqual(b"".join(logo.streaming_content), b"test-png-data")
+                finally:
+                    logo.close()
                 self.assertEqual(self.client.get(reverse("school_media", kwargs={
                     "asset_path": "students/private-photo.png",
                 })).status_code, 404)

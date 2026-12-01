@@ -8,6 +8,10 @@
 {% block page_subtitle %}{% trans 'Manage library books, categories, authors, copies, and availability.' %}{% endblock %}
 
 {% block content %}
+<!-- schoollink-operational-import -->
+{% if request.school and "library.manage" in current_user_permissions %}
+<div class="d-flex justify-content-end mb-2"><a href="{% url 'school_import_home' %}?kind=books" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ingiza Excel{% else %}Import{% endif %}</a></div>
+{% endif %}
 
 <div class="sl-card mb-3">
   <div class="sl-card-body">

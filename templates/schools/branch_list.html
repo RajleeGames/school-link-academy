@@ -17,9 +17,14 @@
         <div class="small text-muted">{% trans 'All school branches and campuses.' %}</div>
       </div>
 
-      <a href="{% url 'school_branch_create' %}" class="btn btn-sl-primary btn-sm">
-        {% trans '+ Add Branch' %}
-      </a>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        {% if request.school and "school.branches.manage" in current_user_permissions %}
+          <a href="{% url 'school_import_home' %}?kind=branches" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ingiza Excel{% else %}Import{% endif %}</a>
+        {% endif %}
+        <a href="{% url 'school_branch_create' %}" class="btn btn-sl-primary btn-sm">
+                {% trans '+ Add Branch' %}
+              </a>
+      </div>
     </div>
   </div>
 </div>

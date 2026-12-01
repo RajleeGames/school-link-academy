@@ -15,6 +15,11 @@
         <div class="sl-card-body">
           <h5 class="fw-bold mb-3">{% trans "Add Subject" %}</h5>
 
+          <div class="mb-3">
+          {% if request.school and "subjects.manage" in current_user_permissions %}
+            <a href="{% url 'school_import_home' %}?kind=subjects" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ingiza Excel{% else %}Import{% endif %}</a>
+          {% endif %}
+          </div>
           <form method="post" action="{% url 'subject_create' %}">
             {% csrf_token %}
 

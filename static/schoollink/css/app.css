@@ -4992,3 +4992,9 @@ html[data-theme="dark"] .sl-parent-activate-entry a{color:#9ec5f0}
   .sl-parent-activate-card p{min-height:auto;margin-bottom:15px}
   .sl-parent-activate-footer{flex-direction:column;align-items:flex-start;gap:9px}
 }
+
+/* Phase 27: native guardian dialog avoids dashboard stacking/backdrop issues. */
+dialog.sl-parent-native-dialog { padding:0; border:0; border-radius:16px; width:min(800px,calc(100vw - 24px)); max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); background:transparent; color:var(--sl-text); margin:auto; overflow:visible; }
+dialog.sl-parent-native-dialog:not([open]) { display:none; }
+dialog.sl-parent-native-dialog::backdrop { background:rgba(0,0,0,.48); }
+.sl-parent-native-dialog .modal-content { width:100%; max-height:calc(100dvh - 24px); }

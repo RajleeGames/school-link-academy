@@ -17,9 +17,14 @@
       </div>
 
       {% if "parents.manage" in current_user_permissions %}
-        <a href="{% url 'parent_create' %}" class="btn btn-sl-primary">
-          {% trans '+ Add Parent' %}
-        </a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if request.school and "parents.manage" in current_user_permissions %}
+            <a href="{% url 'school_import_home' %}?kind=parents" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ingiza Excel{% else %}Import{% endif %}</a>
+          {% endif %}
+          <a href="{% url 'parent_create' %}" class="btn btn-sl-primary">
+                    {% trans '+ Add Parent' %}
+                  </a>
+        </div>
       {% endif %}
     </div>
 

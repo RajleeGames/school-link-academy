@@ -1,75 +1,85 @@
-/* Phase 17.2 — create a guardian while keeping all unsaved student fields. */
+/* Phase 27 â€” independent guardian dialog; the unfinished admission stays intact. */
 (function () {
-  "use strict";
-  var form = document.getElementById("slInlineParentForm");
-  var parentSelect = document.getElementById("id_parent_guardian");
-  var modal = document.getElementById("slAddParentModal");
-  var errors = document.getElementById("slInlineParentErrors");
-  var submit = document.getElementById("slInlineParentSubmit");
-  if (!form || !parentSelect || !modal || !errors || !submit) return;
-
-  function showErrors(data) {
-    var lines = [];
-    Object.keys(data || {}).forEach(function (field) {
-      var label = form.querySelector('label[for="id_quick-' + field + '"]');
-      var title = label ? label.textContent.trim().replace(/\*$/, "").trim() : field;
-      (data[field] || []).forEach(function (issue) {
-        lines.push(title + ": " + (issue.message || issue));
-      });
-    });
-    errors.textContent = lines.join("\n") || form.dataset.saveError;
-    errors.hidden = false;
+  'use strict';
+  const form = document.getElementById('slInlineParentForm');
+  const select = document.getElementById('id_parent_guardian');
+  const dialog = document.getElementById('slAddParentModal');
+  const launch = document.getElementById('slInlineParentLaunch');
+  const errors = document.getElementById('slInlineParentErrors');
+  const submit = document.getElementById('slInlineParentSubmit');
+  const confirmation = document.getElementById('slInlineParentConfirmation');
+  if (!form || !select || !dialog || !launch || !errors || !submit) return;
+  const sw = document.documentElement.lang.toLowerCase().startsWith('sw');
+  const t = (en, kis) => sw ? kis : en;
+  let busy = false;
+  // Native choices in the small dialog prevent hidden required select inputs.
+  form.querySelectorAll('select').forEach(el => el.setAttribute('data-no-search', ''));
+  function message(text) {
+    errors.textContent = text; errors.hidden = false;
+    errors.scrollIntoView({block:'nearest'});
   }
-
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    if (submit.disabled) return;
+  function closeDialog() {
+    if (busy) return;
+    if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+    else dialog.removeAttribute('open');
+    launch.focus();
+  }
+  launch.addEventListener('click', () => {
     errors.hidden = true;
-    errors.textContent = "";
-    submit.disabled = true;
-    var originalLabel = submit.textContent;
-    submit.textContent = form.dataset.savingLabel;
-    try {
-      var response = await fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        credentials: "same-origin",
-        headers: {"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"},
-      });
-      var data = await response.json().catch(function () { return null; });
-      if (!response.ok || !data || !data.ok) {
-        showErrors(data && data.errors ? data.errors : {
-          error: [{message: form.dataset.saveError}],
-        });
-        return;
-      }
-      var id = String(data.id);
-      var label = String(data.label);
-      // TomSelect owns the enhanced selector; update that instance so both
-      // the visible widget and the actual required <select> agree.
-      if (parentSelect.tomselect) {
-        parentSelect.tomselect.addOption({value: id, text: label});
-        parentSelect.tomselect.setValue(id);
-      } else {
-        parentSelect.add(new Option(label, id, true, true));
-        parentSelect.dispatchEvent(new Event("change", {bubbles: true}));
-      }
-      form.reset();
-      form.querySelectorAll("select").forEach(function (select) {
-        if (select.tomselect) select.tomselect.sync();
-      });
-      var instance = window.bootstrap && window.bootstrap.Modal.getInstance(modal);
-      if (instance) instance.hide();
-      var confirmation = document.getElementById("slInlineParentConfirmation");
-      if (confirmation) {
-        confirmation.textContent = form.dataset.parentSaved + " " + label;
-        confirmation.hidden = false;
-      }
-    } catch (error) {
-      showErrors({connection: [{message: form.dataset.connectionError}]});
-    } finally {
-      submit.disabled = false;
-      submit.textContent = originalLabel;
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else { dialog.setAttribute('open',''); dialog.scrollIntoView({block:'center'}); }
     }
+    const name = form.querySelector('[name="quick-full_name"]');
+    if (name) name.focus();
+  });
+  dialog.querySelectorAll('[data-parent-close]').forEach(b => b.addEventListener('click', closeDialog));
+  dialog.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
+  function errorText(data) {
+    const lines = [];
+    Object.entries(data || {}).forEach(([field, issues]) => {
+      const label = form.querySelector('label[for="id_quick-' + field + '"]');
+      const title = label ? label.textContent.trim().replace(/\*$/, '').trim() : field;
+      (Array.isArray(issues) ? issues : []).forEach(issue => lines.push(title + ': ' + (issue.message || issue)));
+    });
+    return lines.join('\n') || form.dataset.saveError;
+  }
+  function selectParent(id, label) {
+    const enhanced = select.tomselect;
+    if (enhanced) {
+      try {
+        enhanced.addOption({value:id,text:label});
+        enhanced.setValue(id);
+        if (String(select.value) === id) return;
+      } catch (_) { /* fall back to native select */ }
+      try { enhanced.destroy(); } catch (_) { /* native option still set below */ }
+    }
+    if (!Array.from(select.options).some(o => o.value === id)) select.add(new Option(label,id));
+    select.value = id;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); if (busy) return;
+    errors.hidden = true;
+    if (!form.reportValidity()) return;
+    busy = true; submit.disabled = true;
+    const label = submit.textContent; submit.textContent = form.dataset.savingLabel;
+    let saved = null;
+    try {
+      const fd = new FormData(form);
+      const response = await fetch(form.action,{method:'POST',body:fd,credentials:'same-origin',headers:{'Accept':'application/json','X-CSRFToken':fd.get('csrfmiddlewaretoken'),'X-Requested-With':'XMLHttpRequest'}});
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || !data.ok) {
+        message(data && data.errors ? errorText(data.errors) : form.dataset.saveError); return;
+      }
+      saved = data;
+      selectParent(String(data.id),String(data.label));
+      form.reset();
+      if (confirmation) {confirmation.textContent = form.dataset.parentSaved + ' ' + data.label; confirmation.hidden = false;}
+      busy = false; closeDialog();
+    } catch (_) {
+      if (saved) message(t('Parent was saved. Search for this parent in the list; do not create another record.','Mzazi amehifadhiwa. Mtafute kwenye orodha; usiunde rekodi nyingine.'));
+      else message(t('Could not confirm the save. Check the parent list before trying again.','Imeshindikana kuthibitisha uhifadhi. Hakiki orodha ya wazazi kabla ya kujaribu tena.'));
+    } finally {busy=false; submit.disabled=false; submit.textContent=label;}
   });
 })();

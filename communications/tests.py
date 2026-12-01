@@ -30,7 +30,14 @@ from .services import (BeemSMSProvider, BeemSMSRejected, normalize_tanzanian_num
 from .automation import get_school_rules, plan_automation, queue_automation
 
 
-@override_settings(SCHOOLLINK_MULTI_SCHOOL_ENABLED=True)
+@override_settings(
+    SCHOOLLINK_MULTI_SCHOOL_ENABLED=True,
+    SCHOOLLINK_SHARED_SMS_SENDER_MODE=False,
+    SCHOOLLINK_SMS_LIVE_ENABLED=False,
+    SCHOOLLINK_SMS_DEVELOPMENT_MODE=False,
+    SCHOOLLINK_BEEM_API_KEY="",
+    SCHOOLLINK_BEEM_SECRET_KEY="",
+)
 class SchoolSMSIsolationTests(TestCase):
     def setUp(self):
         self.a = SchoolProfile.objects.create(name="Hillcrest Primary")

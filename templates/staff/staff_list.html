@@ -16,9 +16,14 @@
         <div class="small text-muted">{% trans 'Search and manage school staff members.' %}</div>
       </div>
 
-      <a href="{% url 'staff_create' %}" class="btn btn-sl-primary">
-        {% trans '+ Add Staff' %}
-      </a>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        {% if request.school and "staff.manage" in current_user_permissions %}
+          <a href="{% url 'school_import_home' %}?kind=staff" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ingiza Excel{% else %}Import{% endif %}</a>
+        {% endif %}
+        <a href="{% url 'staff_create' %}" class="btn btn-sl-primary">
+                {% trans '+ Add Staff' %}
+              </a>
+      </div>
     </div>
 
     <form method="get" class="row g-2 mt-3">

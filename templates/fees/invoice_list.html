@@ -8,6 +8,10 @@
 {% block page_subtitle %}{% trans 'Search, filter, and manage student fee invoices and balances.' %}{% endblock %}
 
 {% block content %}
+<!-- schoollink-operational-import -->
+{% if request.school and "invoices.manage" in current_user_permissions %}
+<div class="d-flex justify-content-end mb-2"><a href="{% url 'school_import_home' %}?kind=opening%20balances" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ingiza madeni ya awali{% else %}Import opening balances{% endif %}</a></div>
+{% endif %}
 
 <div class="sl-card mb-3">
   <div class="sl-card-body">

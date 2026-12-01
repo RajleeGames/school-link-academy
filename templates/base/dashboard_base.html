@@ -17,7 +17,7 @@
   <title>{% block title %}{% if school_profile_global %}{{ school_profile_global.name }}{% else %}School Link{% endif %}{% endblock %}</title>
 
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'schoollink/css/app.css' %}?v=phase23-sms-clarity-20261119">
+  <link rel="stylesheet" href="{% static 'schoollink/css/app.css' %}?v=phase27-native-dialog">
   <link rel="icon" href="{% static 'schoollink/img/school-link-academy-logo.png' %}" type="image/png">
    
 
@@ -65,6 +65,15 @@
       {% endif %}
 
       <div class="sl-menu-section-title">{% trans "Main" %}</div>
+
+      {% if request.school and "school.branches.manage" in current_user_permissions or request.school and "academics.manage" in current_user_permissions or request.school and "subjects.manage" in current_user_permissions or request.school and "parents.manage" in current_user_permissions or request.school and "staff.manage" in current_user_permissions or request.school and "students.manage" in current_user_permissions %}
+        <a href="{% url 'school_import_home' %}" class="sl-menu-link {% if request.resolver_match.url_name == 'school_import_home' %}active{% endif %}">
+          <span class="sl-menu-icon sl-icon-reports"></span>
+          <span class="sl-menu-text">{% if LANGUAGE_CODE == 'sw' %}Uingizaji wa data{% else %}Data Import{% endif %}</span>
+        </a>
+      {% endif %}
+
+
 
       {% if "dashboard.view" in current_user_permissions %}
         <a href="{% url 'dashboard' %}"

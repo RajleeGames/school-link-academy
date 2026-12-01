@@ -2,8 +2,12 @@ from django.urls import path
 
 from . import views
 from . import help_views
+from . import import_views
 
 urlpatterns = [
+    path("data-import/", import_views.home, name="school_import_home"),
+    path("data-import/template/<str:kind>/", import_views.download, name="school_import_template"),
+    path("data-import/process/", import_views.process, name="school_import_process"),
     path("select/", views.select_school, name="school_select"),
     path("getting-started/", views.school_getting_started, name="school_getting_started"),
     path("profile/", views.school_profile, name="school_profile"),

@@ -1,5 +1,5 @@
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
@@ -8,6 +8,7 @@ from schools.models import SchoolProfile
 from .models import SchoolMembership
 
 
+@override_settings(SCHOOLLINK_MULTI_SCHOOL_ENABLED=False)
 class SingleSchoolSafetyTests(TestCase):
     def setUp(self):
         self.school = SchoolProfile.objects.create(name="Legacy Academy", short_name="LA")

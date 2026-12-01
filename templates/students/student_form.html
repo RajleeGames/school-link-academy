@@ -74,7 +74,7 @@
           {{ form.parent_guardian }}
           <div id="slInlineParentConfirmation" class="sl-parent-inline-success" role="status" hidden></div>
           {% if 'parents.manage' in current_user_permissions %}
-            <button class="sl-parent-inline-launch" type="button" data-bs-toggle="modal" data-bs-target="#slAddParentModal">
+            <button class="sl-parent-inline-launch" type="button" id="slInlineParentLaunch" aria-haspopup="dialog" aria-controls="slAddParentModal">
               + {% trans 'New Parent / Guardian' %}
             </button>
             <div class="form-text">{% trans 'Create the guardian here, then continue admitting this student.' %}</div>
@@ -119,16 +119,16 @@
 </div>
 
 {% if 'parents.manage' in current_user_permissions %}
-<div class="modal fade sl-parent-inline-modal" id="slAddParentModal" tabindex="-1"
-     aria-labelledby="slAddParentModalTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+<dialog class="sl-parent-inline-modal sl-parent-native-dialog" id="slAddParentModal"
+     aria-labelledby="slAddParentModalTitle">
+  <div class="sl-parent-native-inner">
     <div class="modal-content">
       <div class="modal-header">
         <div>
           <h2 class="modal-title" id="slAddParentModalTitle">{% trans 'New Parent / Guardian' %}</h2>
           <p class="sl-parent-inline-subtitle mb-0">{% trans 'The student details stay on this page.' %}</p>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+        <button type="button" class="btn-close" data-parent-close aria-label="{% trans 'Close' %}"></button>
       </div>
       <form id="slInlineParentForm" action="{% url 'parent_create_inline' %}" method="post"
             data-saving-label="{% trans 'Saving...' %}"
@@ -136,24 +136,25 @@
             data-connection-error="{% trans 'Connection problem. Check your internet and retry.' %}"
             data-parent-saved="{% trans 'Parent saved and selected:' %}">
         {% csrf_token %}
+        <input type="hidden" name="admission_school_id" value="{{ request.school.pk }}">
         <div class="modal-body">
           {% include 'students/_parent_contact_fields.html' with form=inline_parent_form %}
           <div id="slInlineParentErrors" class="sl-parent-inline-errors" role="alert" aria-live="polite" hidden></div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+          <button type="button" class="btn btn-light border" data-parent-close>{% trans 'Cancel' %}</button>
           <button type="submit" class="btn btn-sl-primary" id="slInlineParentSubmit">{% trans 'Save and select parent' %}</button>
         </div>
       </form>
     </div>
   </div>
-</div>
+</dialog>
 {% endif %}
 
 {% endblock %}
 
 {% block extra_js %}
 {% if 'parents.manage' in current_user_permissions %}
-  <script src="{% static 'schoollink/js/inline_parent.js' %}?v=phase17-2-20261118"></script>
+  <script src="{% static 'schoollink/js/inline_parent.js' %}?v=phase27-native-dialog"></script>
 {% endif %}
 {% endblock %}

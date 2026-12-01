@@ -1,0 +1,74 @@
+{% extends 'base/dashboard_base.html' %}
+{% load static i18n %}
+{% get_current_language as lang %}
+{% block title %}Data Import | School Link{% endblock %}
+{% block page_title %}{% if LANGUAGE_CODE == 'sw' %}Uingizaji wa data{% else %}Data Import{% endif %}{% endblock %}
+{% block page_subtitle %}{% if LANGUAGE_CODE == 'sw' %}Pakia Excel au CSV na hakiki kabla ya kuhifadhi.{% else %}Upload Excel or CSV and review before saving.{% endif %}{% endblock %}
+{% block content %}
+{% if import_return_route %}
+<div class="mb-3"><a class="btn btn-sm btn-light border" href="{% url import_return_route %}">{% if LANGUAGE_CODE == 'sw' %}Rudi kwenye orodha{% else %}Back to records{% endif %}</a></div>
+{% endif %}
+<div id="sl-import" data-language="{{ LANGUAGE_CODE|default:'en' }}" data-endpoint="{% url 'school_import_process' %}" class="sl-card mb-3">
+ <div class="sl-card-body">
+  <!-- schoollink-guided-workbook -->
+  <div class="mb-3">
+    <button type="button" id="import-guide-start" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ingiza shule nzima (Excel){% else %}Import whole school (Excel){% endif %}</button>
+    <div id="import-guide" class="mt-3 border rounded p-3" hidden>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span id="import-guide-step" aria-live="polite"></span>
+        <button type="button" id="import-guide-exit" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ondoka{% else %}Exit guide{% endif %}</button>
+      </div>
+      <p class="small text-muted mt-2 mb-2">{% if LANGUAGE_CODE == 'sw' %}Chagua faili moja ya Excel. Hakiki na hifadhi kila karatasi, au ruka isiyohitajika. Rekodi zilizohifadhiwa hazifutwi ukiondoka.{% else %}Choose one Excel workbook. Review and save each sheet, or skip a sheet you do not need. Saved records remain if you exit.{% endif %}</p>
+      <p class="small text-muted">{% if LANGUAGE_CODE == 'sw' %}Salio la awali na malipo ya zamani yaingizwe kando baada ya uhakiki.{% else %}Import opening balances and historical payments separately after reconciliation.{% endif %}</p>
+      <div id="import-guide-progress" class="small mb-2" aria-live="polite"></div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" id="import-guide-next" class="btn btn-sm btn-sl-primary" disabled>{% if LANGUAGE_CODE == 'sw' %}Endelea{% else %}Next sheet{% endif %}</button>
+        <button type="button" id="import-guide-skip" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ruka karatasi{% else %}Skip sheet{% endif %}</button>
+      </div>
+    </div>
+  </div>
+  <form id="import-form" enctype="multipart/form-data">
+   {% csrf_token %}
+   <input type="hidden" name="page_school" value="{{ request.school.pk }}">
+   <div class="row g-3 align-items-end">
+    <div class="col-md-3"><label for="import-kind" class="form-label">{% if LANGUAGE_CODE == 'sw' %}Aina ya data{% else %}Data type{% endif %}</label><select id="import-kind" data-no-search name="kind" class="form-select">{% for k in kinds %}<option value="{{ k }}"{% if k == selected_kind %} selected{% endif %}>{{ k|title }}</option>{% endfor %}</select></div>
+    <div class="col-md-5"><label for="import-file" class="form-label">Excel / CSV</label><input id="import-file" name="file" type="file" accept=".xlsx,.csv" class="form-control" required></div>
+    <div class="col-md-2"><label for="import-sheet" class="form-label">{% if LANGUAGE_CODE == 'sw' %}Karatasi{% else %}Worksheet{% endif %}</label><select id="import-sheet" data-no-search class="form-select" disabled><option value="">{% if LANGUAGE_CODE == 'sw' %}Chagua faili{% else %}Choose file{% endif %}</option></select></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-sl-primary w-100">{% if LANGUAGE_CODE == 'sw' %}Soma faili{% else %}Read file{% endif %}</button></div>
+   </div>
+   <div class="row g-2 mt-2 align-items-center">
+    <div class="col-md-4"><label for="import-mode" class="form-label">{% if LANGUAGE_CODE == 'sw' %}Njia ya kuingiza{% else %}Import mode{% endif %}</label><select id="import-mode" data-no-search name="mode" class="form-select"><option value="create">{% if LANGUAGE_CODE == 'sw' %}Ongeza mpya pekee{% else %}Add new records only{% endif %}</option><option value="update">{% if LANGUAGE_CODE == 'sw' %}Sasisha zilizopo pekee{% else %}Update existing records only{% endif %}</option><option value="upsert">{% if LANGUAGE_CODE == 'sw' %}Ongeza na sasisha{% else %}Add and update{% endif %}</option></select></div>
+    <div class="col-md-8 small text-muted">{% if LANGUAGE_CODE == 'sw' %}Usasishaji ni kwa wanafunzi na wafanyakazi pekee. Seli tupu hazifuti data. Madarasa, walezi, mawasiliano ya wafanyakazi, majukumu na hali hubadilishwa kupitia fomu za kawaida.{% else %}Updates are for students and staff only. Blank cells preserve existing values. Classes, guardians, staff contact details, roles and status must be changed through the normal forms.{% endif %}</div>
+   </div>
+  </form>
+  <div class="small text-muted mt-2" id="import-instructions">{% if LANGUAGE_CODE == 'sw' %}Vichwa viwe mstari wa kwanza. Hadi mistari 2,000, safu 80 na MB 5. Weka namba za usajili na simu kama maandishi. Ingiza madarasa, mikondo na wazazi kabla ya wanafunzi.{% else %}Headings must be in row 1. Up to 2,000 rows, 80 columns and 5 MB. Keep IDs and phone numbers as text. Import classes, streams and guardians before students.{% endif %}</div>
+  <div class="d-flex gap-2 flex-wrap mt-3">{% for k in kinds %}<a class="btn btn-sm btn-light border import-template" data-kind="{{ k }}" href="{% url 'school_import_template' k %}">{% if LANGUAGE_CODE == 'sw' %}Pakua kiolezo{% else %}Download template{% endif %} ({{ k|title }})</a>{% endfor %}{% for k in export_kinds %}<a class="btn btn-sm btn-light border import-template" data-kind="{{ k }}" href="{% url 'school_import_template' k %}?export=records&amp;page_school={{ request.school.pk }}">{% if LANGUAGE_CODE == 'sw' %}Pakua rekodi{% else %}Export records{% endif %}</a>{% endfor %}</div>
+  <!-- phase27-records-export -->
+  {% if export_kinds %}<p class="small text-muted mt-2 mb-0">{% if LANGUAGE_CODE == 'sw' %}Ripoti ya rekodi ni ya uhakiki, si kiolezo cha kuingiza tena.{% else %}Records exports are reports, not re-import templates.{% endif %}</p>{% endif %}
+  <p id="import-message" class="mt-3 mb-0" role="status" aria-live="polite"></p>
+  <section id="import-mapping" class="mt-3" hidden>
+   <h6>{% if LANGUAGE_CODE == 'sw' %}Linganisha safu{% else %}Map columns{% endif %}</h6>
+   <p class="small text-muted" id="import-required"></p>
+   <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Excel / CSV</th><th>School Link</th></tr></thead><tbody id="import-map-body"></tbody></table></div>
+   <button id="import-preview" type="button" class="btn btn-sl-primary">{% if LANGUAGE_CODE == 'sw' %}Hakiki{% else %}Preview{% endif %}</button>
+  </section>
+  <section id="import-results" class="mt-3" hidden>
+   <h6>{% if LANGUAGE_CODE == 'sw' %}Matokeo ya uhakiki{% else %}Validation preview{% endif %}</h6><p id="import-counts"></p>
+   <div class="table-responsive"><table class="table table-sm"><thead><tr><th>#</th><th>{% if LANGUAGE_CODE == 'sw' %}Rekodi{% else %}Record{% endif %}</th><th>{% if LANGUAGE_CODE == 'sw' %}Mzazi / mlezi{% else %}Guardian{% endif %}</th><th>{% if LANGUAGE_CODE == 'sw' %}Hali{% else %}Status{% endif %}</th><th>{% if LANGUAGE_CODE == 'sw' %}Maelezo{% else %}Details{% endif %}</th></tr></thead><tbody id="import-result-body"></tbody></table></div>
+   <!-- phase28-preview-pagination -->
+   <div class="mb-2" id="import-pagination" hidden>
+     <button class="btn btn-sm btn-light border" id="import-prev-page" type="button">{% if LANGUAGE_CODE == 'sw' %}Nyuma{% else %}Previous{% endif %}</button>
+     <span id="import-page-count" class="small text-muted" aria-live="polite"></span>
+     <button class="btn btn-sm btn-light border" id="import-next-page" type="button">{% if LANGUAGE_CODE == 'sw' %}Mbele{% else %}Next{% endif %}</button>
+   </div>
+   <button id="import-errors" class="btn btn-sm btn-light border" type="button">{% if LANGUAGE_CODE == 'sw' %}Pakua makosa{% else %}Download errors{% endif %}</button>
+   <div id="import-confirm-area" class="mt-3" hidden>
+    <div class="form-check mb-2"><input id="import-confirm" class="form-check-input" type="checkbox"><label class="form-check-label" for="import-confirm">{% if LANGUAGE_CODE == 'sw' %}Nimehakiki rekodi zote na uhusiano wa wanafunzi na walezi. Ninakubali mabadiliko yaliyoonyeshwa pekee.{% else %}I verified all records and student–guardian relationships. I approve only the changes shown.{% endif %}</label></div>
+    <button id="import-commit" type="button" class="btn btn-sl-primary" disabled>{% if LANGUAGE_CODE == 'sw' %}Hifadhi rekodi{% else %}Confirm import{% endif %}</button>
+   </div>
+  </section>
+ </div>
+</div>
+<div class="sl-card"><div class="sl-card-body"><h6>{% if LANGUAGE_CODE == 'sw' %}Historia ya uingizaji{% else %}Import history{% endif %}</h6><form method="get" class="d-flex flex-wrap gap-2 mb-2"><input type="hidden" name="kind" value="{{ selected_kind }}"><select class="form-select form-select-sm w-auto" name="history_kind" aria-label="Import history type"><option value="">{% if LANGUAGE_CODE == 'sw' %}Aina zote{% else %}All types{% endif %}</option>{% for k in kinds %}<option value="{{ k }}"{% if k == history_kind %} selected{% endif %}>{{ k|title }}</option>{% endfor %}</select><button class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Chuja{% else %}Filter{% endif %}</button></form><div class="table-responsive"><table class="table table-sm"><thead><tr><th>{% if LANGUAGE_CODE == 'sw' %}Tarehe{% else %}Date{% endif %}</th><th>{% if LANGUAGE_CODE == 'sw' %}Aina{% else %}Type{% endif %}</th><th>{% if LANGUAGE_CODE == 'sw' %}Mtumiaji{% else %}User{% endif %}</th><th>{% if LANGUAGE_CODE == 'sw' %}Mpya{% else %}Created{% endif %}</th><th>{% if LANGUAGE_CODE == 'sw' %}Zilisasishwa{% else %}Updated{% endif %}</th><th>{% if LANGUAGE_CODE == 'sw' %}Zilizorudiwa{% else %}Duplicates{% endif %}</th></tr></thead><tbody>{% for h in history %}<tr><td>{{ h.created_at|date:'d/m/Y H:i' }}</td><td>{{ h.model_name|title }}{% if h.new_values.payment_total %}<div class="small text-muted">{{ h.new_values.payment_total }} {{ h.new_values.currency }}</div>{% endif %}</td><td>{{ h.user.username|default:'—' }}</td><td>{{ h.new_values.created }}</td><td>{{ h.new_values.updated|default:0 }}</td><td>{{ h.new_values.duplicates }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted">{% if LANGUAGE_CODE == 'sw' %}Hakuna rekodi bado.{% else %}No imports yet.{% endif %}</td></tr>{% endfor %}</tbody></table></div></div></div>
+<script src="{% static 'schoollink/js/import_center.js' %}?v=28-import-hardening" defer></script>
+{% endblock %}

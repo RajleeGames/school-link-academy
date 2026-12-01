@@ -201,6 +201,10 @@ def parent_create(request):
 @require_POST
 def parent_create_inline(request):
     """Add a parent during admission, without persisting the unfinished student form."""
+    # Reject a stale admission tab after switching schools in another tab.
+    expected_school = request.POST.get("admission_school_id")
+    if not getattr(request, "school", None) or (expected_school is not None and expected_school != str(request.school.pk)):
+        return JsonResponse({"ok": False, "errors": {"school": [{"message": "School changed. Reopen the admission page."}]}}, status=409)
     form = ParentGuardianForm(request.POST, prefix="quick")
     if not form.is_valid():
         return JsonResponse({"ok": False, "errors": form.errors.get_json_data()}, status=400)

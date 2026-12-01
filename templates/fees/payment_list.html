@@ -8,6 +8,10 @@
 {% block page_subtitle %}{% trans 'View payment summary by student. Open a student to see full payment history and receipts.' %}{% endblock %}
 
 {% block content %}
+<!-- schoollink-reconciliation-import -->
+{% if request.school and "payments.manage" in current_user_permissions %}
+<div class="d-flex justify-content-end mb-2"><a href="{% url 'school_import_home' %}?kind=historical%20payments" class="btn btn-sm btn-light border">{% if LANGUAGE_CODE == 'sw' %}Ingiza Excel{% else %}Import{% endif %}</a></div>
+{% endif %}
 
 <div class="sl-card mb-3">
   <div class="sl-card-body">
